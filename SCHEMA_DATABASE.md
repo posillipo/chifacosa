@@ -144,3 +144,6 @@ Impostazioni globali chiave/valore (non legate a un utente specifico).
 
 ### table_reservations.seen_at (migrazione 2026_11_46)
 `seen_at DATETIME NULL`: quando il gestore ha aperto la pagina Prenotazioni dopo l'arrivo della richiesta (NULL = nuova, mai vista). Usato per il contatore «da leggere» (`reservationsUnreadCount()` in `src/dash_right.php`: `seen_at IS NULL OR status = 'pending'`).
+
+### links.first_screening_date (migrazione 2026_11_49)
+`first_screening_date DATE NULL`: data della prima proiezione di un film Cinema (`link_type='film'`), dal feed `film_occupations` (fuso Europe/Rome, senza orario). NULL se il feed non indica proiezioni. Esposta da `/api/v1/cinema-films/list` come `first_screening_date` (Y-m-d).

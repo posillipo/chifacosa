@@ -1,0 +1,5 @@
+SET NAMES utf8mb4;
+-- Guida di «Cinema»: aggiunge l'elenco dei film con la data di inizio programmazione. Si può rieseguire (ON DUPLICATE KEY UPDATE). Richiede la 2026_11_29 e la 2026_11_49.
+INSERT INTO page_help (page_key, title, body, more, sort_order) VALUES
+('dashboard_cinema', 'Cinema — Film in programmazione', 'Collega il feed JSON dei film in programmazione e sincronizza: i film diventano pulsanti nei Link.', 'Incolla l''indirizzo del JSON nella sezione «Fonte dei film» (formato 18tickets, con un campo `films`). Ogni film compare nei Link con titolo e locandina. La colonna «Inizio programmazione» mostra la data della prima proiezione del film (solo data, senza orario), letta dal feed a ogni sincronizzazione: è la data da usare per la promozione. Se il feed non indica proiezioni, la data resta «non indicata». Il feed per Google Merchant e Meta è sempre disponibile in fondo alla pagina.', 1190)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body = VALUES(body), more = VALUES(more);
