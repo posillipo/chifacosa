@@ -589,6 +589,7 @@ function apiSerializeCinemaFilm(array $link): array {
         'added_at' => apiFormatDateTimeRome($link['created_at'] ?? null),
         // Data (Y-m-d, Europe/Rome) della prima proiezione; null se il feed non ne indica.
         'first_screening_date' => !empty($link['first_screening_date']) ? (string) $link['first_screening_date'] : null,
+        'last_screening_date' => !empty($link['last_screening_date']) ? (string) $link['last_screening_date'] : null,
     ];
 }
 

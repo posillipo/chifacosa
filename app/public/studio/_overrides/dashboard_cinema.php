@@ -44,8 +44,9 @@ $filmCount = (int) $stmt->fetch()['c'];
 // Film con la data di inizio programmazione (colonna di migrazione 2026_11_49: senza, la lista resta senza date).
 $films = [];
 try {
-    $hasDateCol = (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'first_screening_date'")->fetch();
-    $fs = getDB()->prepare("SELECT label, " . ($hasDateCol ? 'first_screening_date' : 'NULL AS first_screening_date') . " FROM links WHERE user_id=? AND link_type='film' ORDER BY first_screening_date IS NULL, first_screening_date, label");
+    $hasDateCol = (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'first_screening_date'")->fetch()
+        && (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'last_screening_date'")->fetch();
+    $fs = getDB()->prepare("SELECT label, " . ($hasDateCol ? 'first_screening_date, last_screening_date' : 'NULL AS first_screening_date, NULL AS last_screening_date') . " FROM links WHERE user_id=? AND link_type='film' ORDER BY first_screening_date IS NULL, first_screening_date, label");
     $fs->execute([$profile['id']]);
     $films = $fs->fetchAll();
 } catch (Throwable $e) {
@@ -90,12 +91,12 @@ $cronLine = '0 5 * * * curl -s "' . $cronUrl . '" >/dev/null 2>&1';
           <p>Nessun film ancora: premi «Sincronizza ora».</p>
         <?php else: ?>
           <table class="cn-films" style="width:100%;border-collapse:collapse;font-size:14px;">
-            <thead><tr><th style="text-align:left;padding:6px 4px;">Film</th><th style="text-align:left;padding:6px 4px;">Inizio programmazione</th></tr></thead>
+            <thead><tr><th style="text-align:left;padding:6px 4px;">Film</th><th style="text-align:left;padding:6px 4px;">Programmazione</th></tr></thead>
             <tbody>
             <?php foreach ($films as $f): ?>
               <tr style="border-top:1px solid var(--st-border, #e5e7eb);">
                 <td style="padding:8px 4px;"><?= e($f['label']) ?></td>
-                <td style="padding:8px 4px;white-space:nowrap;"><?= $f['first_screening_date'] ? e(date('d/m/Y', strtotime($f['first_screening_date']))) : '<span style="color:var(--text-muted)">non indicata</span>' ?></td>
+                <td style="padding:8px 4px;white-space:nowrap;"><?php if ($f['first_screening_date']): ?><?= e(date('d/m/Y', strtotime($f['first_screening_date']))) ?><?php if (!empty($f['last_screening_date']) && $f['last_screening_date'] !== $f['first_screening_date']): ?> → <?= e(date('d/m/Y', strtotime($f['last_screening_date']))) ?><?php endif; ?><?php else: ?><span style="color:var(--text-muted)">non indicata</span><?php endif; ?></td>
               </tr>
             <?php endforeach; ?>
             </tbody>

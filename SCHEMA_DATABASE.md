@@ -147,3 +147,6 @@ Impostazioni globali chiave/valore (non legate a un utente specifico).
 
 ### links.first_screening_date (migrazione 2026_11_49)
 `first_screening_date DATE NULL`: data della prima proiezione di un film Cinema (`link_type='film'`), dal feed `film_occupations` (fuso Europe/Rome, senza orario). NULL se il feed non indica proiezioni. Esposta da `/api/v1/cinema-films/list` come `first_screening_date` (Y-m-d).
+
+### links.last_screening_date (migrazione 2026_11_51)
+`last_screening_date DATE NULL`: data dell'ultima proiezione di un film Cinema (dal feed, senza orario). Esposta da `/api/v1/cinema-films/list` come `last_screening_date`.

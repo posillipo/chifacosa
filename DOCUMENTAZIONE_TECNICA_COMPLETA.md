@@ -460,3 +460,6 @@ Nella scheda del Feed di Studio (`studio/_studio_feed.php`) il pulsante «Coda s
 
 ### Cinema: data di inizio programmazione
 Il sync (`syncCinemaFilms()` in `src/fn_events_cinema.php`) calcola per ogni film la data della prima proiezione: la più vecchia tra le `start` di `film_occupations`, convertita in Europe/Rome e senza orario (`cinemaFirstScreeningDate()`). Non usa `start_date` (date di apertura prevendite) né `technologies`. Se `film_occupations` è vuoto o manca, il campo resta `null`. Il valore si salva in `links.first_screening_date` (migrazione `2026_11_49`) e si riscrive anche per i film già presenti quando cambia. Senza colonna il sync non si rompe (`cinemaHasFirstScreeningColumn()`). La data viene mostrata nella pagina Studio «Cinema» (elenco «Film in programmazione», ordinato per data) e restituita in `/api/v1/cinema-films/list` come `first_screening_date`. Guida: migrazione `2026_11_50`.
+
+### Cinema: data di fine programmazione
+Accanto alla prima proiezione, il sync salva anche l'ultima (`cinemaLastScreeningDate()`, massima `start` in `film_occupations`, Europe/Rome, senza orario) in `links.last_screening_date` (migrazione `2026_11_51`). La pagina Studio mostra «dal → al» quando le date sono diverse, altrimenti una sola data; l'API la restituisce come `last_screening_date`.
