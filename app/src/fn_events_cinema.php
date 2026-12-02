@@ -115,6 +115,45 @@ function cinemaDownloadPoster(string $imageUrl, string $slug): ?string {
 // presenti (senza riscaricare il poster, già in cache), rimuove chi non è più nel JSON. In caso
 // di errore (URL irraggiungibile, JSON non valido) non tocca nulla — non svuota mai i link
 // esistenti per un problema temporaneo del feed esterno.
+/** True se links ha la colonna first_screening_date (migrazione 2026_11_49): senza, il sync funziona come prima. */
+function cinemaHasFirstScreeningColumn(): bool {
+    static $has = null;
+    if ($has === null) {
+        try {
+            $has = (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'first_screening_date'")->fetch();
+        } catch (Throwable $e) {
+            $has = false;
+        }
+    }
+    return $has;
+}
+
+/**
+ * Data (Y-m-d, fuso Europe/Rome) della PRIMA proiezione del film, cioè la più vecchia tra le voci di film_occupations.
+ * Null se l'elenco è vuoto o manca. Non usa start_date né technologies.
+ */
+function cinemaFirstScreeningDate($occupations): ?string {
+    if (!is_array($occupations)) {
+        return null;
+    }
+    $min = null;
+    foreach ($occupations as $o) {
+        $start = is_array($o) ? trim((string) ($o['start'] ?? '')) : '';
+        if ($start === '') {
+            continue;
+        }
+        try {
+            $day = (new DateTimeImmutable($start))->setTimezone(new DateTimeZone('Europe/Rome'))->format('Y-m-d');
+        } catch (Throwable $e) {
+            continue;
+        }
+        if ($min === null || $day < $min) {
+            $min = $day;
+        }
+    }
+    return $min;
+}
+
 function syncCinemaFilms(array $profile): array {
     $jsonUrl = trim($profile['cinema_films_json_url'] ?? '');
     if ($jsonUrl === '') {
@@ -134,7 +173,8 @@ function syncCinemaFilms(array $profile): array {
     $userId = (int) $profile['id'];
     $slug = $profile['slug'];
 
-    $stmt = $db->prepare("SELECT id, external_ref, cover_path, label, url FROM links WHERE user_id=? AND link_type='film'");
+    $hasDate = cinemaHasFirstScreeningColumn();
+    $stmt = $db->prepare("SELECT id, external_ref, cover_path, label, url" . ($hasDate ? ', first_screening_date' : '') . " FROM links WHERE user_id=? AND link_type='film'");
     $stmt->execute([$userId]);
     $existing = [];
     foreach ($stmt->fetchAll() as $row) {
@@ -159,12 +199,19 @@ function syncCinemaFilms(array $profile): array {
             continue;
         }
         $seenRefs[$ref] = true;
+        $firstDate = cinemaFirstScreeningDate($film['film_occupations'] ?? null);
 
         if (isset($existing[$ref])) {
             $row = $existing[$ref];
-            if ($row['label'] !== $title || $row['url'] !== $url) {
-                $stmt = $db->prepare('UPDATE links SET label=?, url=? WHERE id=? AND user_id=?');
-                $stmt->execute([$title, $url, $row['id'], $userId]);
+            $dateChanged = $hasDate && (($row['first_screening_date'] ?? null) !== $firstDate);
+            if ($row['label'] !== $title || $row['url'] !== $url || $dateChanged) {
+                if ($hasDate) {
+                    $stmt = $db->prepare('UPDATE links SET label=?, url=?, first_screening_date=? WHERE id=? AND user_id=?');
+                    $stmt->execute([$title, $url, $firstDate, $row['id'], $userId]);
+                } else {
+                    $stmt = $db->prepare('UPDATE links SET label=?, url=? WHERE id=? AND user_id=?');
+                    $stmt->execute([$title, $url, $row['id'], $userId]);
+                }
                 $updated++;
             }
         } else {
@@ -173,8 +220,13 @@ function syncCinemaFilms(array $profile): array {
             if ($playbill !== '') {
                 $coverPath = cinemaDownloadPoster($playbill, $slug);
             }
-            $stmt = $db->prepare("INSERT INTO links (user_id, label, url, cover_path, sort_order, link_type, external_ref) VALUES (?,?,?,?,?,'film',?)");
-            $stmt->execute([$userId, $title, $url, $coverPath, $nextSort, $ref]);
+            if ($hasDate) {
+                $stmt = $db->prepare("INSERT INTO links (user_id, label, url, cover_path, sort_order, link_type, external_ref, first_screening_date) VALUES (?,?,?,?,?,'film',?,?)");
+                $stmt->execute([$userId, $title, $url, $coverPath, $nextSort, $ref, $firstDate]);
+            } else {
+                $stmt = $db->prepare("INSERT INTO links (user_id, label, url, cover_path, sort_order, link_type, external_ref) VALUES (?,?,?,?,?,'film',?)");
+                $stmt->execute([$userId, $title, $url, $coverPath, $nextSort, $ref]);
+            }
             $nextSort++;
             $added++;
         }

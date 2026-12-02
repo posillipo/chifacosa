@@ -41,6 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $stmt = getDB()->prepare("SELECT COUNT(*) c FROM links WHERE user_id=? AND link_type='film'");
 $stmt->execute([$profile['id']]);
 $filmCount = (int) $stmt->fetch()['c'];
+// Film con la data di inizio programmazione (colonna di migrazione 2026_11_49: senza, la lista resta senza date).
+$films = [];
+try {
+    $hasDateCol = (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'first_screening_date'")->fetch();
+    $fs = getDB()->prepare("SELECT label, " . ($hasDateCol ? 'first_screening_date' : 'NULL AS first_screening_date') . " FROM links WHERE user_id=? AND link_type='film' ORDER BY first_screening_date IS NULL, first_screening_date, label");
+    $fs->execute([$profile['id']]);
+    $films = $fs->fetchAll();
+} catch (Throwable $e) {
+    $films = [];
+}
 
 $cronToken = getCinemaSyncCronToken();
 $cronUrl = siteUrl('/cron_cinema_sync.php') . '?token=' . urlencode($cronToken);
@@ -74,6 +84,25 @@ $cronLine = '0 5 * * * curl -s "' . $cronUrl . '" >/dev/null 2>&1';
     </form>
 
     <?php if ($hasUrl): ?>
+      <div class="box">
+        <h3><i class="fa-solid fa-calendar-day"></i> Film in programmazione</h3>
+        <?php if (!$films): ?>
+          <p>Nessun film ancora: premi «Sincronizza ora».</p>
+        <?php else: ?>
+          <table class="cn-films" style="width:100%;border-collapse:collapse;font-size:14px;">
+            <thead><tr><th style="text-align:left;padding:6px 4px;">Film</th><th style="text-align:left;padding:6px 4px;">Inizio programmazione</th></tr></thead>
+            <tbody>
+            <?php foreach ($films as $f): ?>
+              <tr style="border-top:1px solid var(--st-border, #e5e7eb);">
+                <td style="padding:8px 4px;"><?= e($f['label']) ?></td>
+                <td style="padding:8px 4px;white-space:nowrap;"><?= $f['first_screening_date'] ? e(date('d/m/Y', strtotime($f['first_screening_date']))) : '<span style="color:var(--text-muted)">non indicata</span>' ?></td>
+              </tr>
+            <?php endforeach; ?>
+            </tbody>
+          </table>
+        <?php endif; ?>
+      </div>
+
       <div class="box">
         <h3><i class="fa-solid fa-rotate"></i> Sincronizzazione</h3>
         <p><?= $filmCount ?> film attualmente pubblicati.<?= !empty($profile['cinema_films_synced_at']) ? ' Ultima sincronizzazione: ' . e(formatLocalDateTime($profile['cinema_films_synced_at'], $profile)) . '.' : ' Non ancora sincronizzato.' ?><?php if ($filmCount > 0): ?> <a href="/dashboard_links.php">Vedi i pulsanti nel modulo Link</a>.<?php endif; ?></p>

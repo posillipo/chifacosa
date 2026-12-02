@@ -1327,6 +1327,12 @@ Aggiorna il testo di guida di `dashboard_marketing.php` (`ON DUPLICATE KEY UPDAT
 ### Guida «Cruscotto» (`2026_11_48_page_help_cruscotto.sql`)
 Aggiunge il testo di guida della nuova pagina `dashboard_cruscotto.php` (`ON DUPLICATE KEY UPDATE`: si può rieseguire). Richiede la `2026_11_29`. Nessuna modifica allo schema.
 
+### Film Cinema: data di inizio programmazione (`2026_11_49_cinema_first_screening.sql`)
+Aggiunge `links.first_screening_date DATE NULL`: data (senza orario, fuso Europe/Rome) della prima proiezione di ogni film, letta da `film_occupations` del feed a ogni sincronizzazione (non usa `start_date` né `technologies`). Da eseguire una volta sola; senza la migrazione il sync funziona come prima, senza date.
+
+### Guida «Cinema» (`2026_11_50_page_help_cinema.sql`)
+Aggiorna il testo di guida di `dashboard_cinema.php` con la colonna «Inizio programmazione». Richiede le `2026_11_29` e `2026_11_49`. Si può rieseguire.
+
 ---
 
 ## Come aggiungere una nuova voce
