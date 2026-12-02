@@ -301,7 +301,7 @@ function buildMcpServer() {
 
     server.registerTool('list_cinema_films', {
         title: 'Elenca i film Cinema di un profilo',
-        description: 'Elenca i film sincronizzati dal feed JSON Cinema del profilo scelto (Dashboard -> Cinema), con la data in cui sono stati aggiunti — utile per individuare le nuove uscite e creare un post (create_social_post / create_blog_post) per ciascuna.',
+        description: 'Elenca i film sincronizzati dal feed JSON Cinema del profilo scelto (Dashboard -> Cinema), con la data in cui sono stati aggiunti (added_at), la data di inizio programmazione (first_screening_date, AAAA-MM-GG: prima proiezione) e la data di fine (last_screening_date, AAAA-MM-GG: ultima proiezione). Le date di programmazione sono null se il feed non indica proiezioni — utile per individuare le nuove uscite e creare un post (create_social_post / create_blog_post) per ciascuna.',
         inputSchema: {
             ...profileField,
             since: z.string().optional().describe('Mostra solo i film aggiunti da questa data in poi (YYYY-MM-DD) — utile per trovare solo le nuove uscite dall\'ultimo controllo'),
