@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS links (
     external_ref VARCHAR(64) DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     first_screening_date DATE NULL DEFAULT NULL,
+    last_screening_date DATE NULL DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE KEY uniq_user_external_ref (user_id, external_ref)
 ) ENGINE=InnoDB;

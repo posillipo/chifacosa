@@ -115,12 +115,13 @@ function cinemaDownloadPoster(string $imageUrl, string $slug): ?string {
 // presenti (senza riscaricare il poster, già in cache), rimuove chi non è più nel JSON. In caso
 // di errore (URL irraggiungibile, JSON non valido) non tocca nulla — non svuota mai i link
 // esistenti per un problema temporaneo del feed esterno.
-/** True se links ha la colonna first_screening_date (migrazione 2026_11_49): senza, il sync funziona come prima. */
+/** True se links ha le colonne delle date di programmazione (migrazioni 2026_11_49 e 2026_11_51): senza, il sync funziona come prima. */
 function cinemaHasFirstScreeningColumn(): bool {
     static $has = null;
     if ($has === null) {
         try {
-            $has = (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'first_screening_date'")->fetch();
+            $has = (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'first_screening_date'")->fetch()
+                && (bool) getDB()->query("SHOW COLUMNS FROM links LIKE 'last_screening_date'")->fetch();
         } catch (Throwable $e) {
             $has = false;
         }
@@ -129,14 +130,14 @@ function cinemaHasFirstScreeningColumn(): bool {
 }
 
 /**
- * Data (Y-m-d, fuso Europe/Rome) della PRIMA proiezione del film, cioè la più vecchia tra le voci di film_occupations.
- * Null se l'elenco è vuoto o manca. Non usa start_date né technologies.
+ * Data (Y-m-d, fuso Europe/Rome) della PRIMA ($which = 'first') o dell'ULTIMA ($which = 'last') proiezione del film,
+ * tra le voci di film_occupations. Null se l'elenco è vuoto o manca. Non usa start_date né technologies.
  */
-function cinemaFirstScreeningDate($occupations): ?string {
+function cinemaScreeningDate($occupations, string $which = 'first'): ?string {
     if (!is_array($occupations)) {
         return null;
     }
-    $min = null;
+    $best = null;
     foreach ($occupations as $o) {
         $start = is_array($o) ? trim((string) ($o['start'] ?? '')) : '';
         if ($start === '') {
@@ -147,11 +148,19 @@ function cinemaFirstScreeningDate($occupations): ?string {
         } catch (Throwable $e) {
             continue;
         }
-        if ($min === null || $day < $min) {
-            $min = $day;
+        if ($best === null || ($which === 'last' ? $day > $best : $day < $best)) {
+            $best = $day;
         }
     }
-    return $min;
+    return $best;
+}
+
+function cinemaFirstScreeningDate($occupations): ?string {
+    return cinemaScreeningDate($occupations, 'first');
+}
+
+function cinemaLastScreeningDate($occupations): ?string {
+    return cinemaScreeningDate($occupations, 'last');
 }
 
 function syncCinemaFilms(array $profile): array {
@@ -174,7 +183,7 @@ function syncCinemaFilms(array $profile): array {
     $slug = $profile['slug'];
 
     $hasDate = cinemaHasFirstScreeningColumn();
-    $stmt = $db->prepare("SELECT id, external_ref, cover_path, label, url" . ($hasDate ? ', first_screening_date' : '') . " FROM links WHERE user_id=? AND link_type='film'");
+    $stmt = $db->prepare("SELECT id, external_ref, cover_path, label, url" . ($hasDate ? ', first_screening_date, last_screening_date' : '') . " FROM links WHERE user_id=? AND link_type='film'");
     $stmt->execute([$userId]);
     $existing = [];
     foreach ($stmt->fetchAll() as $row) {
@@ -200,14 +209,15 @@ function syncCinemaFilms(array $profile): array {
         }
         $seenRefs[$ref] = true;
         $firstDate = cinemaFirstScreeningDate($film['film_occupations'] ?? null);
+        $lastDate = cinemaLastScreeningDate($film['film_occupations'] ?? null);
 
         if (isset($existing[$ref])) {
             $row = $existing[$ref];
-            $dateChanged = $hasDate && (($row['first_screening_date'] ?? null) !== $firstDate);
+            $dateChanged = $hasDate && ((($row['first_screening_date'] ?? null) !== $firstDate) || (($row['last_screening_date'] ?? null) !== $lastDate));
             if ($row['label'] !== $title || $row['url'] !== $url || $dateChanged) {
                 if ($hasDate) {
-                    $stmt = $db->prepare('UPDATE links SET label=?, url=?, first_screening_date=? WHERE id=? AND user_id=?');
-                    $stmt->execute([$title, $url, $firstDate, $row['id'], $userId]);
+                    $stmt = $db->prepare('UPDATE links SET label=?, url=?, first_screening_date=?, last_screening_date=? WHERE id=? AND user_id=?');
+                    $stmt->execute([$title, $url, $firstDate, $lastDate, $row['id'], $userId]);
                 } else {
                     $stmt = $db->prepare('UPDATE links SET label=?, url=? WHERE id=? AND user_id=?');
                     $stmt->execute([$title, $url, $row['id'], $userId]);
@@ -221,8 +231,8 @@ function syncCinemaFilms(array $profile): array {
                 $coverPath = cinemaDownloadPoster($playbill, $slug);
             }
             if ($hasDate) {
-                $stmt = $db->prepare("INSERT INTO links (user_id, label, url, cover_path, sort_order, link_type, external_ref, first_screening_date) VALUES (?,?,?,?,?,'film',?,?)");
-                $stmt->execute([$userId, $title, $url, $coverPath, $nextSort, $ref, $firstDate]);
+                $stmt = $db->prepare("INSERT INTO links (user_id, label, url, cover_path, sort_order, link_type, external_ref, first_screening_date, last_screening_date) VALUES (?,?,?,?,?,'film',?,?,?)");
+                $stmt->execute([$userId, $title, $url, $coverPath, $nextSort, $ref, $firstDate, $lastDate]);
             } else {
                 $stmt = $db->prepare("INSERT INTO links (user_id, label, url, cover_path, sort_order, link_type, external_ref) VALUES (?,?,?,?,?,'film',?)");
                 $stmt->execute([$userId, $title, $url, $coverPath, $nextSort, $ref]);
