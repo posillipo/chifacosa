@@ -463,3 +463,6 @@ Il sync (`syncCinemaFilms()` in `src/fn_events_cinema.php`) calcola per ogni fil
 
 ### Cinema: data di fine programmazione
 Accanto alla prima proiezione, il sync salva anche l'ultima (`cinemaLastScreeningDate()`, massima `start` in `film_occupations`, Europe/Rome, senza orario) in `links.last_screening_date` (migrazione `2026_11_51`). La pagina Studio mostra «dal → al» quando le date sono diverse, altrimenti una sola data; l'API la restituisce come `last_screening_date`.
+
+### Album (Studio): foto già presenti nella modifica
+In «Modifica album» (`studio/_overrides/dashboard_albums.php`) sopra il selettore delle nuove foto compare la galleria delle foto già nell'album, dalla più recente (ultima aggiunta) alla copertina, che è in fondo. L'elenco arriva dal data-fill (`photos`); lo mostra `studio/assets/studio-albums.js` sull'evento `kit:open`, nascondendolo per un album nuovo. Guida: migrazione `2026_11_52`. Nessuna modifica al database.

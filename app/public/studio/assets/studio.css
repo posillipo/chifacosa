@@ -976,3 +976,11 @@ body.studio-mode .crx .crx-mitem > i:first-child { color: var(--accent); font-si
 body.studio-mode .crx .crx-mitem:hover { background: var(--accent-soft); color: var(--accent); }
 body.studio-mode .crx .crx-mitem .crx-badge { margin-left: 2px; }
 @media (max-width: 560px) { body.studio-mode .crx .crx-mgroup { grid-template-columns: 1fr; } }
+
+/* Album (Studio): foto già presenti nella finestra di modifica */
+body.studio-mode .al-current { margin: 4px 0 14px; }
+body.studio-mode .al-current .tlx-lbl small { font-weight: 500; }
+body.studio-mode .al-current-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
+body.studio-mode .al-current-thumb { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 2px solid transparent; }
+body.studio-mode .al-current-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.studio-mode .al-current-thumb.is-cover { border-color: var(--accent); }
