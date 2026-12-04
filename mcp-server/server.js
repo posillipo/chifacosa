@@ -316,6 +316,35 @@ function buildMcpServer() {
         return toolResult(await chifacosaApi(profile, '/cinema-films/list' + (qs ? `?${qs}` : '')));
     });
 
+    server.registerTool('get_brand_kit', {
+        title: 'Leggi l\'identità del brand (logo, colori, font, voce)',
+        description: 'Restituisce l\'identità del brand del profilo: loghi (URL pubblici: logo, logo_light, logo_dark, icon), colori (primary, accent, background, text in formato #RRGGBB), font (title, body), voce (words = aggettivi, say = cosa dire sempre, avoid = cosa evitare, examples = post approvati) e le regole per piattaforma (platform_rules) e i temi editoriali (editorial_themes). LEGGILO SEMPRE prima di scrivere un post o creare una grafica, e usa solo questi loghi e questi colori: non inventarne altri. Se exists è false il brand non è ancora compilato: chiedi all\'amministratore.',
+        inputSchema: { ...profileField },
+    }, async ({ profile }) => toolResult(await chifacosaApi(profile, '/brand')));
+
+    server.registerTool('update_brand_kit', {
+        title: 'Aggiorna l\'identità del brand',
+        description: 'Modifica l\'identità del brand del profilo. Passa solo i campi da cambiare: gli altri restano invariati. Ogni modifica viene registrata con il nome di questa IA. Logo: passa un URL pubblico dell\'immagine (PNG, JPG, WEBP o SVG, max 3 MB) e il sito lo scarica e lo salva. Colori in formato #RRGGBB. Font solo tra quelli ammessi dal sito. Usalo quando l\'amministratore ti chiede di compilare o correggere il brand, o per proporre voce e regole coerenti con i contenuti già pubblicati.',
+        inputSchema: {
+            ...profileField,
+            logos: z.object({
+                logo: z.string().url().optional(), logo_light: z.string().url().optional(),
+                logo_dark: z.string().url().optional(), icon: z.string().url().optional(),
+            }).optional().describe('URL pubblici dei loghi da scaricare'),
+            colors: z.object({
+                primary: z.string().optional(), accent: z.string().optional(),
+                background: z.string().optional(), text: z.string().optional(),
+            }).optional().describe('Colori in formato #RRGGBB'),
+            fonts: z.object({ title: z.string().optional(), body: z.string().optional() }).optional(),
+            voice: z.object({
+                words: z.string().max(255).optional(), say: z.string().max(2000).optional(),
+                avoid: z.string().max(2000).optional(), examples: z.string().max(6000).optional(),
+            }).optional().describe('Voce e personalità del brand'),
+            platform_rules: z.string().max(4000).optional().describe('Regole per piattaforma: formati, lunghezza, hashtag'),
+            editorial_themes: z.string().max(2000).optional().describe('Temi editoriali: di cosa parlare'),
+        },
+    }, async ({ profile, ...fields }) => toolResult(await chifacosaApi(profile, '/brand', { method: 'POST', body: fields })));
+
     server.registerTool('delete_blog_post', {
         title: 'Elimina un articolo del blog',
         description: 'Elimina definitivamente un articolo del blog di un profilo, dato il suo ID.',

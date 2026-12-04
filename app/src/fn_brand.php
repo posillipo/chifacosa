@@ -133,3 +133,139 @@ function brandKitHandlePost(array $profile): ?string {
     brandKitSave($uid, $f);
     return null;
 }
+
+// ---------------------------------------------------------------------------------------------
+// API e MCP: lettura e scrittura del kit da parte delle AI (solo token di un amministratore).
+// Ogni modifica viene registrata in brand_kit_log con l'etichetta del token (chi ha scritto).
+
+/** Scarica un'immagine da un URL pubblico (stessa protezione SSRF del sync cinema) e la salva come logo. */
+function brandFetchImageUrl(string $url, string $slug, string $field): ?string {
+    if (!preg_match('#^https?://#i', $url) || !isSafePublicUrl($url)) {
+        return null;
+    }
+    $ctx = stream_context_create(['http' => ['timeout' => 15, 'follow_location' => 0, 'ignore_errors' => true]]);
+    $raw = @file_get_contents($url, false, $ctx, 0, 3 * 1024 * 1024 + 1);
+    if ($raw === false || $raw === '' || strlen($raw) > 3 * 1024 * 1024) {
+        return null;
+    }
+    $ext = null;
+    if (str_contains(substr($raw, 0, 512), '<svg')) {
+        $ext = 'svg';
+    } else {
+        $info = @getimagesizefromstring($raw);
+        $ext = match ($info['mime'] ?? '') { 'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', default => null };
+    }
+    if ($ext === null) {
+        return null;
+    }
+    $dir = '/var/www/html/uploads/brand/' . $slug;
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+    $fname = $field . '-' . bin2hex(random_bytes(5)) . '.' . $ext;
+    return file_put_contents($dir . '/' . $fname, $raw) === false ? null : 'uploads/brand/' . $slug . '/' . $fname;
+}
+
+/** Forma pubblica del kit per le AI: percorsi assoluti, colori come mappa ruolo => #RRGGBB. */
+function brandKitForApi(int $userId, string $slug): array {
+    $k = brandKitGet($userId);
+    $url = fn ($p) => $p ? siteUrl('/' . ltrim((string) $p, '/')) : null;
+    return [
+        'exists' => $k['exists'],
+        'logos' => [
+            'logo' => $url($k['logo_path']), 'logo_light' => $url($k['logo_light_path']),
+            'logo_dark' => $url($k['logo_dark_path']), 'icon' => $url($k['icon_path']),
+        ],
+        'colors' => $k['colors'],
+        'fonts' => ['title' => $k['font_title'], 'body' => $k['font_body']],
+        'voice' => [
+            'words' => $k['voice_words'], 'say' => $k['voice_say'], 'avoid' => $k['voice_avoid'],
+            'examples' => $k['voice_examples'],
+        ],
+        'platform_rules' => $k['platform_rules'],
+        'editorial_themes' => $k['editorial_themes'],
+        'updated_at' => $k['updated_at'] ?? null,
+    ];
+}
+
+/**
+ * Applica una modifica parziale (campi assenti = invariati). Ritorna la lista dei campi cambiati, oppure
+ * ['error' => messaggio]. Il log registra chi ha scritto e cosa.
+ */
+function brandKitApplyPatch(int $userId, string $slug, string $actor, array $body): array {
+    $f = [];
+    $changed = [];
+    foreach (['logo' => 'logo_path', 'logo_light' => 'logo_light_path', 'logo_dark' => 'logo_dark_path', 'icon' => 'icon_path'] as $key => $col) {
+        $u = trim((string) ($body['logos'][$key] ?? $body[$key . '_url'] ?? ''));
+        if ($u !== '') {
+            $path = brandFetchImageUrl($u, $slug, $key);
+            if ($path === null) {
+                return ['error' => "Impossibile scaricare il logo «$key» dall'URL indicato (serve un'immagine PNG, JPG, WEBP o SVG pubblica, max 3 MB)."];
+            }
+            $f[$col] = $path;
+            $changed[] = 'logos.' . $key;
+        }
+    }
+    if (isset($body['colors']) && is_array($body['colors'])) {
+        $colors = brandKitGet($userId)['colors'];
+        foreach (array_keys(BRAND_COLOR_ROLES) as $role) {
+            if (isset($body['colors'][$role])) {
+                $c = trim((string) $body['colors'][$role]);
+                if (!preg_match('/^#[0-9a-fA-F]{6}$/', $c)) {
+                    return ['error' => "Colore «$role» non valido: usa il formato #RRGGBB."];
+                }
+                $colors[$role] = strtoupper($c);
+            }
+        }
+        $f['colors'] = $colors;
+        $changed[] = 'colors';
+    }
+    foreach (['title' => 'font_title', 'body' => 'font_body'] as $key => $col) {
+        if (isset($body['fonts'][$key])) {
+            $v = (string) $body['fonts'][$key];
+            if ($v !== '' && !in_array($v, BRAND_FONTS, true)) {
+                return ['error' => "Font «$v» non ammesso. Scegli tra: " . implode(', ', BRAND_FONTS) . '.'];
+            }
+            $f[$col] = $v !== '' ? $v : null;
+            $changed[] = 'fonts.' . $key;
+        }
+    }
+    $textLimits = ['voice.words' => [255, 'voice_words'], 'voice.say' => [2000, 'voice_say'], 'voice.avoid' => [2000, 'voice_avoid'],
+        'voice.examples' => [6000, 'voice_examples'], 'platform_rules' => [4000, 'platform_rules'], 'editorial_themes' => [2000, 'editorial_themes']];
+    foreach ($textLimits as $path => [$max, $col]) {
+        $val = $body;
+        foreach (explode('.', $path) as $part) {
+            $val = is_array($val) && array_key_exists($part, $val) ? $val[$part] : null;
+        }
+        if ($val === null) {
+            continue;
+        }
+        $val = trim((string) $val);
+        if (mb_strlen($val) > $max) {
+            return ['error' => "«$path» è troppo lungo (massimo $max caratteri)."];
+        }
+        $f[$col] = $val;
+        $changed[] = $path;
+    }
+    if (!$changed) {
+        return ['changed' => []];
+    }
+    brandKitSave($userId, $f);
+    try {
+        getDB()->prepare('INSERT INTO brand_kit_log (user_id, actor, fields, created_at) VALUES (?,?,?,NOW())')
+            ->execute([$userId, mb_substr($actor, 0, 120), implode(', ', $changed)]);
+    } catch (Throwable $e) {
+    }
+    return ['changed' => $changed];
+}
+
+/** Ultime modifiche al kit (chi e quando), per la pagina Brand. */
+function brandKitLog(int $userId, int $limit = 10): array {
+    try {
+        $st = getDB()->prepare('SELECT actor, fields, created_at FROM brand_kit_log WHERE user_id = ? ORDER BY id DESC LIMIT ' . (int) $limit);
+        $st->execute([$userId]);
+        return $st->fetchAll();
+    } catch (Throwable $e) {
+        return [];
+    }
+}

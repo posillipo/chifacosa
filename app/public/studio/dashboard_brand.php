@@ -76,5 +76,13 @@ include __DIR__ . '/../_dash_header.php';
       </section>
       <button type="submit" class="tlx-submit"><i class="fa-solid fa-check"></i> <span>Salva l'identità</span></button>
     </form>
+    <section class="blx-box">
+      <h3>Ultime modifiche</h3>
+      <?php $log = brandKitLog((int) $profile['id']); ?>
+      <?php if (!$log): ?><p class="tlx-hint">Nessuna modifica registrata dalle AI.</p><?php endif; ?>
+      <?php foreach ($log as $l): ?>
+        <p class="tlx-hint"><b><?= e($l['actor']) ?></b> · <?= e(formatLocalDateTime($l['created_at'], $profile, 'd/m H:i')) ?> · <?= e($l['fields']) ?></p>
+      <?php endforeach; ?>
+    </section>
   </div>
 <?php include __DIR__ . '/../_dash_footer.php'; ?>
