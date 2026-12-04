@@ -466,3 +466,6 @@ Accanto alla prima proiezione, il sync salva anche l'ultima (`cinemaLastScreenin
 
 ### Album (Studio): foto già presenti nella modifica
 In «Modifica album» (`studio/_overrides/dashboard_albums.php`) sopra il selettore delle nuove foto compare la galleria delle foto già nell'album, dalla più recente (ultima aggiunta) alla copertina, che è in fondo. L'elenco arriva dal data-fill (`photos`); lo mostra `studio/assets/studio-albums.js` sull'evento `kit:open`, nascondendolo per un album nuovo. Guida: migrazione `2026_11_52`. Nessuna modifica al database.
+
+### Primo Piano (Studio): riordino per trascinamento
+In `studio/_overrides/dashboard_featured.php` l'ordine degli elementi fissati si cambia trascinando la maniglia (`data-sortable="reorder"` su `.pnx-list`, gestito da `studio-kit.js`). L'azione `reorder` riceve i `pin_id` in ordine e assegna `sort_order` 1, 2, 3… solo ai pin del profilo. `studio/assets/studio-featured.js` rinumera i badge dopo il trascinamento. Le frecce sono state tolte dalla versione Studio; la pagina classica le mantiene. Guida: migrazione `2026_11_53`.
