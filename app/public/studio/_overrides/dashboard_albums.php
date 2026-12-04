@@ -172,8 +172,12 @@ $alPub = count(array_filter($albums, fn ($a) => (int) $a['is_public'] === 1));
       $state = !(int) $al['is_public'] ? 'private' : ($isScheduled ? 'scheduled' : 'public');
       $pub = siteUrl('/' . $profile['slug'] . '/album/' . (int) $al['id']);
       $share = json_encode(['t' => $al['title'], 'u' => $pub], JSON_UNESCAPED_SLASHES | JSON_HEX_APOS | JSON_HEX_QUOT);
+      // Foto già nell'album per la finestra di modifica: le più recenti (ultime aggiunte) per prime, copertina in fondo.
+      $photoList = [];
+      foreach (array_reverse($extra) as $ph) { $photoList[] = '/' . ltrim((string) $ph['image_path'], '/'); }
+      if ($al['cover_path']) { $photoList[] = '/' . ltrim((string) $al['cover_path'], '/'); }
       $fill = json_encode(['id' => (int) $al['id'], 'title' => $al['title'], 'description' => $al['description'] ?? '', 'visibility' => (int) $al['is_public'] === 1 ? 'public' : 'private',
-        'in_feed' => (int) ($al['in_feed'] ?? 1), 'publish_at' => localDateTimeInputValue($al['publish_at'], $profile)], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+        'in_feed' => (int) ($al['in_feed'] ?? 1), 'publish_at' => localDateTimeInputValue($al['publish_at'], $profile), 'photos' => $photoList], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     ?>
       <article class="stc stc-list kit-item" data-state="<?= e($state) ?>">
         <span class="stc-thumb"><?php if ($al['cover_path']): ?><img src="/<?= e($al['cover_path']) ?>" alt="" loading="lazy"><?php else: ?><span class="stc-ph"><i class="fa-regular fa-images"></i></span><?php endif; ?></span>
@@ -221,6 +225,10 @@ $alPub = count(array_filter($albums, fn ($a) => (int) $a['is_public'] === 1));
     <label for="al-desc">Descrizione <small>(opzionale)</small></label>
     <textarea name="description" id="al-desc" rows="4" data-ai-target placeholder="Racconta l'album..."></textarea>
     <?php studioAiBox('es. foto del tour estivo, tono nostalgico'); ?>
+    <div id="al-current" class="al-current" hidden>
+      <span class="tlx-lbl">Foto già nell'album <small id="al-current-count"></small> · le più recenti per prime</span>
+      <div id="al-current-grid" class="al-current-grid"></div>
+    </div>
     <label>Foto <small>(fino a <?= ALBUM_MAX_PHOTOS ?>; la prima è la copertina. In modifica le nuove foto si aggiungono a quelle esistenti)</small></label>
     <input type="file" name="images[]" accept="image/*" multiple data-req-new data-preview="#al-prev">
     <div id="al-prev" class="kit-gallery" data-preview-box hidden></div>
@@ -232,4 +240,5 @@ $alPub = count(array_filter($albums, fn ($a) => (int) $a['is_public'] === 1));
   <?php studioDlgClose('Salva album'); ?>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" defer></script>
   <script src="/studio/assets/studio-kit.js?v=<?= (int) @filemtime(__DIR__ . '/assets/studio-kit.js') ?>" defer></script>
+  <script src="/studio/assets/studio-albums.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/studio-albums.js') ?>" defer></script>
 <?php include __DIR__ . '/../_dash_footer.php'; ?>
