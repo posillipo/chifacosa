@@ -38,6 +38,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// Tendina «ultimi caricamenti» (scorrimento infinito): risposta JSON, una pagina alla volta.
+if (($_GET['feed'] ?? '') === 'recent') {
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store');
+    $offset = max(0, (int) ($_GET['offset'] ?? 0));
+    $limit = 20;
+    $rows = listRecentPinnableContent((int) $profile['id'], $offset, $limit + 1);
+    $more = count($rows) > $limit;
+    $items = [];
+    foreach (array_slice($rows, 0, $limit) as $r) {
+        $cu = $r['cover'] ? (str_starts_with($r['cover'], 'http') ? $r['cover'] : '/' . ltrim($r['cover'], '/')) : '';
+        $items[] = ['tipo' => $r['tipo'], 'id' => $r['id'], 'titolo' => textExcerpt((string) $r['titolo'], 90), 'cover' => $cu,
+            'label' => $r['label'], 'url' => $r['url'], 'date' => $r['date'] ? formatLocalDateTime($r['date'], $profile, 'd/m/Y') : '', 'pinned' => $r['pinned']];
+    }
+    echo json_encode(['items' => $items, 'more' => $more, 'next' => $offset + $limit], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 $q = trim($_GET['q'] ?? '');
 $searchResults = $q !== '' ? searchPinnableContent((int) $profile['id'], $q) : [];
 $pinnedItems = getPinnedItemsForUser((int) $profile['id'], false);
@@ -56,8 +74,14 @@ $pinN = count($pinnedItems);
       <p class="tlx-hint">Gli elementi che fissi qui compaiono sempre in cima alla Timeline pubblica (Home e pagina Timeline), in un carosello dedicato, ma solo quando ne hai fissati almeno 2. Restano visibili anche nella loro normale posizione cronologica: fissarli non li rimuove dal flusso normale.</p>
     </details>
 
-    <form method="get" class="blx-toolbar">
-      <div class="blx-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" value="<?= e($q) ?>" placeholder="Cerca per titolo tra tutti i tuoi contenuti..."></div>
+    <form method="get" class="blx-toolbar" autocomplete="off">
+      <div class="blx-search fx-search">
+        <i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" id="fx-q" value="<?= e($q) ?>" placeholder="Cerca per titolo tra tutti i tuoi contenuti..." aria-controls="fx-drop" aria-expanded="false">
+        <div class="fx-drop" id="fx-drop" hidden>
+          <div class="fx-head">Ultimi caricamenti</div>
+          <div class="fx-list" id="fx-list"><div class="fx-more" id="fx-more">Caricamento…</div></div>
+        </div>
+      </div>
       <button type="submit" class="tlx-chip">Cerca</button>
       <?php if ($q !== ''): ?><a href="/dashboard_featured.php" class="tlx-chip">Azzera</a><?php endif; ?>
     </form>

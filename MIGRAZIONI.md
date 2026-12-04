@@ -1339,6 +1339,9 @@ Aggiunge `links.last_screening_date DATE NULL`: data dell'ultima proiezione del 
 ### Guida «Primo Piano» (`2026_11_53_page_help_featured.sql`)
 Aggiorna il testo di guida di `dashboard_featured.php`: l'ordine si cambia trascinando (non più con le frecce). Richiede la `2026_11_30`. Nessuna modifica allo schema.
 
+### Guida «Primo Piano» (ricerca con ultimi caricamenti) (`2026_11_54_page_help_featured_search.sql`)
+Aggiorna il testo di guida di `dashboard_featured.php`. Richiede la `2026_11_30`. Nessuna modifica allo schema. Sostituisce il testo della `2026_11_53`.
+
 ---
 
 ## Come aggiungere una nuova voce

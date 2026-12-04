@@ -173,6 +173,54 @@ function searchPinnableContent(int $userId, string $query, int $limitPerType = 5
 }
 
 
+/**
+ * Ultimi contenuti fissabili del profilo (tutti i tipi), dal più recente, a pagine: per la tendina di Primo Piano.
+ * Ogni voce: tipo, id, titolo, cover (URL relativo o assoluto), label, url, date (Y-m-d H:i), pinned.
+ */
+function listRecentPinnableContent(int $userId, int $offset = 0, int $limit = 20): array {
+    $db = getDB();
+    $stmt = $db->prepare('SELECT slug FROM users WHERE id = ?');
+    $stmt->execute([$userId]);
+    $slug = $stmt->fetchColumn();
+    if (!$slug) {
+        return [];
+    }
+    $stmt = $db->prepare('SELECT content_type, content_id FROM pinned_items WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $pinnedKeys = [];
+    foreach ($stmt->fetchAll() as $p) {
+        $pinnedKeys[$p['content_type'] . ':' . $p['content_id']] = true;
+    }
+    // Ogni tipo porta al massimo offset+limit righe: poi si uniscono, si ordinano per data e si prende la pagina.
+    $need = $offset + $limit;
+    $all = [];
+    foreach (PINNABLE_CONTENT_TYPES as $type => $cfg) {
+        if ($type === 'blog') {
+            $st = $db->prepare("SELECT id, {$cfg['title_col']} AS titolo, {$cfg['cover_cols'][0]} AS cover, published_at, slug
+                FROM {$cfg['table']} WHERE user_id = ? ORDER BY {$cfg['date_col']} DESC LIMIT {$need}");
+            $st->execute([$userId]);
+            foreach ($st->fetchAll() as $r) {
+                $all[] = ['tipo' => $type, 'id' => (int) $r['id'], 'titolo' => $r['titolo'], 'cover' => $r['cover'],
+                    'label' => $cfg['label'], 'url' => blogPostUrl($slug, $r), 'date' => $r['published_at'],
+                    'pinned' => isset($pinnedKeys[$type . ':' . $r['id']])];
+            }
+            continue;
+        }
+        $coverExpr = 'COALESCE(' . implode(', ', array_map(fn ($c) => "NULLIF($c,'')", $cfg['cover_cols'])) . ')';
+        $st = $db->prepare("SELECT id, {$cfg['title_col']} AS titolo, {$coverExpr} AS cover, {$cfg['date_col']} AS data
+            FROM {$cfg['table']} WHERE user_id = ? ORDER BY {$cfg['date_col']} DESC LIMIT {$need}");
+        $st->execute([$userId]);
+        foreach ($st->fetchAll() as $r) {
+            $titolo = ($r['titolo'] !== null && $r['titolo'] !== '') ? $r['titolo'] : '📷 Foto';
+            $all[] = ['tipo' => $type, 'id' => (int) $r['id'], 'titolo' => $titolo, 'cover' => $r['cover'],
+                'label' => $cfg['label'], 'url' => sprintf($cfg['url_tpl'], $slug, (int) $r['id']), 'date' => $r['data'],
+                'pinned' => isset($pinnedKeys[$type . ':' . $r['id']])];
+        }
+    }
+    usort($all, fn ($a, $b) => strcmp((string) $b['date'], (string) $a['date']));
+    return array_slice($all, $offset, $limit);
+}
+
 // Fissa un contenuto in "Primo Piano": in coda all'ordine attuale. INSERT IGNORE perché la
 // UNIQUE KEY (user_id, content_type, content_id) impedisce comunque il doppio pin dello stesso
 // elemento — un secondo tentativo (es. doppio click) non fa nulla invece di sollevare un errore.
