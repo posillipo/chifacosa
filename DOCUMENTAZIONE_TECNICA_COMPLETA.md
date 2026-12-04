@@ -469,3 +469,6 @@ In «Modifica album» (`studio/_overrides/dashboard_albums.php`) sopra il selett
 
 ### Primo Piano (Studio): riordino per trascinamento
 In `studio/_overrides/dashboard_featured.php` l'ordine degli elementi fissati si cambia trascinando la maniglia (`data-sortable="reorder"` su `.pnx-list`, gestito da `studio-kit.js`). L'azione `reorder` riceve i `pin_id` in ordine e assegna `sort_order` 1, 2, 3… solo ai pin del profilo. `studio/assets/studio-featured.js` rinumera i badge dopo il trascinamento. Le frecce sono state tolte dalla versione Studio; la pagina classica le mantiene. Guida: migrazione `2026_11_53`.
+
+### Primo Piano (Studio): tendina «ultimi caricamenti»
+Cliccando nella casella di ricerca si apre una tendina con gli ultimi contenuti fissabili del profilo (immagine, tipo, data, titolo), con scorrimento infinito. I dati arrivano da `GET dashboard_featured.php?feed=recent&offset=N` (JSON, 20 per pagina), costruiti da `listRecentPinnableContent()` in `src/fn_pinned.php` (unisce i tipi di PINNABLE_CONTENT_TYPES, ordinati per data). «Fissa» invia l'azione `pin` in POST e ricarica la pagina. Logica in `studio/assets/studio-featured.js`; stili `fx-*` in `studio/assets/studio.css`. Guida: migrazione `2026_11_54`.
