@@ -1348,6 +1348,12 @@ Crea la tabella `brand_kits` (un kit per profilo: loghi, colori, font, voce, reg
 ### Guida «Brand» (`2026_11_56_page_help_brand.sql`)
 Testo di guida della pagina Brand. Richiede la `2026_11_55`. Si può rieseguire.
 
+### Registro modifiche del brand (`2026_11_57_brand_kit_log.sql`)
+Crea la tabella `brand_kit_log` (chi e quando ha modificato il kit via API/MCP, quali campi). Richiede la `2026_11_55`. Da eseguire una volta.
+
+### Guida «Brand» con accesso AI (`2026_11_58_page_help_brand_ai.sql`)
+Aggiorna il testo di guida di `dashboard_brand.php` (AI che leggono e scrivono il kit, sezione «Ultime modifiche»). Richiede la `2026_11_57`. Si può rieseguire.
+
 ---
 
 ## Come aggiungere una nuova voce

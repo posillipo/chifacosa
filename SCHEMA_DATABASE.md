@@ -153,3 +153,6 @@ Impostazioni globali chiave/valore (non legate a un utente specifico).
 
 ### brand_kits (migrazione 2026_11_55)
 Un record per profilo (`user_id` unico): percorsi di logo, logo chiaro/scuro e icona (`uploads/brand/<slug>/`), `colors` (JSON testuale: primary, accent, background, text), font di titolo e testo, voce (aggettivi, cosa dire, cosa evitare, esempi), regole per piattaforma e temi editoriali. Letta da `brandKitGet()` in `src/fn_brand.php`.
+
+### brand_kit_log (migrazione 2026_11_57)
+Registro delle modifiche al kit fatte dalle AI tramite `/api/v1/brand` (`POST`) o MCP `update_brand_kit`: `user_id`, `actor` (etichetta del token), `fields` (campi cambiati, es. `colors, voice.words`), `created_at`. Mostrata in «Ultime modifiche» nella pagina Brand. Le ultime 10 righe.
