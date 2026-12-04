@@ -1342,6 +1342,12 @@ Aggiorna il testo di guida di `dashboard_featured.php`: l'ordine si cambia trasc
 ### Guida «Primo Piano» (ricerca con ultimi caricamenti) (`2026_11_54_page_help_featured_search.sql`)
 Aggiorna il testo di guida di `dashboard_featured.php`. Richiede la `2026_11_30`. Nessuna modifica allo schema. Sostituisce il testo della `2026_11_53`.
 
+### Identità del brand (`2026_11_55_brand_kits.sql`)
+Crea la tabella `brand_kits` (un kit per profilo: loghi, colori, font, voce, regole, temi). Usata dalla pagina Cruscotto → Brand (solo admin).
+
+### Guida «Brand» (`2026_11_56_page_help_brand.sql`)
+Testo di guida della pagina Brand. Richiede la `2026_11_55`. Si può rieseguire.
+
 ---
 
 ## Come aggiungere una nuova voce
