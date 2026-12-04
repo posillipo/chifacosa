@@ -1336,6 +1336,9 @@ Aggiorna il testo di guida di `dashboard_cinema.php` con la colonna «Inizio pro
 ### Film Cinema: data di fine programmazione (`2026_11_51_cinema_last_screening.sql`)
 Aggiunge `links.last_screening_date DATE NULL`: data dell'ultima proiezione del film (dal feed `film_occupations`, fuso Europe/Rome, senza orario). Da eseguire dopo la `2026_11_49`; una seconda esecuzione dà «Duplicate column» ed è innocua.
 
+### Guida «Primo Piano» (`2026_11_53_page_help_featured.sql`)
+Aggiorna il testo di guida di `dashboard_featured.php`: l'ordine si cambia trascinando (non più con le frecce). Richiede la `2026_11_30`. Nessuna modifica allo schema.
+
 ---
 
 ## Come aggiungere una nuova voce

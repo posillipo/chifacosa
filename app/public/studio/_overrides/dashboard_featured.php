@@ -20,6 +20,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($action === 'unpin') {
         unpinContentItem((int) $profile['id'], (int) ($_POST['pin_id'] ?? 0));
+    } elseif ($action === 'reorder') {
+        // Nuovo ordine dal trascinamento: elenco di pin_id separati da virgola (solo elementi di questo profilo).
+        $ids = array_values(array_filter(array_map('intval', explode(',', (string) ($_POST['ids'] ?? '')))));
+        $pos = 1;
+        $upd = getDB()->prepare('UPDATE pinned_items SET sort_order=? WHERE id=? AND user_id=?');
+        foreach ($ids as $pid) {
+            $upd->execute([$pos++, $pid, $profile['id']]);
+        }
+        http_response_code(204);
+        exit;
     } elseif ($action === 'move') {
         movePinnedItem((int) $profile['id'], (int) ($_POST['pin_id'] ?? 0), ($_POST['direction'] ?? '') === 'up' ? 'up' : 'down');
     }
@@ -67,21 +77,22 @@ $pinN = count($pinnedItems);
       <?php endforeach; ?>
     <?php endif; ?>
 
-    <div class="tlx-listhead"><h2>Elementi fissati <small>(<?= $pinN ?>)</small></h2><?php if ($pinN === 1): ?><span class="lkx-hint">ne serve almeno un altro per mostrare il carosello</span><?php endif; ?></div>
+    <div class="tlx-listhead"><h2>Elementi fissati <small>(<?= $pinN ?>)</small></h2><span class="lkx-hint"><i class="fa-solid fa-grip-vertical"></i> Trascina per riordinare</span><?php if ($pinN === 1): ?><span class="lkx-hint">ne serve almeno un altro per mostrare il carosello</span><?php endif; ?></div>
     <?php if (!$pinnedItems): ?><div class="tlx-empty"><i class="fa-solid fa-thumbtack"></i><b>Non hai ancora fissato nulla</b><span>Cerca un contenuto qui sopra e tocca «Fissa».</span></div><?php endif; ?>
+    <div class="pnx-list" data-sortable="reorder" data-handle=".kit-grip">
     <?php foreach ($pinnedItems as $i => $it): $cu = $it['cover'] ? (str_starts_with($it['cover'], 'http') ? $it['cover'] : '/' . $it['cover']) : ''; ?>
-      <div class="pnx">
-        <span class="kit-grip kit-num"><b><?= $i + 1 ?></b></span>
+      <div class="pnx" data-id="<?= (int) $it['pin_id'] ?>">
+        <span class="kit-grip kit-num" title="Trascina per riordinare" aria-label="Trascina per riordinare"><i class="fa-solid fa-grip-vertical"></i><b><?= $i + 1 ?></b></span>
         <?php if ($cu): ?><img class="pnx-img" src="<?= e($cu) ?>" alt="" loading="lazy"><?php else: ?><span class="pnx-img stc-ph"><i class="fa-regular fa-file"></i></span><?php endif; ?>
         <div class="pnx-b"><span class="pnx-t"><?= e(PINNABLE_CONTENT_TYPES[$it['tipo']]['label'] ?? $it['tipo']) ?></span><b><?= e(textExcerpt($it['titolo'], 90)) ?></b><small><a href="<?= e($it['url']) ?>" target="_blank">Vedi online ↗</a></small></div>
         <div class="pnx-act">
-          <?php if ($i > 0): ?><form method="post"><?= csrfField() ?><input type="hidden" name="action" value="move"><input type="hidden" name="pin_id" value="<?= (int) $it['pin_id'] ?>"><input type="hidden" name="direction" value="up"><button type="submit" class="lkx-btn" title="Sposta su" aria-label="Sposta su"><i class="fa-solid fa-arrow-up"></i></button></form><?php endif; ?>
-          <?php if ($i < $pinN - 1): ?><form method="post"><?= csrfField() ?><input type="hidden" name="action" value="move"><input type="hidden" name="pin_id" value="<?= (int) $it['pin_id'] ?>"><input type="hidden" name="direction" value="down"><button type="submit" class="lkx-btn" title="Sposta giù" aria-label="Sposta giù"><i class="fa-solid fa-arrow-down"></i></button></form><?php endif; ?>
           <form method="post" data-confirm="Togliere il pin da questo elemento?"><?= csrfField() ?><input type="hidden" name="action" value="unpin"><input type="hidden" name="pin_id" value="<?= (int) $it['pin_id'] ?>"><button type="submit" class="lkx-btn danger" title="Rimuovi" aria-label="Rimuovi"><i class="fa-solid fa-xmark"></i></button></form>
         </div>
       </div>
     <?php endforeach; ?>
+    </div>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" defer></script>
   <script src="/studio/assets/studio-kit.js?v=<?= (int) @filemtime(__DIR__ . '/assets/studio-kit.js') ?>" defer></script>
+  <script src="/studio/assets/studio-featured.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/studio-featured.js') ?>" defer></script>
 <?php include __DIR__ . '/../_dash_footer.php'; ?>
