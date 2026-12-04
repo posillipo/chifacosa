@@ -1,0 +1,5 @@
+SET NAMES utf8mb4;
+-- Guida della pagina «Brand» (solo admin). Si può rieseguire (ON DUPLICATE KEY UPDATE). Richiede la 2026_11_55.
+INSERT INTO page_help (page_key, title, body, more, sort_order) VALUES
+('dashboard_brand', 'Brand', 'L''identità del tuo marchio in un solo posto: logo, colori, font, voce e regole. Le AI la leggono prima di scrivere post o creare grafiche.', 'Carica il logo principale, una versione per sfondi chiari e una per sfondi scuri, e l''icona quadrata per i social (PNG trasparente o SVG). Scegli i colori con il loro ruolo e i font per titoli e testo. Nella voce indica tre o cinque aggettivi, cosa dire sempre, cosa evitare e due o tre post già approvati come esempio: è ciò che rende i testi riconoscibili. Le regole per piattaforma e i temi editoriali impediscono che l''AI scelga argomenti o formati fuori rotta. Solo tu, come amministratore, puoi modificare questa pagina.', 1200)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body = VALUES(body), more = VALUES(more);

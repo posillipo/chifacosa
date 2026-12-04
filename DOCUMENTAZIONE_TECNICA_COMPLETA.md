@@ -472,3 +472,6 @@ In `studio/_overrides/dashboard_featured.php` l'ordine degli elementi fissati si
 
 ### Primo Piano (Studio): tendina «ultimi caricamenti»
 Cliccando nella casella di ricerca si apre una tendina con gli ultimi contenuti fissabili del profilo (immagine, tipo, data, titolo), con scorrimento infinito. I dati arrivano da `GET dashboard_featured.php?feed=recent&offset=N` (JSON, 20 per pagina), costruiti da `listRecentPinnableContent()` in `src/fn_pinned.php` (unisce i tipi di PINNABLE_CONTENT_TYPES, ordinati per data). «Fissa» invia l'azione `pin` in POST e ricarica la pagina. Logica in `studio/assets/studio-featured.js`; stili `fx-*` in `studio/assets/studio.css`. Guida: migrazione `2026_11_54`.
+
+### Identità del brand (solo admin)
+Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_overrides/dashboard_brand.php`). Logica in `src/fn_brand.php`: `brandKitGet()` (campi vuoti se non compilato), `brandKitSave()` (upsert su `brand_kits`), `brandFileUpload()` (PNG, JPG, WEBP o SVG, max 3 MB, senza ricompressione per mantenere la trasparenza; cartella `uploads/brand/<slug>/`), `brandKitHandlePost()` (validazione colori `#RRGGBB`, font in lista, lunghezze). Il kit è la fonte che le AI leggeranno: lo strumento MCP `get_brand_kit` non è ancora stato aggiunto (fase 2). Migrazioni `2026_11_55` e `2026_11_56`.

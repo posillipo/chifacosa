@@ -150,3 +150,6 @@ Impostazioni globali chiave/valore (non legate a un utente specifico).
 
 ### links.last_screening_date (migrazione 2026_11_51)
 `last_screening_date DATE NULL`: data dell'ultima proiezione di un film Cinema (dal feed, senza orario). Esposta da `/api/v1/cinema-films/list` come `last_screening_date`.
+
+### brand_kits (migrazione 2026_11_55)
+Un record per profilo (`user_id` unico): percorsi di logo, logo chiaro/scuro e icona (`uploads/brand/<slug>/`), `colors` (JSON testuale: primary, accent, background, text), font di titolo e testo, voce (aggettivi, cosa dire, cosa evitare, esempi), regole per piattaforma e temi editoriali. Letta da `brandKitGet()` in `src/fn_brand.php`.
