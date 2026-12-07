@@ -164,6 +164,7 @@ studioBlogHead('posts', $blogCounts);
   <?php if (isset($_GET['tg']) && $_GET['tg'] === 'ok'): ?><div class="alert success">Inviato su Telegram!</div><?php endif; ?>
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
   <div class="tlx-listhead"><span></span><a href="<?= e(blogPostUrl($profile['slug'], $post)) ?>" target="_blank">Vedi online <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  <?php if (!empty($post['created_by'])): ?><p class="au-line">Autore: <?= authorBadgeHtml($post['created_by']) ?></p><?php endif; ?>
   <?php studioBlogForm('edit', ['profile' => $profile, 'post' => $post, 'categories' => $categories, 'albums' => $albums, 'selected' => $selectedCategoryIds, 'tagList' => $tagList]); ?>
 
   <div class="blx-danger">
