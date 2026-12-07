@@ -392,9 +392,9 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
         $blogCoverSidebarHtml = ob_get_clean();
     }
 
-    // Ultimi articoli sopra la copertina, riferimento alla categoria (evidenziata nell'elenco
-    // esistente) subito sotto — ordine richiesto esplicitamente da un utente per la colonna
-    // laterale destra di questa pagina.
+    // Colonna laterale destra: prima la copertina dell'articolo, poi Ultimi articoli, poi le
+    // categorie (con quella dell'articolo evidenziata). Ordine richiesto da un utente: la copertina
+    // in alto, come nel resto del sito.
     $acadPost = academicSkinActive();
     $blogLatestPostsHtml = $acadPost ? '' : renderAdminLteBlogLatestPostsCard((int) $post['user_id'], $slug, (int) $post['id']);
     $activeCategoryId = $postCategories ? (int) $postCategories[0]['id'] : null;
@@ -488,7 +488,7 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
       <div class="container-fluid">
         <div class="row g-3">
           <?= renderAdminLteProfileSidebar($artist, $slug) ?>
-          <?= renderAdminLteProfileExtras($artist, $slug, $blogLatestPostsHtml . $blogCoverSidebarHtml . renderAdminLteBlogCategoriesNavCard((int) $post['user_id'], $slug, $activeCategoryId), true) ?>
+          <?= renderAdminLteProfileExtras($artist, $slug, $blogCoverSidebarHtml . $blogLatestPostsHtml . renderAdminLteBlogCategoriesNavCard((int) $post['user_id'], $slug, $activeCategoryId), true) ?>
           <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col">
                 <?php if (($isOwner || $isPreview) && $isScheduledFuture): ?>
                   <div class="alert alert-warning mb-3">Questo articolo non è ancora pubblico (programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></div>
