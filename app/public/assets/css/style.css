@@ -3467,3 +3467,32 @@ body.light-theme .dash-side-title, body.light-theme .dash-right-title { font-wei
 .au-badge { display: inline-flex; align-items: center; gap: 4px; background: #f1f3f5; color: #495057; border: 1px solid #ced4da; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; vertical-align: middle; white-space: nowrap; }
 .au-badge i { font-size: 10px; }
 .au-line { margin: 0 0 10px; font-size: 13px; color: #6b7280; }
+
+/* Tema Hard Rock: nero, fuoco rosso dal basso, cromo argentato, titoli condensati, pulsanti quadrati */
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+body.hardrock-page {
+  min-height: 100vh; margin: 0; overflow-x: hidden; display: flex; flex-direction: column;
+  color: #f5f0ea; --text-rgb: 245,240,234; --hr-red: #e0102a; --hr-chrome: #c9ced6; --hr-panel: #0d0d0d;
+  background-color: #050505;
+  background-image: radial-gradient(ellipse at 50% 115%, rgba(224,16,42,0.6), transparent 55%), linear-gradient(170deg, #050505 0%, #140406 55%, #050505 100%);
+}
+.hardrock-page .container { flex: 1 0 auto; max-width: 100%; }
+@media (min-width: 761px) { .hardrock-page .container { max-width: 720px; } }
+.hardrock-page footer.site { color: rgba(245,240,234,0.5); }
+.hardrock-page .avatar { border: 2px solid var(--hr-chrome); box-shadow: 0 0 0 3px #000, 0 0 24px rgba(224,16,42,0.55); }
+.hardrock-page .profile-header h1 {
+  font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: 2px; color: #fff;
+  text-shadow: 0 0 18px rgba(224,16,42,0.65);
+}
+.hardrock-page .profile-header p { color: rgba(245,240,234,0.75); }
+.hardrock-page .profile-meta { color: var(--hr-chrome); letter-spacing: 1px; text-transform: uppercase; }
+.hardrock-page a { color: #ff4d5e; }
+.hardrock-page .color-link-btn {
+  border-radius: 4px; background: linear-gradient(180deg, #1c1c1c 0%, #0a0a0a 100%);
+  border: 1px solid var(--hr-red); color: #fff; text-transform: uppercase; letter-spacing: 1px;
+  box-shadow: 0 0 12px rgba(224,16,42,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.hardrock-page .color-link-btn:hover { box-shadow: 0 0 22px rgba(224,16,42,0.7), inset 0 1px 0 rgba(255,255,255,0.18); }
+.hardrock-page .section-title { font-family: 'Anton', Impact, sans-serif; color: var(--hr-chrome); text-transform: uppercase; letter-spacing: 2px; }
+.hardrock-page .card { background: var(--hr-panel); border: 1px solid #2a2a2a; border-radius: 4px; }
+.hardrock-page form input, .hardrock-page form textarea { background: #0a0a0a; color: #f5f0ea; border: 1px solid #3a3a3a; border-radius: 4px; }
