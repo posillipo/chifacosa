@@ -58,5 +58,5 @@ function authorBadgeHtml(?string $by): string {
     if ($by === null || $by === '') {
         return '';
     }
-    return '<span style="background:#f1f3f5;color:#495057;border:1px solid #ced4da;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;" title="Autore (visibile solo qui)"><i class="fa-solid fa-pen-nib"></i> ' . e($by) . '</span>';
+    return '<span class="au-badge" title="Autore (visibile solo qui)"><i class="fa-solid fa-pen-nib"></i> ' . e($by) . '</span>';
 }
