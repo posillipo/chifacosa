@@ -26,10 +26,19 @@ body.studio-mode .dash-icons-nav .dash-logout { border-radius: 12px; border-colo
 body.studio-mode .dash-side { background: #fff; border-right: 1px solid var(--st-border); }
 body.studio-mode .dash-side-title { padding: 18px 20px 6px; font-size: 11px; letter-spacing: .06em; font-weight: 600; color: var(--text-muted); }
 body.studio-mode .dash-side-link { margin: 1px 10px; padding: 0 12px; min-height: 38px; border-radius: 12px; border-left: 0; color: var(--text); font-size: 14px; font-weight: 500; }
-body.studio-mode .dash-side-link i { color: var(--text-muted); width: 18px; }
+body.studio-mode { --dash-side-w: 220px; }
+body.studio-mode .dash-side-link { gap: 10px; }
+body.studio-mode .dash-side-link i { width: 28px; height: 28px; line-height: 28px; border-radius: 9px; text-align: center; font-size: 13px; flex-shrink: 0; color: var(--ic, var(--accent)); background: var(--ic-bg, var(--accent-soft)); }
+/* Colori delle icone a rotazione (sei tinte), senza toccare il markup */
+body.studio-mode .dash-side-link:nth-of-type(6n+1) { --ic: #7C5CFF; --ic-bg: #F1EDFF; }
+body.studio-mode .dash-side-link:nth-of-type(6n+2) { --ic: #E11D74; --ic-bg: #FCE7F1; }
+body.studio-mode .dash-side-link:nth-of-type(6n+3) { --ic: #F97316; --ic-bg: #FFEDD5; }
+body.studio-mode .dash-side-link:nth-of-type(6n+4) { --ic: #16A34A; --ic-bg: #DCFCE7; }
+body.studio-mode .dash-side-link:nth-of-type(6n+5) { --ic: #0EA5E9; --ic-bg: #E0F2FE; }
+body.studio-mode .dash-side-link:nth-of-type(6n+6) { --ic: #CA8A04; --ic-bg: #FEF9C3; }
+body.studio-mode .dash-side-link.active i { color: var(--ic, var(--accent)); }
 body.studio-mode .dash-side-link:hover { background: var(--bg); }
 body.studio-mode .dash-side-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-body.studio-mode .dash-side-link.active i { color: var(--accent); }
 body.studio-mode .dash-side-event { margin: 0 10px; border-radius: 12px; }
 body.studio-mode .dash-side-user { border-top: 1px solid var(--st-border); }
 
