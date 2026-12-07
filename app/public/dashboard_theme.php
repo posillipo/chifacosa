@@ -56,6 +56,7 @@ $themePickerBackgrounds = [
     'thriller-noir' => 'radial-gradient(ellipse at 50% -5%, #2c2c2c, #050505 68%)',
     'thriller-shadow' => 'radial-gradient(ellipse at 50% -5%, #1c2733, #05080c 68%)',
     'agent-gold' => 'linear-gradient(120deg, #0a0a0a 40%, #3a2f10 50%, #0a0a0a 60%)',
+    'hardrock' => 'radial-gradient(ellipse at 50% 115%, rgba(224,16,42,0.85), transparent 60%), linear-gradient(170deg, #050505 0%, #140406 55%, #050505 100%)',
     'agent-silver' => 'linear-gradient(120deg, #0a0a0a 40%, #33383d 50%, #0a0a0a 60%)',
     'bunny' => 'linear-gradient(160deg, #FFF6F0 0%, #FFE1EC 55%, #FFD1E3 100%)',
     'zebra' => 'repeating-linear-gradient(125deg, #0a0a0a 0 10px, #f5f5f5 10px 18px, #0a0a0a 18px 24px, #f5f5f5 24px 40px, #0a0a0a 40px 46px, #f5f5f5 46px 64px)',

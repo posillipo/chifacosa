@@ -43,6 +43,7 @@ const PAGE_THEMES = [
     'nightdrop' => ['label' => 'Drop Notturno', 'description' => 'Sfondo blu notte da vetrina "shop", pulsanti bianchi a pillola con freccina a cerchio sulla destra, un pulsante ogni tanto in rosso acceso come evidenziato, card scure per le griglie di contenuto', 'body_class' => 'nightdrop-page'],
     'sartoria' => ['label' => 'Sartoria Elegante', 'description' => 'Nero caldo con dettagli oro e un sottile motivo a righe sartoriali (pinstripe) sullo sfondo, pulsanti bordati e titoli in serif — pensato per una boutique o sartoria uomo elegante', 'body_class' => 'sartoria-page'],
     'geolierstyle' => ['label' => 'GeolierStyle', 'description' => 'Atmosfera cinematografica scura ispirata alle grafiche da "link in bio" urban/trap: foto profilo a copertina piena con sfumatura grigio scuro neutra, titolo maiuscolo grassetto, pulsanti a rettangolo grigio ardesia con bordo sottile, icone social a cerchio contornato', 'body_class' => 'geolierstyle-page'],
+    'hardrock' => ['label' => 'Hard Rock', 'description' => 'Nero con sfumature di fuoco rosso dal basso e dettagli in cromo argentato: titoli maiuscoli in font condensato, pulsanti quadrati con bordo e bagliore rosso', 'body_class' => 'hardrock-page'],
     // body_class = 'colorful-page' di proposito, non un nome dedicato: il tema AdminLTE sostituisce
     // solo la Home (vedi il primo "if" in u.php), le altre pagine pubbliche (Timeline, Blog...) non
     // hanno mai avuto un vestito AdminLTE e continuano a usare lo scheletro condiviso — senza
