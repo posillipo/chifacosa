@@ -1111,3 +1111,15 @@ body.studio-mode .blx-col-warn { color: var(--st-warn); font-weight: 600; }
   body.studio-mode .blx-post .stc-actions { grid-column: 1 / -1; grid-row: auto; margin-top: 8px; }
   body.studio-mode .blx-post > .blx-cols { grid-column: 1 / -1; grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: 12px 22px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--st-border); margin-top: 6px; }
 }
+
+/* Blog · Articoli, versione 2: testo | due colonne info a destra | pulsanti in fondo al testo */
+body.studio-mode .blx-post { grid-template-columns: 200px minmax(0, 1fr) 150px 150px; gap: 0 18px; }
+body.studio-mode .blx-post > .stc-thumb { grid-row: 1 / span 5; }
+body.studio-mode .blx-post .stc-actions { grid-column: 2; grid-row: 5; margin: 12px 0 0; width: 100%; justify-content: space-between; gap: 8px; }
+body.studio-mode .blx-post > .blx-cols { grid-column: 3 / span 2; grid-row: 1 / span 4; display: grid; grid-template-columns: 150px 150px; align-content: start; gap: 14px 18px; padding: 0 0 0 18px; border-left: 1px solid var(--st-border); }
+@media (max-width: 1099px) {
+  body.studio-mode .blx-post { grid-template-columns: 120px minmax(0, 1fr); }
+  body.studio-mode .blx-post > .stc-thumb { grid-row: 1 / span 4; }
+  body.studio-mode .blx-post .stc-actions { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; }
+  body.studio-mode .blx-post > .blx-cols { grid-column: 1 / -1; grid-row: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--st-border); margin-top: 6px; gap: 12px 18px; }
+}
