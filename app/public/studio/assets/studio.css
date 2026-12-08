@@ -1092,3 +1092,22 @@ body.studio-mode .blx-col-none { color: var(--text-muted); }
   body.studio-mode .blx-post { grid-template-columns: 104px 1fr; }
   body.studio-mode .blx-post > .blx-cols { grid-column: 1 / -1; grid-row: 2; flex-direction: row; flex-wrap: wrap; gap: 14px 24px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--st-border); margin-top: 6px; }
 }
+
+/* Blog · Articoli, layout a 3 zone: miniatura intera | testo | colonna info con pulsanti in alto */
+body.studio-mode .blx-post { display: grid; grid-template-columns: 200px 1fr 210px; gap: 0 16px; align-items: start; }
+body.studio-mode .blx-post > .stc-thumb { grid-column: 1; grid-row: 1 / span 4; width: 100%; aspect-ratio: 1 / 1; display: block; }
+body.studio-mode .blx-post > .stc-thumb img { width: 100%; height: 100%; object-fit: contain; }
+body.studio-mode .blx-post > .stc-body { display: contents; }
+body.studio-mode .blx-post .stc-meta1, body.studio-mode .blx-post .stc-title, body.studio-mode .blx-post .blx-exc, body.studio-mode .blx-post .blx-chips { grid-column: 2; min-width: 0; }
+body.studio-mode .blx-post .stc-meta1 { flex-wrap: wrap; }
+body.studio-mode .blx-post .stc-actions { grid-column: 3; grid-row: 1; position: static; width: auto; opacity: 1 !important; background: none; padding: 0; margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; align-content: flex-start; }
+body.studio-mode .blx-post .stc-actions .stc-act { width: 36px; height: 36px; padding: 0; justify-content: center; }
+body.studio-mode .blx-post .stc-actions .stc-act span { display: none; }
+body.studio-mode .blx-post > .blx-cols { grid-column: 3; grid-row: 2 / span 3; display: flex; flex-direction: column; gap: 12px; padding: 0 0 0 16px; border-left: 1px solid var(--st-border); min-width: 0; }
+body.studio-mode .blx-col-warn { color: var(--st-warn); font-weight: 600; }
+@media (max-width: 1099px) {
+  body.studio-mode .blx-post { grid-template-columns: 120px 1fr; }
+  body.studio-mode .blx-post > .stc-thumb { grid-row: 1 / span 3; }
+  body.studio-mode .blx-post .stc-actions { grid-column: 1 / -1; grid-row: auto; margin-top: 8px; }
+  body.studio-mode .blx-post > .blx-cols { grid-column: 1 / -1; grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: 12px 22px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--st-border); margin-top: 6px; }
+}
