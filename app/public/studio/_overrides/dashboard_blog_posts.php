@@ -166,6 +166,11 @@ $filtered = ($q !== '' || $categoryId > 0);
           </form>
         </div>
       </div>
+      <?php $qc = isset($queueByPost[(int) $p['id']]) ? $queueByPost[(int) $p['id']] : null; $qcl = $qc ? ($queueLabels[$qc['status']] ?? [$qc['status']]) : null; ?>
+      <div class="blx-cols">
+        <div class="blx-col"><span class="blx-col-l"><?= $isScheduled ? 'Programmato' : 'Pubblicato' ?></span><span class="blx-col-v"><?= e(formatLocalDateTime($p['published_at'], $profile)) ?></span></div>
+        <div class="blx-col"><span class="blx-col-l">Coda social</span><span class="blx-col-v"><?php if ($qc): ?><?= e($qcl[0]) ?><?= !empty($qc['scheduled_for']) ? ' · ' . e(formatLocalDateTime($qc['scheduled_for'], $profile)) : '' ?><?php else: ?><span class="blx-col-none">non in coda</span><?php endif; ?></span></div>
+      </div>
     </article>
   <?php endforeach; ?>
 <?php include __DIR__ . '/../_dash_footer.php'; ?>
