@@ -333,43 +333,58 @@ body.studio-mode.studio-p-dashboard_blog_new .container,
 body.studio-mode.studio-p-dashboard_blog_categories .container,
 body.studio-mode.studio-p-dashboard_blog_tags .container { max-width: none; }
 
-/* Blog: colonna destra (community) non serve qui, la colonna laterale con la copertina è più stretta */
+/* Blog: colonna destra (community) nascosta, copertina in colonna più stretta. Ogni selettore è completo: */
+/* un suffisso applicato a una lista va scritto per ogni pagina, altrimenti la regola colpisce il body. */
+body.studio-mode.studio-p-dashboard_blog .dash-right,
+body.studio-mode.studio-p-dashboard_blog_posts .dash-right,
+body.studio-mode.studio-p-dashboard_blog_edit .dash-right,
+body.studio-mode.studio-p-dashboard_blog_new .dash-right,
+body.studio-mode.studio-p-dashboard_blog_categories .dash-right,
+body.studio-mode.studio-p-dashboard_blog_tags .dash-right {
+  display: none !important;
+}
+body.studio-mode.studio-p-dashboard_blog .dash-right-toggle,
+body.studio-mode.studio-p-dashboard_blog_posts .dash-right-toggle,
+body.studio-mode.studio-p-dashboard_blog_edit .dash-right-toggle,
+body.studio-mode.studio-p-dashboard_blog_new .dash-right-toggle,
+body.studio-mode.studio-p-dashboard_blog_categories .dash-right-toggle,
+body.studio-mode.studio-p-dashboard_blog_tags .dash-right-toggle {
+  display: none !important;
+}
+body.studio-mode.studio-p-dashboard_blog .dash-right-overlay,
+body.studio-mode.studio-p-dashboard_blog_posts .dash-right-overlay,
+body.studio-mode.studio-p-dashboard_blog_edit .dash-right-overlay,
+body.studio-mode.studio-p-dashboard_blog_new .dash-right-overlay,
+body.studio-mode.studio-p-dashboard_blog_categories .dash-right-overlay,
+body.studio-mode.studio-p-dashboard_blog_tags .dash-right-overlay {
+  display: none !important;
+}
 body.studio-mode.studio-p-dashboard_blog,
 body.studio-mode.studio-p-dashboard_blog_posts,
 body.studio-mode.studio-p-dashboard_blog_edit,
 body.studio-mode.studio-p-dashboard_blog_new,
 body.studio-mode.studio-p-dashboard_blog_categories,
-body.studio-mode.studio-p-dashboard_blog_tags .dash-right,
-body.studio-mode.studio-p-dashboard_blog,
-body.studio-mode.studio-p-dashboard_blog_posts,
-body.studio-mode.studio-p-dashboard_blog_edit,
-body.studio-mode.studio-p-dashboard_blog_new,
-body.studio-mode.studio-p-dashboard_blog_categories,
-body.studio-mode.studio-p-dashboard_blog_tags .dash-right-toggle,
-body.studio-mode.studio-p-dashboard_blog,
-body.studio-mode.studio-p-dashboard_blog_posts,
-body.studio-mode.studio-p-dashboard_blog_edit,
-body.studio-mode.studio-p-dashboard_blog_new,
-body.studio-mode.studio-p-dashboard_blog_categories,
-body.studio-mode.studio-p-dashboard_blog_tags .dash-right-overlay { display: none !important; }
-body.studio-mode.studio-p-dashboard_blog,
-body.studio-mode.studio-p-dashboard_blog_posts,
-body.studio-mode.studio-p-dashboard_blog_edit,
-body.studio-mode.studio-p-dashboard_blog_new,
-body.studio-mode.studio-p-dashboard_blog_categories,
-body.studio-mode.studio-p-dashboard_blog_tags { padding-right: 0 !important; }
-body.studio-mode.studio-p-dashboard_blog,
-body.studio-mode.studio-p-dashboard_blog_posts,
-body.studio-mode.studio-p-dashboard_blog_edit,
-body.studio-mode.studio-p-dashboard_blog_new,
-body.studio-mode.studio-p-dashboard_blog_categories,
-body.studio-mode.studio-p-dashboard_blog_tags .blx-form { grid-template-columns: minmax(0, 1fr) 280px; }
-@media (max-width: 860px) { body.studio-mode.studio-p-dashboard_blog,
-body.studio-mode.studio-p-dashboard_blog_posts,
-body.studio-mode.studio-p-dashboard_blog_edit,
-body.studio-mode.studio-p-dashboard_blog_new,
-body.studio-mode.studio-p-dashboard_blog_categories,
-body.studio-mode.studio-p-dashboard_blog_tags .blx-form { grid-template-columns: 1fr; } }
+body.studio-mode.studio-p-dashboard_blog_tags {
+  padding-right: 0 !important;
+}
+body.studio-mode.studio-p-dashboard_blog .blx-form,
+body.studio-mode.studio-p-dashboard_blog_posts .blx-form,
+body.studio-mode.studio-p-dashboard_blog_edit .blx-form,
+body.studio-mode.studio-p-dashboard_blog_new .blx-form,
+body.studio-mode.studio-p-dashboard_blog_categories .blx-form,
+body.studio-mode.studio-p-dashboard_blog_tags .blx-form {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+@media (max-width: 860px) {
+body.studio-mode.studio-p-dashboard_blog .blx-form,
+body.studio-mode.studio-p-dashboard_blog_posts .blx-form,
+body.studio-mode.studio-p-dashboard_blog_edit .blx-form,
+body.studio-mode.studio-p-dashboard_blog_new .blx-form,
+body.studio-mode.studio-p-dashboard_blog_categories .blx-form,
+body.studio-mode.studio-p-dashboard_blog_tags .blx-form {
+  grid-template-columns: 1fr;
+}
+}
 
 /* ===== Popup "Crea aggiornamento" (.cmp) ===== */
 body.studio-mode .cmp [hidden], body.studio-mode .cmp-sum[hidden] { display: none !important; }
