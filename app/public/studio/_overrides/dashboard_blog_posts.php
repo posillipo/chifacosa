@@ -138,11 +138,6 @@ $filtered = ($q !== '' || $categoryId > 0);
           <span class="stc-type stc-violet">Articolo</span>
           <?php if ($isScheduled): ?><span class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato · <?= e(formatLocalDateTime($p['published_at'], $profile)) ?></span>
           <?php else: ?><span class="stc-status stc-s-ok"><i class="fa-solid fa-circle-check"></i> Pubblicato</span><?php endif; ?>
-          <?php if (!(int) ($p['in_feed'] ?? 1)): ?><span class="tlx-tag">Fuori dal Feed</span><?php endif; ?>
-          <?php if (isset($queueByPost[(int) $p['id']])): $qr = $queueByPost[(int) $p['id']]; $ql = $queueLabels[$qr['status']] ?? [$qr['status'], '', 'fa-share-nodes']; ?>
-            <span class="tlx-tag" title="Coda social"><i class="fa-solid <?= e($ql[2]) ?>"></i> <?= e($ql[0]) ?><?= !empty($qr['scheduled_for']) ? ' · ' . e(formatLocalDateTime($qr['scheduled_for'], $profile)) : '' ?></span>
-          <?php endif; ?>
-          <?php if (!empty($p['created_by'])): ?><span class="tlx-tag" title="Autore (visibile solo qui)"><i class="fa-solid fa-pen-nib"></i> <?= e($p['created_by']) ?></span><?php endif; ?>
         </div>
         <h3 class="stc-title"><a href="/dashboard_blog_edit.php?id=<?= (int) $p['id'] ?>"><?= e($p['title']) ?></a></h3>
         <p class="blx-exc"><?= e($p['excerpt'] ?: textExcerpt($p['content'])) ?></p>
@@ -170,6 +165,8 @@ $filtered = ($q !== '' || $categoryId > 0);
       <div class="blx-cols">
         <div class="blx-col"><span class="blx-col-l"><?= $isScheduled ? 'Programmato' : 'Pubblicato' ?></span><span class="blx-col-v"><?= e(formatLocalDateTime($p['published_at'], $profile)) ?></span></div>
         <div class="blx-col"><span class="blx-col-l">Coda social</span><span class="blx-col-v"><?php if ($qc): ?><?= e($qcl[0]) ?><?= !empty($qc['scheduled_for']) ? ' · ' . e(formatLocalDateTime($qc['scheduled_for'], $profile)) : '' ?><?php else: ?><span class="blx-col-none">non in coda</span><?php endif; ?></span></div>
+        <div class="blx-col"><span class="blx-col-l">Feed</span><span class="blx-col-v"><?= (int) ($p['in_feed'] ?? 1) ? 'Nel Feed' : '<span class="blx-col-warn">Fuori dal Feed</span>' ?></span></div>
+        <div class="blx-col"><span class="blx-col-l">Autore</span><span class="blx-col-v"><?= !empty($p['created_by']) ? e($p['created_by']) : '<span class="blx-col-none">—</span>' ?></span></div>
       </div>
     </article>
   <?php endforeach; ?>
