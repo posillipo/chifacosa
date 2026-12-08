@@ -325,6 +325,13 @@ body.studio-mode .blx-tg-box { border-color: var(--st-border); }
 
 /* Colonna centrale più ampia su desktop (prima 720px) */
 body.studio-mode .container { max-width: 800px; }
+/* Pagine di gestione del blog: la colonna centrale occupa tutto lo spazio tra le due colonne laterali */
+body.studio-mode.studio-p-dashboard_blog .container,
+body.studio-mode.studio-p-dashboard_blog_posts .container,
+body.studio-mode.studio-p-dashboard_blog_edit .container,
+body.studio-mode.studio-p-dashboard_blog_new .container,
+body.studio-mode.studio-p-dashboard_blog_categories .container,
+body.studio-mode.studio-p-dashboard_blog_tags .container { max-width: none; }
 
 /* ===== Popup "Crea aggiornamento" (.cmp) ===== */
 body.studio-mode .cmp [hidden], body.studio-mode .cmp-sum[hidden] { display: none !important; }
