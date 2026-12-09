@@ -63,6 +63,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card-wrapper .card-body { padding-bottom: 3.25rem; }
   .card-wrapper .read-more { margin-top: .5rem; }
   .it-footer-main .footer-bottom a { display: inline-block; margin-right: 1.25rem; }
+  /* Menu mobile aperto: la pagina sotto non deve scorrere (anche su browser mobili che ignorano overflow sul body) */
+  html:has(.navbar-collapsable.expanded), body:has(.navbar-collapsable.expanded) { overflow: hidden; height: 100%; overscroll-behavior: none; }
+  .navbar-collapsable.expanded { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
 </style>
