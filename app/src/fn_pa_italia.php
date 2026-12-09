@@ -4,6 +4,21 @@
 // con il CSS/JS di bootstrap-italia vendorizzato in assets/themes/pa-italia/.
 // La Home resta in renderPaItaliaProfileTheme() (fn_adminlte_layout.php): questo file non la tocca.
 
+
+// Testo breve pulito: via markdown (#, **, _, `, link) e tag HTML, poi troncato.
+function paItaliaExcerpt(?string $text, int $length = 160): string {
+    $t = (string) $text;
+    $t = preg_replace('~!\[[^\]]*\]\([^)]*\)~', '', $t);
+    $t = preg_replace('~\[([^\]]+)\]\([^)]*\)~', '$1', $t);
+    $t = preg_replace('~^\s{0,3}#{1,6}\s*~m', '', $t);
+    $t = preg_replace('~^\s*>\s?~m', '', $t);
+    $t = str_replace(['**', '__', '`'], '', $t);
+    $t = preg_replace('~(?<!\w)[*_](\S.*?\S|\S)[*_](?!\w)~', '$1', $t);
+    $t = strip_tags($t);
+    $t = preg_replace('~\s+~u', ' ', $t);
+    return textExcerpt(trim($t), $length);
+}
+
 function paItaliaNavItems(array $artist, string $slug): array {
     $uid = (int) $artist['id'];
     $hiddenKeys = getHiddenNavKeys($uid);
@@ -45,6 +60,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   body { font-family: "Titillium Web", Geneva, Tahoma, sans-serif; }
   .pa-cover { width: 100%; height: auto; display: block; }
   .it-footer-main .footer-bottom a { text-decoration: none; }
+  .card-wrapper .card-body { padding-bottom: 3.25rem; }
+  .card-wrapper .read-more { margin-top: .5rem; }
+  .it-footer-main .footer-bottom a { display: inline-block; margin-right: 1.25rem; }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
 </style>
@@ -159,7 +177,7 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
           <h4 class="footer-heading-title">Blog</h4>
           <?php if ($d['posts']): ?>
           <ul class="footer-list">
-            <?php foreach ($d['posts'] as $p): ?><li><a href="<?= e(blogPostUrl($slug, $p)) ?>"><?= e(textExcerpt((string) $p['title'], 70)) ?></a></li><?php endforeach; ?>
+            <?php foreach ($d['posts'] as $p): ?><li><a href="<?= e(blogPostUrl($slug, $p)) ?>"><?= e(paItaliaExcerpt((string) $p['title'], 70)) ?></a></li><?php endforeach; ?>
           </ul>
           <?php endif; ?>
           <?php if ($d['cats']): ?>
@@ -181,7 +199,7 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
           <?php if ($d['timeline']): ?>
           <h4 class="footer-heading-title">Ultimi aggiornamenti</h4>
           <ul class="footer-list">
-            <?php foreach ($d['timeline'] as $it): ?><li><a href="<?= e($it['url']) ?>"><?= e(textExcerpt((string) $it['titolo'], 70)) ?></a></li><?php endforeach; ?>
+            <?php foreach ($d['timeline'] as $it): ?><li><a href="<?= e($it['url']) ?>"><?= e(paItaliaExcerpt((string) $it['titolo'], 70)) ?></a></li><?php endforeach; ?>
           </ul>
           <?php endif; ?>
         </div>
@@ -277,7 +295,7 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
     $pageUrl = siteUrl('/' . $slug . '/blog');
     $title = 'Blog di ' . $artist['display_name'];
     $description = $posts
-        ? 'Blog di ' . $artist['display_name'] . ': ' . textExcerpt(implode(', ', array_column(array_slice($posts, 0, 5), 'title')), 155)
+        ? 'Blog di ' . $artist['display_name'] . ': ' . paItaliaExcerpt(implode(', ', array_column(array_slice($posts, 0, 5), 'title')), 155)
         : 'Il blog di ' . $artist['display_name'] . ' su ' . siteName() . '.';
     $filtered = ($filter['tag'] ?? '') !== '' || !empty($filter['cats']) || ($filter['q'] ?? '') !== '';
     $cards = [];
@@ -285,7 +303,7 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
         $cards[] = [
             'url' => blogPostUrl($slug, $p),
             'title' => $p['title'],
-            'description' => $p['excerpt'] ?: textExcerpt($p['content'], 160),
+            'description' => $p['excerpt'] ?: paItaliaExcerpt($p['content'], 160),
             'img' => $p['cover_path'] ?: null,
             'date' => formatItalianDate($p['published_at'], $artist),
             'link' => 'Leggi l\'articolo',
@@ -304,7 +322,7 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
 function renderPaItaliaBlogPost(array $post, array $artist, string $slug): string {
     $permalink = siteUrl(blogPostUrl($slug, $post));
     $ogImage = $post['cover_path'] ? siteUrl('/' . ltrim($post['cover_path'], '/')) : '';
-    $description = $post['excerpt'] ?: textExcerpt($post['content'], 160);
+    $description = $post['excerpt'] ?: paItaliaExcerpt($post['content'], 160);
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, ['Blog' => '/' . $slug . '/blog'], $post['title']) ?>
@@ -335,7 +353,7 @@ function renderPaItaliaTimelinePage(array $artist, string $slug): string {
         $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento'];
         $cards[] = [
             'url' => $it['url'],
-            'title' => textExcerpt((string) $it['titolo'], 140),
+            'title' => paItaliaExcerpt((string) $it['titolo'], 140),
             'description' => '',
             'img' => $it['cover'] ?: null,
             'category' => $meta['label'],
@@ -379,7 +397,7 @@ function renderPaItaliaEventDetail(array $artist, string $slug, array $event, ?s
     $pageUrl = siteUrl('/' . $slug . '/eventi/' . (int) $event['id']);
     $ogImage = $event['cover_path'] ? siteUrl('/' . ltrim($event['cover_path'], '/')) : '';
     $place = trim(($event['venue'] ?: '') . ($event['venue'] && $event['city'] ? ', ' : '') . ($event['city'] ?: ''));
-    $description = $event['description'] ? textExcerpt((string) $event['description'], 160) : $event['title'] . ' · ' . $artist['display_name'];
+    $description = $event['description'] ? paItaliaExcerpt((string) $event['description'], 160) : $event['title'] . ' · ' . $artist['display_name'];
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, ['Eventi' => '/' . $slug . '/eventi'], $event['title']) ?>
@@ -415,7 +433,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     $pageUrl = siteUrl('/' . $slug);
     $name = $artist['display_name'];
     $bio = trim((string) ($artist['bio'] ?? ''));
-    $description = $bio !== '' ? textExcerpt($bio, 160) : ($name . ' su ' . siteName());
+    $description = $bio !== '' ? paItaliaExcerpt($bio, 160) : ($name . ' su ' . siteName());
     $ogImage = !empty($artist['avatar_path']) ? siteUrl('/' . ltrim($artist['avatar_path'], '/')) : '';
 
     $feed = getTimelineFeedForUsers([$uid], 6, 0);
@@ -454,8 +472,8 @@ function renderPaItaliaHome(array $artist, string $slug): string {
               <span class="title-xsmall-semi-bold fw-semibold"><?= e($leadMeta['label']) ?></span>
               <span class="data fw-normal"><?= e(formatItalianDate($lead['data'], $artist)) ?></span>
             </div>
-            <a href="<?= e($lead['url']) ?>" class="text-decoration-none"><h1 class="h2 mt-2"><?= e(textExcerpt((string) $lead['titolo'], 140)) ?></h1></a>
-            <?php if ($bio !== ''): ?><p class="mt-3 mb-4"><?= e(textExcerpt($bio, 220)) ?></p><?php endif; ?>
+            <a href="<?= e($lead['url']) ?>" class="text-decoration-none"><h1 class="h2 mt-2"><?= e(paItaliaExcerpt((string) $lead['titolo'], 140)) ?></h1></a>
+            <?php if ($bio !== ''): ?><p class="mt-3 mb-4"><?= e(paItaliaExcerpt($bio, 220)) ?></p><?php endif; ?>
             <a class="read-more" href="<?= e('/' . $slug . '/timeline') ?>"><span class="text">Tutte le novità</span></a>
           <?php else: ?>
             <h1 class="h2"><?= e($name) ?></h1>
@@ -481,7 +499,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
               <div class="card-body pb-5">
                 <div class="category-top"><span class="title-xsmall-semi-bold fw-semibold">Blog</span></div>
                 <h3 class="card-title"><a href="<?= e(blogPostUrl($slug, $p)) ?>" class="text-decoration-none"><?= e($p['title']) ?></a></h3>
-                <p class="card-text"><?= e($p['excerpt'] ?: textExcerpt($p['content'], 140)) ?></p>
+                <p class="card-text"><?= e($p['excerpt'] ?: paItaliaExcerpt($p['content'], 140)) ?></p>
               </div>
               <a class="read-more" href="<?= e(blogPostUrl($slug, $p)) ?>"><span class="text">Leggi l'articolo</span></a>
             </div>
@@ -514,9 +532,9 @@ function renderPaItaliaHome(array $artist, string $slug): string {
       <div class="row g-4">
         <?php foreach ($argomenti as $lk): ?>
           <div class="col-12 col-md-4">
-            <a href="<?= e($lk['url']) ?>" target="_blank" rel="noopener" class="card card-teaser card-bg-blue no-after rounded p-3 mt-0 text-decoration-none h-100">
+            <a href="<?= e($lk['url']) ?>" target="_blank" rel="noopener" class="card card-bg no-after rounded shadow-sm border border-light text-decoration-none h-100">
               <div class="card-body">
-                <h3 class="card-title text-white"><?= e($lk['label']) ?></h3>
+                <h3 class="card-title h5 mb-0"><?= e($lk['label']) ?></h3>
               </div>
             </a>
           </div>
@@ -538,14 +556,15 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php endif; ?>
 
-<?php if ($feed): ?>
+<?php $updates = array_values(array_filter($feed, fn($it) => $it['tipo'] !== 'blog')); ?>
+<?php if ($updates): ?>
   <section class="section section-muted py-5">
     <div class="container">
       <h2 class="mb-4">Aggiornamenti</h2>
       <div class="row g-4">
-        <?php foreach ($feed as $it):
+        <?php foreach ($updates as $it):
           $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento']; ?>
-          <?= paItaliaListCard(['url' => $it['url'], 'title' => textExcerpt((string) $it['titolo'], 140), 'description' => '', 'img' => $it['cover'] ?: null, 'category' => $meta['label'], 'date' => formatItalianDate($it['data'], $artist), 'link' => 'Apri']) ?>
+          <?= paItaliaListCard(['url' => $it['url'], 'title' => paItaliaExcerpt((string) $it['titolo'], 140), 'description' => '', 'img' => $it['cover'] ?: null, 'category' => $meta['label'], 'date' => formatItalianDate($it['data'], $artist), 'link' => 'Apri']) ?>
         <?php endforeach; ?>
       </div>
       <div class="mt-4"><a class="btn btn-outline-primary" href="<?= e('/' . $slug . '/timeline') ?>">Tutti gli aggiornamenti</a></div>
