@@ -47,8 +47,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-header-navbar-wrapper .nav-link{color:#fff!important;}
   .it-header-navbar-wrapper .nav-link:hover,.it-header-navbar-wrapper .nav-link.active{color:#cfe4ff!important;}
   .it-brand-title,.it-brand-tagline{color:#fff;}
-  .pa-blog-card{border-top:4px solid #0066cc;}
   .pa-blog-cover{width:100%;height:auto;display:block;margin-bottom:1rem;}
+  .it-footer-small-prints-list ul{list-style:none;margin:0;padding:0;}
 </style>
 </head>
 <body>
@@ -92,9 +92,14 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
     $privacy = trim(getProfileTracking($artist)['privacy_policy_url'] ?? '') ?: (getSiteSetting('privacy_policy_url') ?: '');
     ob_start(); ?>
 </main>
-<footer class="it-footer-small mt-5" style="background:#0059b3;color:#fff;">
-  <div class="container py-3">
-    <p class="mb-0"><?= e($artist['display_name']) ?> · <a href="<?= e('/' . $slug) ?>" style="color:#fff;">Pagina</a><?php if ($privacy !== ''): ?> · <a href="<?= e($privacy) ?>" style="color:#fff;">Privacy</a><?php endif; ?></p>
+<footer class="it-footer mt-5">
+  <div class="it-footer-small-prints clearfix">
+    <div class="it-footer-small-prints-list">
+      <ul>
+        <li><a href="<?= e('/' . $slug) ?>"><?= e($artist['display_name']) ?></a></li>
+        <?php if ($privacy !== ''): ?><li><a href="<?= e($privacy) ?>">Privacy</a></li><?php endif; ?>
+      </ul>
+    </div>
   </div>
 </footer>
 </body>
@@ -117,19 +122,24 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts): str
     <div class="alert alert-info" role="status">Nessun articolo pubblicato per ora.</div>
   <?php endif; ?>
   <div class="row">
-    <?php foreach ($posts as $p): $url = blogPostUrl($slug, $p); ?>
-      <div class="col-12 col-md-6 col-lg-4 mb-4">
-        <div class="card card-bg pa-blog-card h-100">
-          <div class="card-body">
-            <?php if (!empty($p['cover_path'])): ?>
-              <a href="<?= e($url) ?>"><img class="pa-blog-cover" src="<?= e('/' . ltrim($p['cover_path'], '/')) ?>" alt="" loading="lazy"></a>
-            <?php endif; ?>
-            <p class="mb-1 small text-muted"><?= e(formatItalianDate($p['published_at'], $artist)) ?></p>
-            <h2 class="h5 card-title"><a href="<?= e($url) ?>"><?= e($p['title']) ?></a></h2>
-            <p class="card-text"><?= e($p['excerpt'] ?: textExcerpt($p['content'], 160)) ?></p>
-            <a class="btn btn-outline-primary btn-sm" href="<?= e($url) ?>">Leggi l'articolo</a>
+    <?php foreach ($posts as $p): $url = blogPostUrl($slug, $p); $hasImg = !empty($p['cover_path']); ?>
+      <div class="col-12 col-md-6 col-lg-4 mb-3 mb-md-4">
+        <article class="it-card rounded shadow-sm border<?= $hasImg ? ' it-card-image' : '' ?>">
+          <h3 class="it-card-title"><a href="<?= e($url) ?>"><?= e($p['title']) ?></a></h3>
+          <?php if ($hasImg): ?>
+            <div class="it-card-image-wrapper">
+              <div class="ratio ratio-16x9">
+                <figure class="figure img-full"><img src="<?= e('/' . ltrim($p['cover_path'], '/')) ?>" alt="" loading="lazy"></figure>
+              </div>
+            </div>
+          <?php endif; ?>
+          <div class="it-card-body">
+            <p class="it-card-text"><?= e($p['excerpt'] ?: textExcerpt($p['content'], 160)) ?></p>
           </div>
-        </div>
+          <footer class="it-card-related it-card-footer">
+            <time class="it-card-date" datetime="<?= e(substr((string) $p['published_at'], 0, 10)) ?>"><?= e(formatItalianDate($p['published_at'], $artist)) ?></time>
+          </footer>
+        </article>
       </div>
     <?php endforeach; ?>
   </div>
