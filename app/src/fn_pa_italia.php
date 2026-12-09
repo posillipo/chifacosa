@@ -210,3 +210,75 @@ function renderPaItaliaTimelinePage(array $artist, string $slug): string {
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
+
+
+// Elenco eventi (prossimi) con il tema PA Italia.
+function renderPaItaliaEventsPage(array $artist, string $slug, array $events): string {
+    $pageUrl = siteUrl('/' . $slug . '/eventi');
+    $title = 'Eventi di ' . $artist['display_name'];
+    $description = 'I prossimi eventi di ' . $artist['display_name'] . ' su ' . siteName() . '.';
+    $html = paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'eventi');
+    ob_start(); ?>
+  <h1 class="h2 mb-4"><?= e($title) ?></h1>
+  <?php if (!$events): ?>
+    <div class="alert alert-info" role="status">Nessun evento in programma.</div>
+  <?php endif; ?>
+  <div class="row">
+    <?php foreach ($events as $ev):
+      $url = '/' . $slug . '/eventi/' . (int) $ev['id'];
+      $place = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['city'] ? ', ' : '') . ($ev['city'] ?: ''));
+      $schedule = eventScheduleLabel($ev['recurrence'] ?? 'none', (bool) ($ev['is_perpetual'] ?? false));
+      $hasImg = !empty($ev['cover_path']); ?>
+      <div class="col-12 col-md-6 col-lg-4 mb-3 mb-md-4">
+        <article class="it-card rounded shadow-sm border<?= $hasImg ? ' it-card-image' : '' ?>">
+          <h3 class="it-card-title"><a href="<?= e($url) ?>"><?= e($ev['title']) ?></a></h3>
+          <?php if ($hasImg): ?>
+            <div class="it-card-image-wrapper">
+              <div class="ratio ratio-16x9">
+                <figure class="figure img-full"><img src="<?= e('/' . ltrim($ev['cover_path'], '/')) ?>" alt="" loading="lazy"></figure>
+              </div>
+            </div>
+          <?php endif; ?>
+          <div class="it-card-body">
+            <?php if ($place !== ''): ?><p class="it-card-text mb-1"><?= e($place) ?></p><?php endif; ?>
+            <?php if ($schedule): ?><p class="it-card-text mb-0"><?= e($schedule) ?></p><?php endif; ?>
+          </div>
+          <footer class="it-card-related it-card-footer">
+            <time class="it-card-date" datetime="<?= e(substr((string) $ev['event_date'], 0, 10)) ?>"><?= e(formatItalianDate($ev['event_date'], $artist)) ?></time>
+          </footer>
+        </article>
+      </div>
+    <?php endforeach; ?>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Dettaglio di un evento con il tema PA Italia. Il modulo di prenotazione non è ancora in questa veste:
+// se l'evento accetta prenotazioni, la pagina lo segnala e rimanda alla pagina classica.
+function renderPaItaliaEventDetail(array $artist, string $slug, array $event, ?string $scheduleLabel): string {
+    $pageUrl = siteUrl('/' . $slug . '/eventi/' . (int) $event['id']);
+    $ogImage = $event['cover_path'] ? siteUrl('/' . ltrim($event['cover_path'], '/')) : '';
+    $place = trim(($event['venue'] ?: '') . ($event['venue'] && $event['city'] ? ', ' : '') . ($event['city'] ?: ''));
+    $description = $event['description'] ? textExcerpt((string) $event['description'], 160) : $event['title'] . ' · ' . $artist['display_name'];
+    $html = paItaliaBlogHead($artist, $slug, $event['title'], $description, $pageUrl, 'eventi', $ogImage);
+    ob_start(); ?>
+  <p class="mb-2"><a href="<?= e('/' . $slug . '/eventi') ?>">← Tutti gli eventi</a></p>
+  <article class="col-lg-8 px-0">
+    <p class="small text-muted mb-1"><?= e(formatItalianDate($event['event_date'], $artist)) ?><?php if ($scheduleLabel): ?> · <?= e($scheduleLabel) ?><?php endif; ?></p>
+    <h1 class="h2 mb-3"><?= e($event['title']) ?></h1>
+    <?php if ($place !== ''): ?><p class="mb-3"><strong><?= e($place) ?></strong></p><?php endif; ?>
+    <?php if (!empty($event['cover_path'])): ?>
+      <img class="pa-blog-cover" src="<?= e('/' . ltrim($event['cover_path'], '/')) ?>" alt="<?= e($event['title']) ?>">
+    <?php endif; ?>
+    <?php if (!empty($event['description'])): ?><div class="fs-6 lh-lg mb-4"><?= nl2br(e($event['description'])) ?></div><?php endif; ?>
+    <?php if (!empty($event['ticket_url'])): ?>
+      <p><a class="btn btn-primary" href="<?= e($event['ticket_url']) ?>" target="_blank" rel="noopener">Biglietti</a></p>
+    <?php endif; ?>
+    <?php if (!empty($event['accepts_reservations'])): ?>
+      <div class="alert alert-warning" role="status">Questo evento accetta prenotazioni: il modulo è disponibile nella <a href="<?= e('/' . $slug . '/eventi/' . (int) $event['id'] . '?classic=1') ?>">versione standard della pagina</a>.</div>
+    <?php endif; ?>
+  </article>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}

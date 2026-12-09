@@ -56,6 +56,12 @@ if ($isAdminLte && ($provinciaFilter !== '' || $cittaFilter !== '')) {
     $expiredEvents = $expiredStmt->fetchAll();
 }
 
+// Tema "PA Italia": elenco eventi con card istituzionali (vedi fn_pa_italia.php).
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaEventsPage($artist, $slug, $events);
+    exit;
+}
+
 if ($isAdminLte) {
     require_once __DIR__ . '/../src/event_geo.php';
     echo renderAdminLteEventiListPage($artist, $slug, $events, $provinciaFilter !== '' ? $provinciaFilter : null, $expiredEvents, eventMapPoints((int) $artist['id'], $artist, $provinciaFilter !== '' ? $provinciaFilter : null, $cittaFilter !== '' ? $cittaFilter : null), $cittaFilter, eventFilterOptions((int) $artist['id']));
