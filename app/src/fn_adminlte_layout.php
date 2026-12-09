@@ -990,7 +990,8 @@ function blogFilterFromRequest(int $userId, array $src): array {
         $valid = array_map('intval', array_column($stmt->fetchAll(), 'id'));
         $cats = array_values(array_intersect(array_unique(array_map('intval', $raw)), $valid));
     }
-    return ['q' => $q, 'cats' => $cats];
+    $tag = mb_substr(trim((string) ($src['tag'] ?? '')), 0, 60);
+    return ['q' => $q, 'cats' => $cats, 'tag' => $tag];
 }
 
 
@@ -1002,6 +1003,11 @@ function blogFilterSql(array $filter): array {
         $like = '%' . addcslashes($filter['q'], '\\%_') . '%';
         $sql .= ' AND (title LIKE ? OR excerpt LIKE ? OR content LIKE ?)';
         array_push($params, $like, $like, $like);
+    }
+    if (($filter['tag'] ?? '') !== '') {
+        // tags sono salvati come "a, b, c": confronto sul valore senza spazi, come elenco separato da virgole
+        $sql .= " AND CONCAT(',', REPLACE(tags, ' ', ''), ',') LIKE ?";
+        $params[] = '%,' . str_replace(' ', '', addcslashes($filter['tag'], '\\%_')) . ',%';
     }
     if (!empty($filter['cats'])) {
         $ph = implode(',', array_fill(0, count($filter['cats']), '?'));

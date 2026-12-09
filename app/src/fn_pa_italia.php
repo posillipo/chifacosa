@@ -45,6 +45,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   body { font-family: "Titillium Web", Geneva, Tahoma, sans-serif; }
   .pa-cover { width: 100%; height: auto; display: block; }
   .it-footer-main .footer-bottom a { text-decoration: none; }
+  .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .it-footer-main .pa-logo { width: 64px; height: 64px; }
 </style>
 </head>
 <body>
@@ -60,7 +62,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
           <div class="col-12">
             <div class="it-header-center-content-wrapper">
               <div class="it-brand-wrapper">
-                <a href="<?= e('/' . $slug) ?>" title="Vai alla pagina di <?= e($name) ?>">
+                <a href="<?= e('/' . $slug) ?>" title="Vai alla pagina di <?= e($name) ?>" class="d-flex align-items-center gap-3">
+                  <?php if (!empty($artist['avatar_path'])): ?><img class="pa-logo" src="<?= e('/' . ltrim($artist['avatar_path'], '/')) ?>" alt="Logo di <?= e($name) ?>"><?php endif; ?>
                   <div class="it-brand-text">
                     <div class="it-brand-title"><?= e($name) ?></div>
                     <div class="it-brand-tagline d-none d-md-block"><?= e(siteName()) ?></div>
@@ -107,9 +110,25 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
     return ob_get_clean();
 }
 
-// Piè di pagina ufficiale (it-footer): marchio e link di servizio.
+// Dati per il piè di pagina: categorie, tag, ultimi articoli e ultimi aggiornamenti (solo testo).
+function paItaliaFooterData(array $artist, string $slug): array {
+    $uid = (int) $artist['id'];
+    $q = getDB()->prepare('SELECT id, name FROM blog_categories WHERE user_id=? ORDER BY name ASC LIMIT 12');
+    $q->execute([$uid]);
+    $cats = $q->fetchAll();
+    $tags = array_slice(array_keys(getBlogTagCounts($uid)), 0, 12);
+    $q = getDB()->prepare('SELECT title, slug, published_at FROM blog_posts WHERE user_id=? AND published_at <= NOW() ORDER BY published_at DESC LIMIT 5');
+    $q->execute([$uid]);
+    $posts = $q->fetchAll();
+    $timeline = array_slice(getTimelineFeedForUsers([$uid], 5, 0), 0, 5);
+    return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline];
+}
+
+// Piè di pagina ufficiale (it-footer): colonne di navigazione del profilo e riferimenti.
 function paItaliaBlogFoot(array $artist, string $slug): string {
     $privacy = trim(getProfileTracking($artist)['privacy_policy_url'] ?? '') ?: (getSiteSetting('privacy_policy_url') ?: '');
+    $d = paItaliaFooterData($artist, $slug);
+    $name = $artist['display_name'];
     ob_start(); ?>
 </main>
 <footer class="it-footer" id="footer">
@@ -118,19 +137,61 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
       <div class="row">
         <div class="col-12 footer-items-wrapper logo-wrapper">
           <div class="it-brand-wrapper">
-            <a href="<?= e('/' . $slug) ?>">
-              <div class="it-brand-text">
-                <h2 class="no_toc"><?= e($artist['display_name']) ?></h2>
-              </div>
+            <a href="<?= e('/' . $slug) ?>" class="d-flex align-items-center gap-3">
+              <?php if (!empty($artist['avatar_path'])): ?><img class="pa-logo" src="<?= e('/' . ltrim($artist['avatar_path'], '/')) ?>" alt="Logo di <?= e($name) ?>"><?php endif; ?>
+              <div class="it-brand-text"><h2 class="no_toc"><?= e($name) ?></h2></div>
             </a>
           </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-3 footer-items-wrapper">
+          <h4 class="footer-heading-title">Pagine</h4>
+          <ul class="footer-list">
+            <li><a href="<?= e('/' . $slug) ?>">Home</a></li>
+            <li><a href="<?= e('/' . $slug . '/timeline') ?>">Timeline</a></li>
+            <li><a href="<?= e('/' . $slug . '/blog') ?>">Blog</a></li>
+            <li><a href="<?= e('/' . $slug . '/eventi') ?>">Eventi</a></li>
+            <li><a href="<?= e('/' . $slug . '/contatti') ?>">Contatti</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3 footer-items-wrapper">
+          <h4 class="footer-heading-title">Blog</h4>
+          <?php if ($d['posts']): ?>
+          <ul class="footer-list">
+            <?php foreach ($d['posts'] as $p): ?><li><a href="<?= e(blogPostUrl($slug, $p)) ?>"><?= e(textExcerpt((string) $p['title'], 70)) ?></a></li><?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
+          <?php if ($d['cats']): ?>
+          <h4 class="footer-heading-title">Categorie</h4>
+          <ul class="footer-list">
+            <?php foreach ($d['cats'] as $c): ?><li><a href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $c['id']) ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
+        </div>
+        <div class="col-md-3 footer-items-wrapper">
+          <?php if ($d['tags']): ?>
+          <h4 class="footer-heading-title">Tag</h4>
+          <ul class="footer-list">
+            <?php foreach ($d['tags'] as $t): ?><li><a href="<?= e('/' . $slug . '/blog?tag=' . rawurlencode($t)) ?>"><?= e($t) ?></a></li><?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
+        </div>
+        <div class="col-md-3 footer-items-wrapper">
+          <?php if ($d['timeline']): ?>
+          <h4 class="footer-heading-title">Ultimi aggiornamenti</h4>
+          <ul class="footer-list">
+            <?php foreach ($d['timeline'] as $it): ?><li><a href="<?= e($it['url']) ?>"><?= e(textExcerpt((string) $it['titolo'], 70)) ?></a></li><?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
         </div>
       </div>
       <div class="row">
         <div class="col-12 footer-items-wrapper">
           <div class="footer-bottom">
             <?php if ($privacy !== ''): ?><a href="<?= e($privacy) ?>">Privacy</a><?php endif; ?>
-            <a href="<?= e('/' . $slug) ?>">Pagina</a>
+            <a href="<?= e('/' . $slug . '/contatti') ?>">Contatti</a>
+            <a href="<?= e('/' . $slug . '/blog') ?>">Tutti gli articoli</a>
           </div>
         </div>
       </div>
@@ -212,12 +273,13 @@ function paItaliaListPage(string $slug, string $pageTitle, string $activeLabel, 
 }
 
 // Elenco articoli del Blog.
-function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts): string {
+function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, array $filter = ['q' => '', 'cats' => [], 'tag' => '']): string {
     $pageUrl = siteUrl('/' . $slug . '/blog');
     $title = 'Blog di ' . $artist['display_name'];
     $description = $posts
         ? 'Blog di ' . $artist['display_name'] . ': ' . textExcerpt(implode(', ', array_column(array_slice($posts, 0, 5), 'title')), 155)
         : 'Il blog di ' . $artist['display_name'] . ' su ' . siteName() . '.';
+    $filtered = ($filter['tag'] ?? '') !== '' || !empty($filter['cats']) || ($filter['q'] ?? '') !== '';
     $cards = [];
     foreach ($posts as $p) {
         $cards[] = [
@@ -229,8 +291,12 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts): str
             'link' => 'Leggi l\'articolo',
         ];
     }
+    $intro = $filtered
+        ? '<div class="alert alert-info" role="status">Stai vedendo gli articoli filtrati: <a href="' . e('/' . $slug . '/blog') . '">mostra tutti</a></div>'
+        : '';
     return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'blog')
-        . paItaliaListPage($slug, 'Blog', 'Blog', $cards, 'Nessun articolo pubblicato per ora.')
+        . $intro
+        . paItaliaListPage($slug, 'Blog', 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.')
         . paItaliaBlogFoot($artist, $slug);
 }
 
@@ -372,6 +438,10 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     $leadMeta = $lead ? (ADMINLTE_TIMELINE_TYPE_META[$lead['tipo']] ?? ['label' => 'Aggiornamento']) : null;
     $leadImg = $lead && !empty($lead['cover']) ? $lead['cover'] : ($artist['avatar_path'] ?? null);
     $argomenti = array_slice($links, 0, 3);
+    $qc = getDB()->prepare('SELECT id, name FROM blog_categories WHERE user_id=? ORDER BY name ASC LIMIT 12');
+    $qc->execute([$uid]);
+    $homeCats = $qc->fetchAll();
+    $homeTags = array_slice(array_keys(getBlogTagCounts($uid)), 0, 12);
     $utili = array_slice($links, 3);
 
     ob_start(); ?>
@@ -456,6 +526,18 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php endif; ?>
 
+<?php if ($homeCats || $homeTags): ?>
+  <section class="py-4">
+    <div class="container">
+      <h3 class="h5 text-uppercase text-secondary mb-3">Altri argomenti</h3>
+      <ul class="d-flex flex-wrap gap-2 p-0 list-unstyled">
+        <?php foreach ($homeCats as $c): ?><li><a class="chip chip-simple" href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $c['id']) ?>"><span class="chip-label"><?= e($c['name']) ?></span></a></li><?php endforeach; ?>
+        <?php foreach ($homeTags as $t): ?><li><a class="chip chip-simple" href="<?= e('/' . $slug . '/blog?tag=' . rawurlencode($t)) ?>"><span class="chip-label"><?= e($t) ?></span></a></li><?php endforeach; ?>
+      </ul>
+    </div>
+  </section>
+<?php endif; ?>
+
 <?php if ($feed): ?>
   <section class="section section-muted py-5">
     <div class="container">
@@ -506,4 +588,61 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php
     return $head . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+
+// Pagina Contatti con il tema PA Italia: stesso modulo di messaggio della versione standard
+// (gestito da contatti.php prima di questa chiamata), in stile Bootstrap Italia.
+function renderPaItaliaContatti(array $artist, string $slug, bool $formSent, ?string $formError, ?string $conversionEventId = null): string {
+    $pageUrl = siteUrl('/' . $slug . '/contatti');
+    $name = $artist['display_name'];
+    $html = paItaliaBlogHead($artist, $slug, 'Contatti di ' . $name, 'Scrivi a ' . $name . ' su ' . siteName() . '.', $pageUrl, 'contatti');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], 'Contatti') ?>
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <h1 class="h2 mb-3">Contatta <?= e($name) ?></h1>
+        <p class="text-secondary mb-4">Compila il modulo: il messaggio arriva direttamente a chi gestisce la pagina, che ti risponderà al più presto.</p>
+
+        <?php if ($formSent): ?>
+          <div class="alert alert-success" role="status">Messaggio inviato! Grazie, verrai ricontattato al più presto.</div>
+          <?= embedClientSideConversionEvent('Contact', $conversionEventId, $artist) ?>
+        <?php else: ?>
+          <?php if ($formError): ?><div class="alert alert-danger" role="alert"><?= e($formError) ?></div><?php endif; ?>
+          <form method="post" class="card shadow-sm border-0 p-3 p-md-4">
+            <?= csrfField() ?>
+            <div class="form-group mb-3">
+              <label for="sender_name" class="form-label fw-semibold">Nome</label>
+              <input type="text" class="form-control" id="sender_name" name="sender_name" required autocomplete="name">
+            </div>
+            <div class="form-group mb-3">
+              <label for="sender_email" class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control" id="sender_email" name="sender_email" required autocomplete="email">
+            </div>
+            <div class="form-group mb-4">
+              <label for="message" class="form-label fw-semibold">Messaggio</label>
+              <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+            </div>
+            <?= renderTurnstileWidget() ?>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <button type="submit" class="btn btn-primary">Invia messaggio</button>
+              <small class="text-secondary">Il tuo indirizzo email è usato solo per rispondere.</small>
+            </div>
+          </form>
+        <?php endif; ?>
+
+        <div class="row mt-5 g-3">
+          <div class="col-12 col-md-6">
+            <a class="card-wrapper d-block text-decoration-none" href="<?= e('/' . $slug . '/eventi') ?>"><div class="card shadow-sm p-3 h-100"><span class="fw-semibold">Eventi in programma</span><small class="text-secondary">Vedi date e luoghi</small></div></a>
+          </div>
+          <div class="col-12 col-md-6">
+            <a class="card-wrapper d-block text-decoration-none" href="<?= e('/' . $slug . '/blog') ?>"><div class="card shadow-sm p-3 h-100"><span class="fw-semibold">Blog</span><small class="text-secondary">Leggi gli ultimi articoli</small></div></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }

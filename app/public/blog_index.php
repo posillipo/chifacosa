@@ -19,13 +19,14 @@ if (!$artist) {
 
 $isAdminLte = adminLteFamilyTheme($artist);
 // Filtro di ricerca (parola chiave + categorie): solo tema AdminLTE, validato su questo artista.
-$filter = $isAdminLte ? blogFilterFromRequest((int) $artist['id'], $_GET) : ['q' => '', 'cats' => []];
+$isPaItalia = ($artist['page_theme'] ?? 'colorful') === 'pa-italia';
+$filter = ($isAdminLte || $isPaItalia) ? blogFilterFromRequest((int) $artist['id'], $_GET) : ['q' => '', 'cats' => [], 'tag' => ''];
 [$filterSql, $filterParams] = blogFilterSql($filter);
 $stmt = getDB()->prepare('SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql . ' ORDER BY published_at DESC' . ($isAdminLte ? ' LIMIT 20' : ''));
 $stmt->execute(array_merge([$artist['id']], $filterParams));
 $posts = $stmt->fetchAll();
 $totalFound = null;
-if ($isAdminLte && ($filter['q'] !== '' || $filter['cats'])) {
+if ($isAdminLte && ($filter['q'] !== '' || $filter['cats'] || $filter['tag'] !== '')) {
     $stmt = getDB()->prepare('SELECT COUNT(*) FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql);
     $stmt->execute(array_merge([$artist['id']], $filterParams));
     $totalFound = (int) $stmt->fetchColumn();
@@ -33,7 +34,7 @@ if ($isAdminLte && ($filter['q'] !== '' || $filter['cats'])) {
 
 // Tema "PA Italia": elenco del Blog con card istituzionali (vedi fn_pa_italia.php).
 if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
-    echo renderPaItaliaBlogIndex($artist, $userSlug, $posts);
+    echo renderPaItaliaBlogIndex($artist, $userSlug, $posts, $filter);
     exit;
 }
 
