@@ -9,9 +9,7 @@ function paItaliaNavItems(array $artist, string $slug): array {
     $hiddenKeys = getHiddenNavKeys($uid);
     $isBandOrLabel = in_array($artist['account_type'] ?? 'band', ['band', 'label'], true);
     $items = ['home' => ['label' => 'Home', 'url' => '/' . $slug]];
-    if (!in_array('cheamo', $hiddenKeys, true) && hasAnyVisibleCheAmo($uid, $hiddenKeys)) {
-        $items['cheamo'] = ['label' => 'Che Amo', 'url' => '/' . $slug . '/che-amo'];
-    }
+    // Che Amo non è ancora nel menu del tema PA Italia.
     $items['blog'] = ['label' => 'Blog', 'url' => '/' . $slug . '/blog'];
     if ($isBandOrLabel && !in_array('eventi', $hiddenKeys, true)) {
         $items['eventi'] = ['label' => 'Eventi', 'url' => '/' . $slug . '/eventi'];
