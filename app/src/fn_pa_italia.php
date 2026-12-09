@@ -64,7 +64,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card-wrapper .read-more { margin-top: .5rem; }
   .it-footer-main .footer-bottom a { display: inline-block; margin-right: 1.25rem; }
   /* Menu mobile aperto: la pagina sotto non deve scorrere (anche su browser mobili che ignorano overflow sul body) */
-  html:has(.navbar-collapsable.expanded), body:has(.navbar-collapsable.expanded) { overflow: hidden; height: 100%; overscroll-behavior: none; }
+  /* Menu aperto: il body è bloccato in posizione fissa, la pagina non scorre sotto il menu */
+  body.pa-menu-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
   .navbar-collapsable.expanded { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   /* Pixel di tracciamento inseriti in cima al body: invisibili, non devono occupare spazio */
   body > img { display: none !important; }
@@ -107,6 +108,13 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                 <svg class="icon"><use href="/assets/themes/pa-italia/svg/sprites.svg#it-burger"></use></svg>
               </button>
               <div class="navbar-collapsable" id="pa-nav">
+                <div class="overlay" style="display: none;"></div>
+                <div class="close-div">
+                  <button class="btn close-menu" type="button" data-bs-target="#pa-nav" data-bs-toggle="navbarcollapsible">
+                    <span class="visually-hidden">Nascondi la navigazione</span>
+                    <svg class="icon"><use href="/assets/themes/pa-italia/svg/sprites.svg#it-close-big"></use></svg>
+                  </button>
+                </div>
                 <div class="menu-wrapper">
                   <nav aria-label="Principale">
                     <ul class="navbar-nav" data-element="main-navigation">
@@ -241,6 +249,30 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
     </div>
   </div>
 </footer>
+<script>
+(function () {
+  var nav = document.querySelector('.navbar-collapsable');
+  if (!nav || !window.MutationObserver) return;
+  var lockedY = 0;
+  // La posizione si legge nel momento del clic sul pulsante del menu, prima che il componente cambi la pagina.
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('.custom-navbar-toggler') && !nav.classList.contains('expanded')) {
+      lockedY = window.pageYOffset || 0;
+    }
+  }, true);
+  new MutationObserver(function () {
+    var open = nav.classList.contains('expanded');
+    if (open && !document.body.classList.contains('pa-menu-open')) {
+      document.body.style.top = (-lockedY) + 'px';
+      document.body.classList.add('pa-menu-open');
+    } else if (!open && document.body.classList.contains('pa-menu-open')) {
+      document.body.classList.remove('pa-menu-open');
+      document.body.style.top = '';
+      window.scrollTo(0, lockedY);
+    }
+  }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 </body>
 </html>
 <?php
