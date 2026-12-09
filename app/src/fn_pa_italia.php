@@ -139,7 +139,9 @@ function paItaliaFooterData(array $artist, string $slug): array {
     $q->execute([$uid]);
     $posts = $q->fetchAll();
     $timeline = array_slice(getTimelineFeedForUsers([$uid], 5, 0), 0, 5);
-    return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline];
+    $q = getDB()->prepare("SELECT label, url FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC LIMIT 10");
+    $q->execute([$uid]);
+    return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline, 'links' => $q->fetchAll()];
 }
 
 // Piè di pagina ufficiale (it-footer): colonne di navigazione del profilo e riferimenti.
@@ -202,6 +204,24 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
             <?php foreach ($d['timeline'] as $it): ?><li><a href="<?= e($it['url']) ?>"><?= e(paItaliaExcerpt((string) $it['titolo'], 70)) ?></a></li><?php endforeach; ?>
           </ul>
           <?php endif; ?>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 footer-items-wrapper">
+          <?php if ($d['links']): ?>
+          <h4 class="footer-heading-title">Link utili</h4>
+          <ul class="footer-list">
+            <?php foreach ($d['links'] as $lk): ?><li><a href="<?= e($lk['url']) ?>" target="_blank" rel="noopener"><?= e($lk['label']) ?></a></li><?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
+        </div>
+        <div class="col-md-6 footer-items-wrapper">
+          <h4 class="footer-heading-title">Contatti</h4>
+          <ul class="footer-list">
+            <li><a href="<?= e('/' . $slug . '/contatti') ?>">Scrivi a <?= e($name) ?></a></li>
+            <li><a href="<?= e('/' . $slug . '/eventi') ?>">Eventi in programma</a></li>
+            <li><a href="<?= e('/' . $slug . '/blog') ?>">Leggi il blog</a></li>
+          </ul>
         </div>
       </div>
       <div class="row">
@@ -572,39 +592,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php endif; ?>
 
-<?php if ($utili): ?>
-  <section class="py-5">
-    <div class="container">
-      <div class="link-list-wrapper">
-        <div class="link-list-heading text-uppercase mb-3 ps-0 text-secondary">Link utili</div>
-        <ul class="link-list">
-          <?php foreach ($utili as $lk): ?>
-            <li><a class="list-item mb-3 active ps-0" href="<?= e($lk['url']) ?>" target="_blank" rel="noopener"><span class="text-button-normal"><?= e($lk['label']) ?></span></a></li>
-          <?php endforeach; ?>
-        </ul>
-      </div>
-    </div>
-  </section>
-<?php endif; ?>
 
-  <section class="bg-grey-card shadow-contacts py-5">
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-12 col-lg-6">
-          <div class="card w-100">
-            <div class="card-body">
-              <h2 class="title-medium-2-semi-bold">Contatti</h2>
-              <ul class="contact-list p-0">
-                <li><a class="list-item" href="<?= e('/' . $slug . '/contatti') ?>"><span>Scrivi a <?= e($name) ?></span></a></li>
-                <?php if ($events): ?><li><a class="list-item" href="<?= e('/' . $slug . '/eventi') ?>"><span>Vedi tutti gli eventi</span></a></li><?php endif; ?>
-                <?php if ($posts): ?><li><a class="list-item" href="<?= e('/' . $slug . '/blog') ?>"><span>Leggi il blog</span></a></li><?php endif; ?>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 <?php
     return $head . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
