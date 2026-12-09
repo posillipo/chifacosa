@@ -342,3 +342,170 @@ function renderPaItaliaEventDetail(array $artist, string $slug, array $event, ?s
         . ob_get_clean()
         . paItaliaBlogFoot($artist, $slug);
 }
+
+// Home PA Italia, adattata dal template ufficiale AGID (pages/index.hbs del repo Comuni) ai moduli
+// di chifacosa: hero con l'ultimo aggiornamento, tre teaser dal blog, eventi, argomenti (link del
+// profilo), link utili, contatti e piè di pagina. Le sezioni senza contenuti non compaiono.
+function renderPaItaliaHome(array $artist, string $slug): string {
+    $uid = (int) $artist['id'];
+    $pageUrl = siteUrl('/' . $slug);
+    $name = $artist['display_name'];
+    $bio = trim((string) ($artist['bio'] ?? ''));
+    $description = $bio !== '' ? textExcerpt($bio, 160) : ($name . ' su ' . siteName());
+    $ogImage = !empty($artist['avatar_path']) ? siteUrl('/' . ltrim($artist['avatar_path'], '/')) : '';
+
+    $feed = getTimelineFeedForUsers([$uid], 6, 0);
+
+    $q = getDB()->prepare("SELECT * FROM events WHERE user_id=? AND (event_date >= NOW() OR is_perpetual = 1) AND (publish_at IS NULL OR publish_at <= NOW()) ORDER BY is_perpetual DESC, event_date ASC LIMIT 6");
+    $q->execute([$uid]);
+    $events = $q->fetchAll();
+
+    $q = getDB()->prepare("SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW() ORDER BY published_at DESC LIMIT 3");
+    $q->execute([$uid]);
+    $posts = $q->fetchAll();
+
+    $q = getDB()->prepare("SELECT id, label, url, cover_path FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC LIMIT 9");
+    $q->execute([$uid]);
+    $links = $q->fetchAll();
+
+    $head = paItaliaBlogHead($artist, $slug, $name, $description, $pageUrl, 'home', $ogImage);
+
+    $lead = $feed[0] ?? null;
+    $leadMeta = $lead ? (ADMINLTE_TIMELINE_TYPE_META[$lead['tipo']] ?? ['label' => 'Aggiornamento']) : null;
+    $leadImg = $lead && !empty($lead['cover']) ? $lead['cover'] : ($artist['avatar_path'] ?? null);
+    $argomenti = array_slice($links, 0, 3);
+    $utili = array_slice($links, 3);
+
+    ob_start(); ?>
+  <section id="head-section" class="pb-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6 order-2 order-lg-1 py-4">
+          <?php if ($lead): ?>
+            <div class="category-top">
+              <span class="title-xsmall-semi-bold fw-semibold"><?= e($leadMeta['label']) ?></span>
+              <span class="data fw-normal"><?= e(formatItalianDate($lead['data'], $artist)) ?></span>
+            </div>
+            <a href="<?= e($lead['url']) ?>" class="text-decoration-none"><h1 class="h2 mt-2"><?= e(textExcerpt((string) $lead['titolo'], 140)) ?></h1></a>
+            <?php if ($bio !== ''): ?><p class="mt-3 mb-4"><?= e(textExcerpt($bio, 220)) ?></p><?php endif; ?>
+            <a class="read-more" href="<?= e('/' . $slug . '/timeline') ?>"><span class="text">Tutte le novità</span></a>
+          <?php else: ?>
+            <h1 class="h2"><?= e($name) ?></h1>
+            <?php if ($bio !== ''): ?><p class="mt-3 mb-4"><?= nl2br(e($bio)) ?></p><?php endif; ?>
+          <?php endif; ?>
+        </div>
+        <div class="col-lg-6 order-1 order-lg-2 px-0">
+          <?php if ($leadImg): ?>
+            <img src="<?= e('/' . ltrim($leadImg, '/')) ?>" alt="" class="img-fluid w-100">
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<?php if ($posts): ?>
+  <section class="pb-5">
+    <div class="container">
+      <div class="row g-4">
+        <?php foreach ($posts as $p): ?>
+          <div class="col-12 col-md-4">
+            <div class="card card-teaser no-after rounded shadow-sm border border-light h-100">
+              <div class="card-body pb-5">
+                <div class="category-top"><span class="title-xsmall-semi-bold fw-semibold">Blog</span></div>
+                <h3 class="card-title"><a href="<?= e(blogPostUrl($slug, $p)) ?>" class="text-decoration-none"><?= e($p['title']) ?></a></h3>
+                <p class="card-text"><?= e($p['excerpt'] ?: textExcerpt($p['content'], 140)) ?></p>
+              </div>
+              <a class="read-more" href="<?= e(blogPostUrl($slug, $p)) ?>"><span class="text">Leggi l'articolo</span></a>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+<?php endif; ?>
+
+<?php if ($events): ?>
+  <section class="section section-muted py-5">
+    <div class="container">
+      <h2 class="mb-4">Eventi</h2>
+      <div class="row g-4">
+        <?php foreach ($events as $ev):
+          $place = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['city'] ? ', ' : '') . ($ev['city'] ?: '')); ?>
+          <?= paItaliaListCard(['url' => '/' . $slug . '/eventi/' . (int) $ev['id'], 'title' => $ev['title'], 'description' => $place, 'img' => $ev['cover_path'] ?: null, 'category' => null, 'date' => formatItalianDate($ev['event_date'], $artist), 'link' => 'Dettagli evento']) ?>
+        <?php endforeach; ?>
+      </div>
+      <div class="mt-4"><a class="btn btn-outline-primary" href="<?= e('/' . $slug . '/eventi') ?>">Tutti gli eventi</a></div>
+    </div>
+  </section>
+<?php endif; ?>
+
+<?php if ($argomenti): ?>
+  <section class="py-5">
+    <div class="container">
+      <h2 class="mb-4">Argomenti in evidenza</h2>
+      <div class="row g-4">
+        <?php foreach ($argomenti as $lk): ?>
+          <div class="col-12 col-md-4">
+            <a href="<?= e($lk['url']) ?>" target="_blank" rel="noopener" class="card card-teaser card-bg-blue no-after rounded p-3 mt-0 text-decoration-none h-100">
+              <div class="card-body">
+                <h3 class="card-title text-white"><?= e($lk['label']) ?></h3>
+              </div>
+            </a>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+<?php endif; ?>
+
+<?php if ($feed): ?>
+  <section class="section section-muted py-5">
+    <div class="container">
+      <h2 class="mb-4">Aggiornamenti</h2>
+      <div class="row g-4">
+        <?php foreach ($feed as $it):
+          $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento']; ?>
+          <?= paItaliaListCard(['url' => $it['url'], 'title' => textExcerpt((string) $it['titolo'], 140), 'description' => '', 'img' => $it['cover'] ?: null, 'category' => $meta['label'], 'date' => formatItalianDate($it['data'], $artist), 'link' => 'Apri']) ?>
+        <?php endforeach; ?>
+      </div>
+      <div class="mt-4"><a class="btn btn-outline-primary" href="<?= e('/' . $slug . '/timeline') ?>">Tutti gli aggiornamenti</a></div>
+    </div>
+  </section>
+<?php endif; ?>
+
+<?php if ($utili): ?>
+  <section class="py-5">
+    <div class="container">
+      <div class="link-list-wrapper">
+        <div class="link-list-heading text-uppercase mb-3 ps-0 text-secondary">Link utili</div>
+        <ul class="link-list">
+          <?php foreach ($utili as $lk): ?>
+            <li><a class="list-item mb-3 active ps-0" href="<?= e($lk['url']) ?>" target="_blank" rel="noopener"><span class="text-button-normal"><?= e($lk['label']) ?></span></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+    </div>
+  </section>
+<?php endif; ?>
+
+  <section class="bg-grey-card shadow-contacts py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-6">
+          <div class="card w-100">
+            <div class="card-body">
+              <h2 class="title-medium-2-semi-bold">Contatti</h2>
+              <ul class="contact-list p-0">
+                <li><a class="list-item" href="<?= e('/' . $slug . '/contatti') ?>"><span>Scrivi a <?= e($name) ?></span></a></li>
+                <?php if ($events): ?><li><a class="list-item" href="<?= e('/' . $slug . '/eventi') ?>"><span>Vedi tutti gli eventi</span></a></li><?php endif; ?>
+                <?php if ($posts): ?><li><a class="list-item" href="<?= e('/' . $slug . '/blog') ?>"><span>Leggi il blog</span></a></li><?php endif; ?>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<?php
+    return $head . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
