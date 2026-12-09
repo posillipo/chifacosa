@@ -54,6 +54,12 @@ $artist = [
     'dashboard_theme' => $post['dashboard_theme'] ?? null,
 ];
 
+// Tema "PA Italia": singolo articolo con la veste istituzionale (vedi fn_pa_italia.php).
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaBlogPost($post, $artist, $userSlug);
+    exit;
+}
+
 // Tema "AdminLTE": stesso principio "a scena" della Home (vedi u.php).
 if (adminLteFamilyTheme($artist)) {
     echo renderAdminLteBlogPostPage($post, $artist, $userSlug, $isOwner, $isScheduledFuture, $isPreview);

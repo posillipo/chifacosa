@@ -31,6 +31,12 @@ if ($isAdminLte && ($filter['q'] !== '' || $filter['cats'])) {
     $totalFound = (int) $stmt->fetchColumn();
 }
 
+// Tema "PA Italia": elenco del Blog con card istituzionali (vedi fn_pa_italia.php).
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaBlogIndex($artist, $userSlug, $posts);
+    exit;
+}
+
 // Tema "AdminLTE": stesso principio "a scena" della Home (vedi u.php) — con scroll infinito
 // (vedi adminlte_list_more.php), non solo la prima pagina.
 if ($isAdminLte) {
