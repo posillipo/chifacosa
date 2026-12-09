@@ -93,12 +93,14 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
     ob_start(); ?>
 </main>
 <footer class="it-footer mt-5">
-  <div class="it-footer-small-prints clearfix">
-    <div class="it-footer-small-prints-list">
-      <ul>
-        <li><a href="<?= e('/' . $slug) ?>"><?= e($artist['display_name']) ?></a></li>
-        <?php if ($privacy !== ''): ?><li><a href="<?= e($privacy) ?>">Privacy</a></li><?php endif; ?>
-      </ul>
+  <div class="container">
+    <div class="it-footer-small-prints clearfix">
+      <div class="it-footer-small-prints-list">
+        <ul>
+          <li><a href="<?= e('/' . $slug) ?>"><?= e($artist['display_name']) ?></a></li>
+          <?php if ($privacy !== ''): ?><li><a href="<?= e($privacy) ?>">Privacy</a></li><?php endif; ?>
+        </ul>
+      </div>
     </div>
   </div>
 </footer>
@@ -163,6 +165,48 @@ function renderPaItaliaBlogPost(array $post, array $artist, string $slug): strin
     <?php endif; ?>
     <div class="fs-6 lh-lg"><?= nl2br(e($post['content'])) ?></div>
   </article>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+
+// Pagina Timeline con il tema PA Italia: stessa fonte dati della Timeline classica
+// (getTimelineFeedForUsers), card it-card ufficiali, testata e menu condivisi.
+function renderPaItaliaTimelinePage(array $artist, string $slug): string {
+    $pageUrl = siteUrl('/' . $slug . '/timeline');
+    $title = 'Timeline di ' . $artist['display_name'];
+    $items = getTimelineFeedForUsers([(int) $artist['id']], 20, 0);
+    $description = 'Gli ultimi aggiornamenti di ' . $artist['display_name'] . ' su ' . siteName() . '.';
+    $html = paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'home');
+    ob_start(); ?>
+  <h1 class="h2 mb-4"><?= e($title) ?></h1>
+  <?php if (!$items): ?>
+    <div class="alert alert-info" role="status">Nessun aggiornamento ancora.</div>
+  <?php endif; ?>
+  <div class="row">
+    <?php foreach ($items as $it):
+      $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento'];
+      $hasImg = !empty($it['cover']); ?>
+      <div class="col-12 col-md-6 col-lg-4 mb-3 mb-md-4">
+        <article class="it-card rounded shadow-sm border<?= $hasImg ? ' it-card-image' : '' ?>">
+          <h3 class="it-card-title"><a href="<?= e($it['url']) ?>"><?= e(textExcerpt((string) $it['titolo'], 140)) ?></a></h3>
+          <?php if ($hasImg): ?>
+            <div class="it-card-image-wrapper">
+              <div class="ratio ratio-16x9">
+                <figure class="figure img-full"><img src="<?= e('/' . ltrim($it['cover'], '/')) ?>" alt="" loading="lazy"></figure>
+              </div>
+            </div>
+          <?php endif; ?>
+          <div class="it-card-body">
+            <p class="it-card-text"><?= e($meta['label']) ?></p>
+          </div>
+          <footer class="it-card-related it-card-footer">
+            <time class="it-card-date" datetime="<?= e(substr((string) $it['data'], 0, 10)) ?>"><?= e(formatItalianDate($it['data'], $artist)) ?></time>
+          </footer>
+        </article>
+      </div>
+    <?php endforeach; ?>
+  </div>
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }

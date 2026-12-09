@@ -17,6 +17,12 @@ if (!$artist) {
     exit('Pagina non trovata.');
 }
 
+// Tema "PA Italia": pagina Timeline con la veste istituzionale (vedi fn_pa_italia.php).
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaTimelinePage($artist, $slug);
+    exit;
+}
+
 // Tema "AdminLTE": stesso principio "a scena" della Home (vedi u.php) — sostituisce l'intera
 // pagina con lo scroll infinito reale in stile AdminLTE.
 if (adminLteFamilyTheme($artist)) {
