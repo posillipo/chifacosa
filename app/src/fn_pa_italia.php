@@ -878,3 +878,50 @@ function renderPaItaliaCheAmoPage(array $artist, string $slug, array $visibleMod
         . paItaliaListPage($slug, $title, 'Che Amo', $cards, 'Nessun contenuto ancora.')
         . paItaliaBlogFoot($artist, $slug);
 }
+
+// Dettaglio di un aggiornamento della Timeline (pensiero, immagine, video) con il tema PA Italia.
+// Stessi dati e stesso carosello della versione classica; cambia solo la presentazione.
+function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug, array $photos, array $sameDayPosts, bool $isOwner = false, bool $isScheduledFuture = false, bool $isPreview = false): string {
+    $pageUrl = siteUrl('/' . $slug . '/timeline/' . (int) $post['id']);
+    if ($post['visibility'] === 'private' || $isScheduledFuture) {
+        $pageUrl = withPreviewToken($pageUrl, 'pensiero', (int) $post['id']);
+    }
+    $anteprima = $post['testo'] ? paItaliaExcerpt($post['testo'], 150) : ('Nuovo aggiornamento su ' . siteName());
+    $ogImagePath = (count($photos) > 1 && $post['image_path']) ? getFeedShareImage($post['image_path']) : $post['image_path'];
+    $ogImage = $ogImagePath ? siteUrl($ogImagePath) : ($post['avatar_path'] ? siteUrl($post['avatar_path']) : '');
+    $html = paItaliaBlogHead($artist, $slug, $artist['display_name'] . ' — Aggiornamento', $anteprima, $pageUrl, 'home', $ogImage);
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, ['Timeline' => '/' . $slug . '/timeline'], 'Aggiornamento') ?>
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <?php if (($isOwner || $isPreview) && ($post['visibility'] === 'private' || $isScheduledFuture)): ?>
+          <div class="alert alert-warning" role="status">Questo aggiornamento non è visibile al pubblico al momento (Solo io, o programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></div>
+        <?php endif; ?>
+        <p class="small text-muted mb-1"><?= e($artist['display_name']) ?> · <?= e(formatLocalDateTime($post['created_at'], $artist)) ?></p>
+        <?php if (!empty($post['title'])): ?><h1 class="h3 mb-3"><?= e($post['title']) ?></h1><?php endif; ?>
+        <?= renderPhotoCarousel($photos, (int) $post['id']) ?>
+        <?php if ($post['testo']): ?><div class="fs-6 lh-lg mt-3"><?= nl2br(e($post['testo'])) ?></div><?php endif; ?>
+
+        <?php if ($sameDayPosts): ?>
+          <h2 class="h5 mt-5 mb-3">Altri di questa giornata (<?= count($sameDayPosts) ?>)</h2>
+          <?php foreach ($sameDayPosts as $sp):
+            $spPhotos = array_values(array_filter(array_merge([$sp['image_path']], getTimelinePostPhotos((int) $sp['id']))));
+          ?>
+            <div class="card-wrapper border border-light rounded shadow-sm p-3 mb-4">
+              <?= renderPhotoCarousel($spPhotos, (int) $sp['id']) ?>
+              <small class="text-secondary"><?= e(formatLocalDateTime($sp['created_at'], $artist)) ?></small>
+              <?php if ($sp['testo']): ?><p class="mb-0 mt-1"><?= nl2br(e($sp['testo'])) ?></p><?php endif; ?>
+            </div>
+          <?php endforeach; ?>
+        <?php endif; ?>
+
+        <a href="<?= e('/' . $slug . '/timeline') ?>" class="btn btn-outline-primary mt-4">Torna alla Timeline</a>
+      </div>
+    </div>
+  </div>
+<?php
+    $body = ob_get_clean();
+    $assets = ($photos || $sameDayPosts) ? '<link rel="stylesheet" href="' . e(assetUrl('/assets/css/ig-carousel.css')) . '"><script src="' . e(assetUrl('/assets/js/ig-carousel.js')) . '" defer></script>' : '';
+    return $html . $assets . $body . paItaliaBlogFoot($artist, $slug);
+}
