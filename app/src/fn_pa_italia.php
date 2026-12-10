@@ -104,13 +104,17 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-cover, .pa-hero-img img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
   .pa-hero-img { aspect-ratio: 4 / 3; max-height: 420px; overflow: hidden; }
   .pa-hero-img img { height: 100%; }
+  .it-header-center-content-wrapper { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .it-right-zone { display: flex; align-items: center; gap: 1rem; }
-  .it-socials { display: none; align-items: center; gap: .75rem; color: #fff; }
+  .it-socials { display: none; align-items: center; gap: .75rem; color: #fff; line-height: 1; font-size: .875rem; }
+  .it-socials > span { white-space: nowrap; }
+  .it-socials ul { align-items: center; }
   .it-socials ul { display: flex; list-style: none; margin: 0; padding: 0; gap: .5rem; }
   .it-socials a { color: #fff; display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; }
   .it-socials a:hover { background: rgba(255,255,255,.2); }
   @media (min-width: 992px) { .it-socials { display: flex; } }
   .navbar-collapsable .it-socials { display: flex; color: #17324d; margin-top: 1.5rem; }
+  @media (min-width: 992px) { .navbar-collapsable .it-socials { display: none; } }
   .navbar-collapsable .it-socials a { color: #0066cc; }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
