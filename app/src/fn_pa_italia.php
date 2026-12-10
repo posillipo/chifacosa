@@ -69,10 +69,12 @@ function paItaliaNavItems(array $artist, string $slug): array {
     $hiddenKeys = getHiddenNavKeys($uid);
     $isBandOrLabel = in_array($artist['account_type'] ?? 'band', ['band', 'label'], true);
     $items = ['home' => ['label' => 'Home', 'url' => '/' . $slug]];
-    // Che Amo non è ancora nel menu del tema PA Italia.
     $items['blog'] = ['label' => 'Blog', 'url' => '/' . $slug . '/blog'];
     if (!in_array('timeline', $hiddenKeys, true)) {
         $items['timeline'] = ['label' => 'Timeline', 'url' => '/' . $slug . '/timeline'];
+    }
+    if (!in_array('cheamo', $hiddenKeys, true)) {
+        $items['cheamo'] = ['label' => 'Che Amo', 'url' => '/' . $slug . '/che-amo'];
     }
     if ($isBandOrLabel && !in_array('eventi', $hiddenKeys, true)) {
         $items['eventi'] = ['label' => 'Eventi', 'url' => '/' . $slug . '/eventi'];
@@ -1097,7 +1099,7 @@ function renderPaItaliaCheAmoPage(array $artist, string $slug, array $visibleMod
         ];
     }
     $description = 'I preferiti e le scoperte di ' . $artist['display_name'] . ' su ' . siteName() . '.';
-    return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'home')
+    return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'cheamo')
         . paItaliaListPage($slug, $title, 'Che Amo', $cards, 'Nessun contenuto ancora.')
         . paItaliaBlogFoot($artist, $slug);
 }
@@ -1239,7 +1241,7 @@ function renderPaItaliaFanFavoritePage(array $artist, string $slug, array $favor
         ];
     }
     $description = $title . ' di ' . $artist['display_name'] . ' su ' . siteName() . '.';
-    $html = paItaliaBlogHead($artist, $slug, $title . ' di ' . $artist['display_name'], $description, $pageUrl, 'home');
+    $html = paItaliaBlogHead($artist, $slug, $title . ' di ' . $artist['display_name'], $description, $pageUrl, 'cheamo');
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, ['Che Amo' => '/' . $slug . '/che-amo'], $title) ?>
