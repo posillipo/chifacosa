@@ -53,6 +53,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
 <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <link rel="canonical" href="<?= e($canonical) ?>">
 <?= paItaliaAssetLinks() ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
 <?= embedGoogleAnalytics($artist) ?>
@@ -63,12 +64,17 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card-wrapper .card-body { padding-bottom: 3.25rem; }
   .card-wrapper .read-more { margin-top: .5rem; }
   .it-footer-main .footer-bottom a { display: inline-block; margin-right: 1.25rem; }
-  /* Menu mobile aperto: la pagina sotto non deve scorrere (anche su browser mobili che ignorano overflow sul body) */
   /* Menu aperto: il body è bloccato in posizione fissa, la pagina non scorre sotto il menu */
   body.pa-menu-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
   .navbar-collapsable.expanded { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   /* Pixel di tracciamento inseriti in cima al body: invisibili, non devono occupare spazio */
   body > img { display: none !important; }
+  .pa-cover, .pa-hero-img img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
+  .pa-hero-img { aspect-ratio: 4 / 3; max-height: 420px; overflow: hidden; }
+  .pa-hero-img img { height: 100%; }
+  .pa-socials { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+  .pa-socials a { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #0066cc; color: #0066cc; text-decoration: none; }
+  .pa-socials a:hover { background: #0066cc; color: #fff; }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
 </style>
@@ -331,7 +337,7 @@ function paItaliaListCard(array $c): string {
 }
 
 // Blocco elenco: titolo di pagina, breadcrumb e griglia di card. Vuoto -> messaggio.
-function paItaliaListPage(string $slug, string $pageTitle, string $activeLabel, array $cards, string $emptyText): string {
+function paItaliaListPage(string $slug, string $pageTitle, string $activeLabel, array $cards, string $emptyText, string $listId = ''): string {
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, [], $activeLabel) ?>
@@ -339,10 +345,44 @@ function paItaliaListPage(string $slug, string $pageTitle, string $activeLabel, 
     <?php if (!$cards): ?>
       <div class="alert alert-info" role="status"><?= e($emptyText) ?></div>
     <?php endif; ?>
-    <div class="row g-4">
+    <div class="row g-4"<?= $listId !== '' ? ' id="' . e($listId) . '"' : '' ?>>
       <?php foreach ($cards as $c): echo paItaliaListCard($c); endforeach; ?>
     </div>
   </div>
+<?php
+    return ob_get_clean();
+}
+
+// Sentinella e script dello scroll infinito del Blog: carica le card successive quando la sentinella entra in vista.
+function paItaliaBlogMoreBlock(string $slug, array $filter): string {
+    $qs = [];
+    if (($filter['q'] ?? '') !== '') { $qs['q'] = $filter['q']; }
+    if (($filter['tag'] ?? '') !== '') { $qs['tag'] = $filter['tag']; }
+    if (!empty($filter['cats'])) { $qs['cat'] = array_values($filter['cats']); }
+    $query = http_build_query($qs);
+    ob_start(); ?>
+  <div class="container text-center pb-4">
+    <div id="pa-more" data-slug="<?= e($slug) ?>" data-qs="<?= e($query) ?>" data-offset="12" aria-hidden="true" class="py-3 small text-secondary">Caricamento…</div>
+  </div>
+  <script>
+  (function () {
+    var list = document.getElementById('pa-list');
+    var sentinel = document.getElementById('pa-more');
+    if (!list || !sentinel || !window.IntersectionObserver) return;
+    var offset = parseInt(sentinel.getAttribute('data-offset'), 10) || 0;
+    var busy = false, done = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting || busy || done) return;
+      busy = true;
+      var url = '/pa_blog_more.php?slug=' + encodeURIComponent(sentinel.getAttribute('data-slug')) + '&offset=' + offset + '&' + sentinel.getAttribute('data-qs');
+      fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.html) { list.insertAdjacentHTML('beforeend', d.html); offset += d.count; }
+        if (!d.count || d.count < 12) { done = true; sentinel.textContent = ''; io.disconnect(); }
+      }).catch(function () { done = true; sentinel.textContent = ''; io.disconnect(); }).finally(function () { busy = false; });
+    }, { rootMargin: '400px 0px' });
+    io.observe(sentinel);
+  })();
+  </script>
 <?php
     return ob_get_clean();
 }
@@ -369,9 +409,11 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
     $intro = $filtered
         ? '<div class="alert alert-info" role="status">Stai vedendo gli articoli filtrati: <a href="' . e('/' . $slug . '/blog') . '">mostra tutti</a></div>'
         : '';
+    $more = count($cards) >= 12 ? paItaliaBlogMoreBlock($slug, $filter) : '';
     return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'blog')
         . $intro
-        . paItaliaListPage($slug, 'Blog', 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.')
+        . paItaliaListPage($slug, 'Blog', 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.', 'pa-list')
+        . $more
         . paItaliaBlogFoot($artist, $slug);
 }
 
@@ -512,16 +554,24 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     $lead = $feed[0] ?? null;
     $leadMeta = $lead ? (ADMINLTE_TIMELINE_TYPE_META[$lead['tipo']] ?? ['label' => 'Aggiornamento']) : null;
     $leadImg = $lead && !empty($lead['cover']) ? $lead['cover'] : ($artist['avatar_path'] ?? null);
-    $argomenti = array_slice($links, 0, 3);
+    [$socials, $actionLinks] = splitSocialAndActionLinks($links);
+    $argomenti = array_slice($actionLinks, 0, 3);
     $qc = getDB()->prepare('SELECT id, name FROM blog_categories WHERE user_id=? ORDER BY name ASC LIMIT 12');
     $qc->execute([$uid]);
     $homeCats = $qc->fetchAll();
     $homeTags = array_slice(array_keys(getBlogTagCounts($uid)), 0, 12);
-    $utili = array_slice($links, 3);
+    $utili = array_slice($actionLinks, 3);
 
     ob_start(); ?>
   <section id="head-section" class="pb-5">
     <div class="container">
+      <?php if ($socials): ?>
+      <div class="pa-socials mt-3" aria-label="Social">
+        <?php foreach ($socials as $so): ?>
+          <a href="<?= e($so['url']) ?>" target="_blank" rel="noopener" title="<?= e($so['platform']['label'] ?? $so['label']) ?>" aria-label="<?= e($so['platform']['label'] ?? $so['label']) ?>"><i class="<?= e($so['platform']['icon_class'] ?? 'fa-solid fa-link') ?>" aria-hidden="true"></i></a>
+        <?php endforeach; ?>
+      </div>
+      <?php endif; ?>
       <div class="row align-items-center">
         <div class="col-lg-6 order-2 order-lg-1 py-4">
           <?php if ($lead): ?>
@@ -539,7 +589,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
         </div>
         <div class="col-lg-6 order-1 order-lg-2 px-0">
           <?php if ($leadImg): ?>
-            <img src="<?= e('/' . ltrim($leadImg, '/')) ?>" alt="" class="img-fluid w-100">
+            <div class="pa-hero-img"><img src="<?= e('/' . ltrim($leadImg, '/')) ?>" alt=""></div>
           <?php endif; ?>
         </div>
       </div>
