@@ -164,6 +164,18 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-brand-wrapper .it-brand-tagline { font-size: .95rem; opacity: .9; }
   .it-right-zone { gap: 1.75rem; }
   .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
+  .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
+  .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
+  @media (min-width: 992px) { .pa-search-mobile { display: none; } }
+  @media (max-width: 991.98px) {
+    .it-header-center-content-wrapper { padding: .75rem 0; gap: 1rem; }
+    .it-header-center-content-wrapper .it-brand-wrapper a { gap: .75rem; }
+    .pa-logo { width: 56px; height: 56px; border-width: 1px; }
+    .it-brand-wrapper .it-brand-title { font-size: 1.15rem; }
+    .it-brand-wrapper .it-brand-tagline { display: none; }
+    .custom-navbar-toggler { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #fff !important; padding: .25rem; }
+    .custom-navbar-toggler .icon { fill: #fff; width: 28px; height: 28px; }
+  }
   .it-footer-main .pa-logo { width: 82px; height: 82px; }
 </style>
 <?= paItaliaAccentCss($artist) ?>
@@ -200,6 +212,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                   </div>
                 </a>
               </div>
+              <a class="pa-search-mobile" href="<?= e('/' . $slug . '/blog') ?>" aria-label="Cerca nel blog"><svg class="icon" aria-hidden="true"><use xlink:href="/assets/themes/comuni/svg/sprites.svg#it-search"></use></svg></a>
               <div class="it-right-zone">
                 <?= paItaliaSocialList(paItaliaSocials($artist)) ?>
               </div>
