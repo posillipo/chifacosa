@@ -608,11 +608,13 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
     $alert = $filtered
         ? '<div class="alert alert-info" role="status">Stai vedendo gli articoli filtrati: <a href="' . e('/' . $slug . '/blog') . '">mostra tutti</a></div>'
         : '';
-    $intro = $searchForm . ($catHero !== '' ? $catHero : $alert);
+    $intro = $catHero !== '' ? $catHero : ($searchForm . $alert);
     $more = count($cards) >= 12 ? paItaliaBlogMoreBlock($slug, $filter) : '';
     return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'blog')
         . $intro
-        . paItaliaListPage($slug, $catHero !== '' ? 'Articoli' : 'Blog', $catHero !== '' ? 'Articoli' : 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.', 'pa-list')
+        . ($catHero !== ''
+            ? '<div class="container p-3 p-md-4">' . $searchForm . '<div class="row g-4" id="pa-list">' . implode('', array_map('paItaliaListCard', $cards)) . '</div>' . ($cards ? '' : '<p class="text-secondary">Nessun articolo in questo argomento.</p>') . '</div>'
+            : paItaliaListPage($slug, 'Blog', 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.', 'pa-list'))
         . $more
         . paItaliaBlogFoot($artist, $slug);
 }
