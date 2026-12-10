@@ -828,3 +828,50 @@ function renderPaItaliaHome(array $artist, string $slug): string {
 <?php
     return $head . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
+
+// Pagina Contatti con il tema PA Italia: stesso modulo di messaggio della versione standard
+// (gestito da contatti.php prima di questa chiamata), in stile Bootstrap Italia.
+function renderPaItaliaContatti(array $artist, string $slug, bool $formSent, ?string $formError, ?string $conversionEventId = null): string {
+    $pageUrl = siteUrl('/' . $slug . '/contatti');
+    $name = $artist['display_name'];
+    $html = paItaliaBlogHead($artist, $slug, 'Contatti di ' . $name, 'Scrivi a ' . $name . ' su ' . siteName() . '.', $pageUrl, 'contatti');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], 'Contatti') ?>
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <h1 class="h2 mb-3">Contatta <?= e($name) ?></h1>
+        <p class="text-secondary mb-4">Compila il modulo: il messaggio arriva direttamente a chi gestisce la pagina, che ti risponderà al più presto.</p>
+
+        <?php if ($formSent): ?>
+          <div class="alert alert-success" role="status">Messaggio inviato! Grazie, verrai ricontattato al più presto.</div>
+          <?= embedClientSideConversionEvent('Contact', $conversionEventId, $artist) ?>
+        <?php else: ?>
+          <?php if ($formError): ?><div class="alert alert-danger" role="alert"><?= e($formError) ?></div><?php endif; ?>
+          <form method="post" class="card shadow-sm border-0 p-3 p-md-4">
+            <?= csrfField() ?>
+            <div class="form-group mb-3">
+              <label for="sender_name" class="form-label fw-semibold">Nome</label>
+              <input type="text" class="form-control" id="sender_name" name="sender_name" required autocomplete="name">
+            </div>
+            <div class="form-group mb-3">
+              <label for="sender_email" class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control" id="sender_email" name="sender_email" required autocomplete="email">
+            </div>
+            <div class="form-group mb-4">
+              <label for="message" class="form-label fw-semibold">Messaggio</label>
+              <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+            </div>
+            <?= renderTurnstileWidget() ?>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <button type="submit" class="btn btn-primary">Invia messaggio</button>
+              <small class="text-secondary">Il tuo indirizzo email è usato solo per rispondere.</small>
+            </div>
+          </form>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
