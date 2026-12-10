@@ -734,29 +734,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     </div>
   </section>
 
-<?php if ($teasers): ?>
-  <section id="teaser" class="pb-5">
-    <div class="container">
-      <div class="card-wrapper px-0 card-teaser-wrapper card-teaser-wrapper-equal card-teaser-block-3">
-        <?php foreach ($teasers as $p): ?>
-          <div class="card card-teaser card-teaser-image no-after rounded shadow-sm border border-light mb-0">
-            <?php if (!empty($p['cover_path'])): ?>
-            <div class="card-image-wrapper">
-              <div class="card-image card-image-rounded"><img src="<?= e('/' . ltrim($p['cover_path'], '/')) ?>" alt=""></div>
-            </div>
-            <?php endif; ?>
-            <div class="card-body p-3 pb-5">
-              <div class="category-top"><span class="title-xsmall-semi-bold fw-semibold">Blog</span></div>
-              <h3 class="card-title text-paragraph-medium"><a href="<?= e(blogPostUrl($slug, $p)) ?>" class="text-decoration-none"><?= e(paItaliaExcerpt($p['title'], 120)) ?></a></h3>
-              <p class="text-paragraph-card m-0"><?= e(paItaliaExcerpt($p['excerpt'] ?: $p['content'], 120)) ?></p>
-            </div>
-            <a class="read-more ps-3" href="<?= e(blogPostUrl($slug, $p)) ?>"><span class="text">Leggi l'articolo</span><svg class="icon ms-0"><use xlink:href="/assets/themes/comuni/svg/sprites.svg#it-arrow-right"></use></svg></a>
-          </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </section>
-<?php endif; ?>
+
 
 <?php if ($events): ?>
   <section id="calendario" class="pb-5">
@@ -816,6 +794,25 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php endif; ?>
 
+<?php
+  $qo = getDB()->prepare('SELECT c.name, c.slug, c.id FROM blog_categories c JOIN blog_post_categories pc ON pc.category_id = c.id JOIN blog_posts b ON b.id = pc.post_id WHERE b.user_id = ? AND b.published_at <= NOW() GROUP BY c.id, c.name, c.slug ORDER BY c.name LIMIT 30');
+  $qo->execute([$uid]);
+  $topIds = array_map(fn($c) => (int) $c['id'], $topCats);
+  $others = array_values(array_filter($qo->fetchAll(), fn($c) => !in_array((int) $c['id'], $topIds, true)));
+?>
+<?php if ($others): ?>
+  <section class="py-4">
+    <div class="container">
+      <p class="fw-semibold text-uppercase small mb-3">Altri argomenti</p>
+      <div class="d-flex flex-wrap gap-2">
+        <?php foreach ($others as $oc): ?>
+          <a class="chip chip-simple" href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $oc['id']) ?>"><span class="chip-label"><?= e($oc['name']) ?></span></a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+<?php endif; ?>
+
 <?php if ($actions): ?>
   <section class="py-5">
     <div class="container">
@@ -835,20 +832,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php endif; ?>
 
-<?php if ($timeline): ?>
-  <section class="section section-muted py-5">
-    <div class="container">
-      <h2 class="mb-4">Aggiornamenti</h2>
-      <div class="row g-4">
-        <?php foreach (array_slice($timeline, 0, 3) as $it):
-          $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento']; ?>
-          <?= paItaliaListCard(['url' => $it['url'], 'title' => paItaliaExcerpt((string) $it['titolo'], 140), 'description' => '', 'img' => $it['cover'] ?: null, 'category' => $meta['label'], 'date' => formatItalianDate($it['data'], $artist), 'link' => 'Apri']) ?>
-        <?php endforeach; ?>
-      </div>
-      <div class="mt-4"><a class="btn btn-outline-primary" href="<?= e('/' . $slug . '/timeline') ?>">Tutti gli aggiornamenti</a></div>
-    </div>
-  </section>
-<?php endif; ?>
+
 <?php
     return $head . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
