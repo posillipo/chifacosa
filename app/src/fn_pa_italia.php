@@ -12,7 +12,7 @@ function paItaliaSocials(array $artist): array {
     if (isset($cache[$uid])) {
         return $cache[$uid];
     }
-    $q = getDB()->prepare("SELECT id, label, url, cover_path, is_website_icon FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC");
+    $q = getDB()->prepare("SELECT id, label, url, cover_path, is_website_icon FROM links WHERE user_id=? AND is_active=1 AND link_type IN ('link','map') ORDER BY sort_order ASC, id ASC");
     $q->execute([$uid]);
     [$socials] = splitSocialAndActionLinks($q->fetchAll());
     return $cache[$uid] = $socials;
@@ -25,7 +25,7 @@ function paItaliaActionLinks(array $artist): array {
     if (isset($cache[$uid])) {
         return $cache[$uid];
     }
-    $q = getDB()->prepare("SELECT id, label, url, cover_path, is_website_icon FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC");
+    $q = getDB()->prepare("SELECT id, label, url, cover_path, is_website_icon FROM links WHERE user_id=? AND is_active=1 AND link_type IN ('link','map') ORDER BY sort_order ASC, id ASC");
     $q->execute([$uid]);
     [, $actions] = splitSocialAndActionLinks($q->fetchAll());
     return $cache[$uid] = $actions;
@@ -325,7 +325,7 @@ function paItaliaFooterData(array $artist, string $slug): array {
     $q->execute([$uid]);
     $posts = $q->fetchAll();
     $timeline = array_slice(array_values(array_filter(getTimelineFeedForUsers([$uid], 10, 0), fn($it) => $it['tipo'] !== 'blog')), 0, 5);
-    $q = getDB()->prepare("SELECT label, url FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC LIMIT 10");
+    $q = getDB()->prepare("SELECT label, url FROM links WHERE user_id=? AND is_active=1 AND link_type IN ('link','map') ORDER BY sort_order ASC, id ASC LIMIT 10");
     $q->execute([$uid]);
     [, $actions] = splitSocialAndActionLinks($q->fetchAll());
     return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline, 'links' => $actions, 'social' => paItaliaSocials($artist)];
@@ -1007,7 +1007,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
       <h2 class="mb-4">Link utili</h2>
       <div class="card-wrapper card-teaser-wrapper card-teaser-wrapper-equal card-teaser-block-3 pb-0">
         <?php $bgs = ['card-bg-blue', 'card-bg-warning', 'card-bg-dark'];
-        foreach (array_slice($actions, 0, 6) as $i => $lk):
+        foreach ($actions as $i => $lk):
           $host = (string) (parse_url((string) $lk['url'], PHP_URL_HOST) ?: '');
           $img = !empty($lk['cover_path']) ? (preg_match('#^https?://#', $lk['cover_path']) ? $lk['cover_path'] : '/' . ltrim($lk['cover_path'], '/')) : '';
         ?>
