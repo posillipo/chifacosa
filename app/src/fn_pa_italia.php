@@ -172,6 +172,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
     .evidence-section .card-body { padding-bottom: 1rem !important; }
     .evidence-section .read-more { padding-top: .5rem !important; }
   }
+  .it-header-wrapper a:focus-visible, .it-header-wrapper button:focus-visible, .pa-search-mobile:focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; box-shadow: none !important; }
+  .it-brand-wrapper .it-brand-text { min-width: 0; flex: 1 1 auto; }
+  .it-brand-wrapper .it-brand-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
@@ -179,7 +182,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
     .it-header-center-content-wrapper { padding: .75rem 0; gap: 1rem; }
     .it-header-center-content-wrapper .it-brand-wrapper a { gap: .75rem; }
     .pa-logo { width: 48px; height: 48px; border-width: 1px; }
-    .it-brand-wrapper .it-brand-title { font-size: 1.15rem; }
+    .it-brand-wrapper .it-brand-title { font-size: 1.05rem; }
+    .it-header-center-content-wrapper { flex-wrap: nowrap; }
     .it-brand-wrapper .it-brand-tagline { display: none; }
     .custom-navbar-toggler { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #fff !important; padding: .25rem; }
     .custom-navbar-toggler .icon { fill: #fff; width: 28px; height: 28px; }
@@ -220,7 +224,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                   </div>
                 </a>
               </div>
-              <a class="pa-search-mobile" href="<?= e('/' . $slug . '/blog') ?>" aria-label="Cerca nel blog"><svg class="icon" aria-hidden="true"><use xlink:href="/assets/themes/comuni/svg/sprites.svg#it-search"></use></svg></a>
+              <a class="pa-search-mobile" href="<?= e('/' . $slug . '/blog#cerca') ?>" aria-label="Cerca nel blog"><svg class="icon" aria-hidden="true"><use xlink:href="/assets/themes/comuni/svg/sprites.svg#it-search"></use></svg></a>
               <div class="it-right-zone">
                 <?= paItaliaSocialList(paItaliaSocials($artist)) ?>
               </div>
@@ -553,7 +557,12 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
             'link' => 'Leggi l\'articolo',
         ];
     }
-    $intro = $filtered
+    $qVal = e((string) ($filter['q'] ?? ''));
+    $searchForm = '<form id="cerca" method="get" action="' . e('/' . $slug . '/blog') . '" role="search" class="mb-4">'
+        . '<label for="pa-q" class="form-label fw-semibold">Cerca nel blog</label>'
+        . '<div class="d-flex gap-2"><input id="pa-q" name="q" type="search" class="form-control" value="' . $qVal . '" placeholder="Titolo, testo o parola chiave">'
+        . '<button type="submit" class="btn btn-primary">Cerca</button></div></form>';
+    $intro = $searchForm . $filtered
         ? '<div class="alert alert-info" role="status">Stai vedendo gli articoli filtrati: <a href="' . e('/' . $slug . '/blog') . '">mostra tutti</a></div>'
         : '';
     $more = count($cards) >= 12 ? paItaliaBlogMoreBlock($slug, $filter) : '';
