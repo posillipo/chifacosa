@@ -190,8 +190,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card[class*="card-bg-"], .card[class*="card-bg-"] *, .card[class*="card-bg-"] a { color: #fff !important; }
   .it-header-navbar-wrapper .nav-link.active, .it-header-navbar-wrapper .nav-link.active span { color: #fff !important; }
   .it-footer-main, .it-footer-main a { color: #fff; }
-  .pa-cat-hero { background: var(--pa-accent, #007a52); margin: 0 -1rem 1.5rem; padding: 0 1rem; }
-  .pa-cat-hero .breadcrumb-item a, .pa-cat-hero .breadcrumb-item.active, .pa-cat-hero .breadcrumb-item+.breadcrumb-item::before { color: #fff; }
+  .pa-cat-hero { background: var(--pa-accent, #007a52); padding: 2.5rem 0 5rem; }
+  .pa-cat-card { background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.12); padding: 2rem; margin-bottom: -4.5rem; position: relative; z-index: 1; }
+  .pa-cat-card .breadcrumb { font-size: .875rem; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
@@ -594,14 +595,14 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
         $cs->execute([$cats[0]]);
         $catName = (string) ($cs->fetchColumn() ?: '');
         if ($catName !== '') {
-            $catHero = '<section class="pa-cat-hero"><div class="container py-4 py-md-5">'
+            $catHero = '<section class="pa-cat-hero"><div class="container"><div class="pa-cat-card">'
                 . '<nav aria-label="Percorso"><ol class="breadcrumb mb-2">'
                 . '<li class="breadcrumb-item"><a href="' . e('/' . $slug) . '">Home</a></li>'
                 . '<li class="breadcrumb-item"><a href="' . e('/' . $slug . '/blog') . '">Argomenti</a></li>'
                 . '<li class="breadcrumb-item active" aria-current="page">' . e($catName) . '</li></ol></nav>'
-                . '<h1 class="h2 text-white mb-2">' . e($catName) . '</h1>'
-                . '<p class="text-white mb-0">Articoli su ' . e($catName) . ' di ' . e($artist['display_name']) . '.</p>'
-                . '</div></section>';
+                . '<h1 class="h2 mb-2">' . e($catName) . '</h1>'
+                . '<p class="text-secondary mb-0">Servizi comunali, articoli e aggiornamenti relativi a ' . e($catName) . ' di ' . e($artist['display_name']) . '.</p>'
+                . '</div></div></section>';
             $filtered = false;
         }
     }
@@ -613,7 +614,7 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
     return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'blog')
         . $intro
         . ($catHero !== ''
-            ? '<div class="container p-3 p-md-4">' . $searchForm . '<div class="row g-4" id="pa-list">' . implode('', array_map('paItaliaListCard', $cards)) . '</div>' . ($cards ? '' : '<p class="text-secondary">Nessun articolo in questo argomento.</p>') . '</div>'
+            ? '<section class="bg-grey-card py-5"><div class="container">' . $searchForm . '<h2 class="h3 border-bottom pb-2 mb-4">Novità</h2><div class="row g-4" id="pa-list">' . implode('', array_map('paItaliaListCard', $cards)) . '</div>' . ($cards ? '' : '<p class="text-secondary">Nessun articolo in questo argomento.</p>') . '</div></section>'
             : paItaliaListPage($slug, 'Blog', 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.', 'pa-list'))
         . $more
         . paItaliaBlogFoot($artist, $slug);
