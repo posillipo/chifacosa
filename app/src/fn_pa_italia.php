@@ -1255,3 +1255,102 @@ function renderPaItaliaFanFavoritePage(array $artist, string $slug, array $favor
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
+
+// Pagina di dettaglio generica per il tema PA Italia: titolo, percorso, immagine o carosello, testo,
+// link esterni e mappa. Usata da band, attori, film, libri, album, viaggi, brani e album foto.
+// $o: title, back_label, back_url, photos (array), image, subtitle, date, note, lyrics, links [[label,url]], map (html), description
+function renderPaItaliaItemPage(array $artist, string $slug, array $o): string {
+    $title = (string) ($o['title'] ?? '');
+    $pageUrl = siteUrl($o['canonical'] ?? ('/' . $slug));
+    $desc = (string) ($o['description'] ?? ($o['note'] ?? $title));
+    $photos = array_values(array_filter((array) ($o['photos'] ?? [])));
+    $html = paItaliaBlogHead($artist, $slug, $title . ' — ' . ($o['back_label'] ?? ''), paItaliaExcerpt($desc, 160), $pageUrl, 'cheamo', !empty($o['image']) ? paItaliaSrc((string) $o['image'], true) : '');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, ['Che Amo' => '/' . $slug . '/che-amo', (string) ($o['back_label'] ?? '') => (string) ($o['back_url'] ?? '/' . $slug . '/che-amo')], $title) ?>
+    <div class="row g-4 mt-1">
+      <div class="col-lg-7">
+        <?php if (count($photos) > 1): ?>
+          <?= renderPhotoCarousel($photos, (int) ($o['id'] ?? 0)) ?>
+        <?php elseif ($photos || !empty($o['image'])): ?>
+          <img class="w-100 h-auto rounded" src="<?= e(paItaliaSrc((string) ($photos[0] ?? $o['image']))) ?>" alt="<?= e($title) ?>">
+        <?php endif; ?>
+      </div>
+      <div class="col-lg-5">
+        <h1 class="h2 mb-2"><?= e($title) ?></h1>
+        <?php if (!empty($o['subtitle'])): ?><p class="text-secondary mb-1"><?= e($o['subtitle']) ?></p><?php endif; ?>
+        <?php if (!empty($o['date'])): ?><p class="small text-secondary mb-3"><?= e($o['date']) ?></p><?php endif; ?>
+        <?php if (!empty($o['note'])): ?><div class="fs-6 lh-lg mb-3"><?= nl2br(e($o['note'])) ?></div><?php endif; ?>
+        <?php if (!empty($o['lyrics'])): ?><h2 class="h6 mt-4">Testo</h2><div class="small lh-lg"><?= nl2br(e($o['lyrics'])) ?></div><?php endif; ?>
+        <?php foreach ((array) ($o['links'] ?? []) as [$lbl, $url]): ?>
+          <a class="btn btn-outline-primary mb-2 me-2" href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($lbl) ?></a>
+        <?php endforeach; ?>
+        <a class="btn btn-outline-primary mt-2" href="<?= e((string) ($o['back_url'] ?? '/' . $slug . '/che-amo')) ?>">Torna a <?= e((string) ($o['back_label'] ?? 'Che Amo')) ?></a>
+      </div>
+    </div>
+    <?php if (!empty($o['map'])): ?><div class="mt-4"><?= $o['map'] ?></div><?php endif; ?>
+  </div>
+<?php
+    $assets = count($photos) > 1 ? '<link rel="stylesheet" href="' . e(assetUrl('/assets/css/ig-carousel.css')) . '"><script src="' . e(assetUrl('/assets/js/ig-carousel.js')) . '" defer></script>' : '';
+    return $html . $assets . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Elenco Viaggi raggruppato per mese, con card: luogo, data, immagine (o mappa).
+function renderPaItaliaViaggiList(array $artist, string $slug, array $monthGroups): string {
+    $pageTitle = 'Viaggi di ' . $artist['display_name'];
+    $html = paItaliaBlogHead($artist, $slug, $pageTitle, 'I luoghi visitati da ' . $artist['display_name'] . ' su ' . siteName() . '.', siteUrl('/' . $slug . '/viaggi'), 'cheamo');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, ['Che Amo' => '/' . $slug . '/che-amo'], 'Viaggi') ?>
+    <h1 class="h2 mb-4">Viaggi</h1>
+    <?php if (!$monthGroups): ?><p class="text-secondary">Nessun viaggio ancora.</p><?php endif; ?>
+    <?php foreach ($monthGroups as $g): ?>
+      <h2 class="h5 mt-4 mb-3 text-capitalize"><?= e($g['label']) ?></h2>
+      <div class="row g-4">
+        <?php foreach ($g['items'] as $t) {
+            echo paItaliaListCard([
+                'url' => '/' . $slug . '/viaggi/' . (int) $t['id'],
+                'title' => (string) $t['place_name'],
+                'description' => (string) ($t['note'] ?? ''),
+                'img' => $t['image_path'] ?: ($t['map_image_path'] ?: null),
+                'category' => 'Viaggio',
+                'date' => formatItalianDate($t['publish_at'] ?: $t['created_at'], $artist),
+                'link' => 'Apri',
+            ]);
+        } ?>
+      </div>
+    <?php endforeach; ?>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Elenco Brani che amo, con card: titolo, artista, immagine.
+function renderPaItaliaBraniList(array $artist, string $slug, array $tracks): string {
+    $pageTitle = 'Brani che amo di ' . $artist['display_name'];
+    $cards = [];
+    foreach ($tracks as $t) {
+        $cards[] = ['url' => '/' . $slug . '/brani/' . (int) $t['id'], 'title' => (string) $t['track_name'], 'description' => (string) ($t['artist_name'] ?? ''), 'img' => $t['track_image'] ?: ($t['image_path'] ?: null), 'category' => 'Brano', 'date' => '', 'link' => 'Apri'];
+    }
+    $html = paItaliaBlogHead($artist, $slug, $pageTitle, 'I brani preferiti di ' . $artist['display_name'] . ' su ' . siteName() . '.', siteUrl('/' . $slug . '/brani'), 'cheamo');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, ['Che Amo' => '/' . $slug . '/che-amo'], 'Brani') ?>
+    <h1 class="h2 mb-4">Brani che amo</h1>
+    <?php if ($cards): ?>
+      <div class="row g-4"><?php foreach ($cards as $c) { echo paItaliaListCard($c); } ?></div>
+    <?php else: ?>
+      <p class="text-secondary">Nessun brano ancora.</p>
+    <?php endif; ?>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Indirizzo di un'immagine: i percorsi locali diventano assoluti dalla radice, gli URL esterni restano uguali.
+function paItaliaSrc(string $src, bool $absolute = false): string {
+    if (preg_match('#^https?://#', $src)) {
+        return $src;
+    }
+    return $absolute ? siteUrl('/' . ltrim($src, '/')) : '/' . ltrim($src, '/');
+}
