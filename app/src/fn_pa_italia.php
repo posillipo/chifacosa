@@ -1354,3 +1354,40 @@ function paItaliaSrc(string $src, bool $absolute = false): string {
     }
     return $absolute ? siteUrl('/' . ltrim($src, '/')) : '/' . ltrim($src, '/');
 }
+
+// Pagina Foto con il tema PA Italia: album fotografici in card, poi la griglia delle foto dei post Timeline.
+function renderPaItaliaFotoPage(array $artist, string $slug, array $albums, array $timelinePhotos): string {
+    $pageUrl = siteUrl('/' . $slug . '/foto');
+    $title = 'Foto di ' . $artist['display_name'];
+    $albumCards = [];
+    foreach ($albums as $al) {
+        $albumCards[] = ['url' => '/' . $slug . '/album/' . (int) $al['id'], 'title' => (string) $al['title'], 'description' => '', 'img' => $al['cover_path'] ?: null, 'category' => 'Album', 'date' => '', 'link' => 'Apri'];
+    }
+    $html = paItaliaBlogHead($artist, $slug, $title, 'Le foto e gli album di ' . $artist['display_name'] . ' su ' . siteName() . '.', $pageUrl, 'home');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], 'Foto') ?>
+    <h1 class="h2 mb-4">Foto</h1>
+    <?php if ($albumCards): ?>
+      <h2 class="h4 mb-3">Album</h2>
+      <div class="row g-4 mb-5"><?php foreach ($albumCards as $c) { echo paItaliaListCard($c); } ?></div>
+    <?php endif; ?>
+    <?php if ($timelinePhotos): ?>
+      <h2 class="h4 mb-3">Dalla Timeline</h2>
+      <div class="row row-cols-2 row-cols-md-4 g-3">
+        <?php foreach ($timelinePhotos as $ph): ?>
+          <div class="col">
+            <a href="<?= e('/' . $slug . '/timeline/' . (int) $ph['post_id']) ?>" class="d-block">
+              <img src="<?= e(paItaliaSrc((string) $ph['photo'])) ?>" alt="" loading="lazy" class="w-100 rounded" style="aspect-ratio:1;object-fit:cover;">
+            </a>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+    <?php if (!$albumCards && !$timelinePhotos): ?>
+      <p class="text-secondary">Nessuna foto ancora.</p>
+    <?php endif; ?>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
