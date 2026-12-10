@@ -117,9 +117,9 @@ function adminLteAssetLinks(): string {
 // Fonts come già fatto altrove in questo file per altri font esterni.
 function paItaliaAssetLinks(): string {
     return '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n"
-         . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,400&display=swap">' . "\n"
-         . '<link rel="stylesheet" href="' . assetUrl('/assets/themes/pa-italia/css/bootstrap-italia.min.css') . '">' . "\n"
-         . '<script src="' . assetUrl('/assets/themes/pa-italia/js/bootstrap-italia.bundle.min.js') . '" defer></script>';
+         . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap">' . "\n"
+         . '<link rel="stylesheet" href="' . assetUrl('/assets/themes/comuni/css/bootstrap-italia-comuni.css') . '">' . "\n"
+         . '<script src="' . assetUrl('/assets/themes/comuni/js/bootstrap-italia.bundle.min.js') . '" defer></script>';
 }
 
 
