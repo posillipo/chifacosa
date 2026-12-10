@@ -157,6 +157,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card-image-wrapper, .card-image, .img-responsive, .img-wrapper { width: 100% !important; max-width: none !important; }
   .card-image img, .card-image-wrapper img, .img-responsive img, .img-wrapper img, .stc-thumb img { width: 100% !important; height: 240px !important; max-width: none !important; object-fit: cover; display: block; }
   @media (prefers-reduced-motion: reduce) { .it-header-center-wrapper, .it-header-navbar-wrapper, .btn-primary { animation: none !important; } }
+  /* Angoli delle card: il contenuto (immagine compresa) viene ritagliato sul bordo arrotondato */
+  .card, .card-wrapper .card { overflow: hidden; }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
 </style>
