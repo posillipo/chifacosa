@@ -22,7 +22,7 @@ $isAdminLte = adminLteFamilyTheme($artist);
 $isPaItalia = ($artist['page_theme'] ?? 'colorful') === 'pa-italia';
 $filter = ($isAdminLte || $isPaItalia) ? blogFilterFromRequest((int) $artist['id'], $_GET) : ['q' => '', 'cats' => [], 'tag' => ''];
 [$filterSql, $filterParams] = blogFilterSql($filter);
-$stmt = getDB()->prepare('SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql . ' ORDER BY published_at DESC' . ($isAdminLte ? ' LIMIT 20' : ''));
+$stmt = getDB()->prepare('SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql . ' ORDER BY published_at DESC' . ($isAdminLte ? ' LIMIT 20' : ($isPaItalia ? ' LIMIT 12' : '')));
 $stmt->execute(array_merge([$artist['id']], $filterParams));
 $posts = $stmt->fetchAll();
 $totalFound = null;
