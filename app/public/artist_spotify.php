@@ -22,6 +22,11 @@ $albums = spotifyGetArtistAlbums($artist['spotify_artist_id']);
 $topTracks = spotifyGetArtistTopTracks($artist['spotify_artist_id']);
 $artistDetails = spotifyGetArtist($artist['spotify_artist_id']);
 
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaSpotifyPage($artist, $slug, $albums, $topTracks, $artistDetails);
+    exit;
+}
+
 if (adminLteFamilyTheme($artist)) {
     echo renderAdminLteSpotifyPage($artist, $slug, $albums, $topTracks, $artistDetails);
     exit;
