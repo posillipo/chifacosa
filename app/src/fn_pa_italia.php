@@ -130,29 +130,32 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .navbar-collapsable .it-socials { display: flex; color: #17324d; margin-top: 1.5rem; }
   @media (min-width: 992px) { .navbar-collapsable .it-socials { display: none; } }
   .navbar-collapsable .it-socials a { color: #0066cc; }
-  /* Tema arcobaleno (stile pony): sfumature pastello, nessun colore piatto */
-  :root { --pa-rainbow: linear-gradient(90deg, #ff6ec7, #ff9f43, #feca57, #1dd1a1, #54a0ff, #a29bfe, #ff6ec7); --bs-primary: #d6336c; --pa-text-shadow: 0 1px 2px rgba(0,0,0,.25); }
-  .it-header-center-wrapper, .it-header-navbar-wrapper, .it-header-slim-wrapper { background: var(--pa-rainbow) !important; background-size: 200% 100% !important; animation: pa-flow 14s linear infinite; }
-  .it-header-slim-wrapper { background: linear-gradient(90deg, #a29bfe, #ff6ec7, #feca57) !important; }
+  /* Tema scuro: sfumature dal nero al rosso, nessun colore piatto */
+  :root { --pa-rainbow: linear-gradient(90deg, #000000, #3a0006, #8b0000, #d00000, #ff1e1e, #7a0000, #000000); --bs-primary: #8b0000; --pa-text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .it-header-center-wrapper, .it-header-navbar-wrapper, .it-header-slim-wrapper { background: var(--pa-rainbow) !important; background-size: 200% 100% !important; animation: pa-flow 18s linear infinite; }
+  .it-header-slim-wrapper { background: linear-gradient(90deg, #000000, #3a0006, #8b0000) !important; }
   .it-brand-title, .it-brand-tagline, .navbar-brand, .it-header-navbar-wrapper .nav-link, .it-socials span { text-shadow: var(--pa-text-shadow); color: #fff !important; }
   .it-header-navbar-wrapper .navbar, .it-header-navbar-wrapper .navbar-collapsable { background: transparent !important; }
-  .it-header-navbar-wrapper .nav-link.active { background: rgba(255,255,255,.25); border-radius: 999px; }
-  .it-footer-main, .it-footer { background: linear-gradient(135deg, #5f27cd, #2e86de, #10ac84, #ff9f43) !important; }
+  .it-header-navbar-wrapper .nav-link.active { background: rgba(255,255,255,.18); border-radius: 999px; }
+  .it-footer-main, .it-footer { background: linear-gradient(135deg, #000000, #2a0005 40%, #7a0000 75%, #c1121f) !important; }
   .it-footer-main a, .it-footer-main .footer-heading-title, .it-footer-main h2 { color: #fff !important; }
-  h1 a, h2 a, h3 a, .card-title a, .card-title { background: linear-gradient(90deg, #d63384, #e67e22, #c9a600, #16a085, #2e86de, #8e44ad); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  h1 a, h2 a, h3 a, .card-title a, .card-title { background: linear-gradient(90deg, #000000, #5a0005, #b00000, #ff1e1e); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
   .card-title a, .card-title { font-weight: 700; }
-  .section-muted, .section.section-muted { background: linear-gradient(160deg, #fff0f8, #fff9e6 35%, #e8fff6 65%, #eef4ff) !important; }
-  .evidence-section { background: linear-gradient(135deg, #ffe0f0, #fff3cf 30%, #d9fff1 60%, #dbe9ff) !important; }
-  .card, .card-wrapper .card { border: 2px solid transparent !important; border-radius: 16px !important; background-image: linear-gradient(#fff, #fff), var(--pa-rainbow) !important; background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 6px 18px rgba(214,51,108,.12); }
-  .btn-primary, .btn.btn-primary { background: var(--pa-rainbow) !important; background-size: 200% 100%; border: 0 !important; color: #fff !important; text-shadow: var(--pa-text-shadow); animation: pa-flow 10s linear infinite; }
-  .btn-outline-primary { border: 2px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--pa-rainbow) border-box !important; color: #8e44ad !important; }
-  .chip, .chip-simple { background: linear-gradient(90deg, #ffe3f1, #fff3c4, #d9fff1, #dfe7ff) !important; border: 1px solid #f7a1d0 !important; color: #6c2b8c !important; }
-  .card-bg-blue { background: linear-gradient(135deg, #54a0ff, #a29bfe) !important; }
-  .card-bg-warning { background: linear-gradient(135deg, #feca57, #ff9f43) !important; }
-  .card-bg-dark { background: linear-gradient(135deg, #ff6ec7, #7b2ff7) !important; }
-  .read-more, .text-success, .category, .category-top .title-xsmall-semi-bold { color: #c2185b !important; }
-  .link-list .list-item.active .text-success { background: linear-gradient(90deg, #d63384, #2e86de); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  .section-muted, .section.section-muted { background: linear-gradient(160deg, #f4f4f4, #ecd5d5 55%, #e3e3e3) !important; }
+  .evidence-section { background: linear-gradient(135deg, #ededed, #e6c4c4 50%, #d9d9d9) !important; }
+  .card, .card-wrapper .card { border: 2px solid transparent !important; border-radius: 16px !important; background-image: linear-gradient(#fff, #fff), var(--pa-rainbow) !important; background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .btn-primary, .btn.btn-primary { background: var(--pa-rainbow) !important; background-size: 200% 100%; border: 0 !important; color: #fff !important; text-shadow: var(--pa-text-shadow); animation: pa-flow 12s linear infinite; }
+  .btn-outline-primary { border: 2px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--pa-rainbow) border-box !important; color: #3a0006 !important; }
+  .chip, .chip-simple { background: linear-gradient(90deg, #000000, #5a0005, #8b0000) !important; border: 1px solid #000 !important; color: #fff !important; }
+  .card-bg-blue { background: linear-gradient(135deg, #000000, #5a0005) !important; }
+  .card-bg-warning { background: linear-gradient(135deg, #8b0000, #d00000) !important; }
+  .card-bg-dark { background: linear-gradient(135deg, #000000, #ff1e1e) !important; }
+  .read-more, .text-success, .category, .category-top .title-xsmall-semi-bold { color: #8b0000 !important; }
+  .link-list .list-item.active .text-success { background: linear-gradient(90deg, #000000, #d00000); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
   @keyframes pa-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  /* Immagini delle card a tutta larghezza e alte, ritagliate al centro (niente miniature) */
+  .card-image-wrapper, .card-image, .img-responsive, .img-wrapper { width: 100% !important; max-width: none !important; }
+  .card-image img, .card-image-wrapper img, .img-responsive img, .img-wrapper img, .stc-thumb img { width: 100% !important; height: 240px !important; max-width: none !important; object-fit: cover; display: block; }
   @media (prefers-reduced-motion: reduce) { .it-header-center-wrapper, .it-header-navbar-wrapper, .btn-primary { animation: none !important; } }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
@@ -827,4 +830,51 @@ function renderPaItaliaHome(array $artist, string $slug): string {
 <?php endif; ?>
 <?php
     return $head . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Pagina Contatti con il tema PA Italia: stesso modulo di messaggio della versione standard
+// (gestito da contatti.php prima di questa chiamata), in stile Bootstrap Italia.
+function renderPaItaliaContatti(array $artist, string $slug, bool $formSent, ?string $formError, ?string $conversionEventId = null): string {
+    $pageUrl = siteUrl('/' . $slug . '/contatti');
+    $name = $artist['display_name'];
+    $html = paItaliaBlogHead($artist, $slug, 'Contatti di ' . $name, 'Scrivi a ' . $name . ' su ' . siteName() . '.', $pageUrl, 'contatti');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], 'Contatti') ?>
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <h1 class="h2 mb-3">Contatta <?= e($name) ?></h1>
+        <p class="text-secondary mb-4">Compila il modulo: il messaggio arriva direttamente a chi gestisce la pagina, che ti risponderà al più presto.</p>
+
+        <?php if ($formSent): ?>
+          <div class="alert alert-success" role="status">Messaggio inviato! Grazie, verrai ricontattato al più presto.</div>
+          <?= embedClientSideConversionEvent('Contact', $conversionEventId, $artist) ?>
+        <?php else: ?>
+          <?php if ($formError): ?><div class="alert alert-danger" role="alert"><?= e($formError) ?></div><?php endif; ?>
+          <form method="post" class="card shadow-sm border-0 p-3 p-md-4">
+            <?= csrfField() ?>
+            <div class="form-group mb-3">
+              <label for="sender_name" class="form-label fw-semibold">Nome</label>
+              <input type="text" class="form-control" id="sender_name" name="sender_name" required autocomplete="name">
+            </div>
+            <div class="form-group mb-3">
+              <label for="sender_email" class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control" id="sender_email" name="sender_email" required autocomplete="email">
+            </div>
+            <div class="form-group mb-4">
+              <label for="message" class="form-label fw-semibold">Messaggio</label>
+              <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+            </div>
+            <?= renderTurnstileWidget() ?>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <button type="submit" class="btn btn-primary">Invia messaggio</button>
+              <small class="text-secondary">Il tuo indirizzo email è usato solo per rispondere.</small>
+            </div>
+          </form>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
