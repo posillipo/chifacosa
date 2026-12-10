@@ -81,6 +81,25 @@ function paItaliaNavItems(array $artist, string $slug): array {
     return $items;
 }
 
+
+// Colore del profilo (Studio > Profilo > Colore tema) applicato al tema AGID: testata, footer, pulsanti e link.
+// Senza un colore valido resta la palette ufficiale. Lo stile del pulsante "torna su" è sempre incluso.
+function paItaliaAccentCss(array $artist): string {
+    $c = (string) ($artist['theme_color'] ?? '');
+    $accent = '';
+    if (preg_match('/^#[0-9a-f]{6}$/i', $c)) {
+        $txt = getContrastTextColor($c);
+        $accent = ':root{--pa-accent:' . $c . ';--pa-accent-text:' . $txt . ';}'
+            . '.it-header-center-wrapper,.it-header-navbar-wrapper,.it-header-slim-wrapper,.it-footer-main,.it-footer{background:var(--pa-accent)!important;}'
+            . '.btn-primary,.btn.btn-primary{background-color:var(--pa-accent)!important;border-color:var(--pa-accent)!important;color:var(--pa-accent-text)!important;}'
+            . '.btn-outline-primary{color:var(--pa-accent)!important;border-color:var(--pa-accent)!important;}'
+            . '.read-more,.category,.text-success,.nav-link.active{color:var(--pa-accent)!important;}';
+    }
+    return '<style>' . $accent
+        . '.floating-btn{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:0;background:var(--pa-accent,#0066cc);color:var(--pa-accent-text,#fff);display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;z-index:1000;text-decoration:none;}'
+        . '</style>';
+}
+
 // Testata ufficiale: it-header-wrapper > centro (marchio) + barra di navigazione.
 function paItaliaBlogHead(array $artist, string $slug, string $title, string $description, string $canonical, string $activeKey, string $ogImage = ''): string {
     $name = $artist['display_name'];
@@ -147,6 +166,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
   .it-footer-main .pa-logo { width: 82px; height: 82px; }
 </style>
+<?= paItaliaAccentCss($artist) ?>
 </head>
 <body>
 <div class="skiplink">
@@ -384,6 +404,7 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
   }).observe(nav, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
+<?= renderFloatingButtons() ?>
 </body>
 </html>
 <?php
