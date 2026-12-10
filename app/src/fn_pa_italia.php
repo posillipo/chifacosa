@@ -908,15 +908,21 @@ function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug
 
         <?php if ($sameDayPosts): ?>
           <h2 class="h5 mt-5 mb-3">Altri di questa giornata (<?= count($sameDayPosts) ?>)</h2>
-          <?php foreach ($sameDayPosts as $sp):
-            $spPhotos = array_values(array_filter(array_merge([$sp['image_path']], getTimelinePostPhotos((int) $sp['id']))));
-          ?>
-            <div class="card-wrapper border border-light rounded shadow-sm p-3 mb-4">
-              <?= renderPhotoCarousel($spPhotos, (int) $sp['id']) ?>
-              <small class="text-secondary"><?= e(formatLocalDateTime($sp['created_at'], $artist)) ?></small>
-              <?php if ($sp['testo']): ?><p class="mb-0 mt-1"><?= nl2br(e($sp['testo'])) ?></p><?php endif; ?>
-            </div>
-          <?php endforeach; ?>
+          <ul class="list-unstyled mb-0">
+            <?php foreach (array_slice($sameDayPosts, 0, 6) as $sp):
+              $spThumb = $sp['image_path'] ?: null;
+            ?>
+              <li class="d-flex gap-3 align-items-start border-bottom py-3">
+                <?php if ($spThumb): ?>
+                  <a href="<?= e('/' . $slug . '/timeline/' . (int) $sp['id']) ?>" class="flex-shrink-0"><img src="<?= e('/' . ltrim($spThumb, '/')) ?>" alt="" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:12px;"></a>
+                <?php endif; ?>
+                <div class="min-w-0">
+                  <small class="text-secondary"><?= e(formatLocalDateTime($sp['created_at'], $artist)) ?></small>
+                  <?php if ($sp['testo']): ?><p class="mb-1 mt-1"><a href="<?= e('/' . $slug . '/timeline/' . (int) $sp['id']) ?>" class="text-decoration-none"><?= e(paItaliaExcerpt($sp['testo'], 140)) ?></a></p><?php endif; ?>
+                </div>
+              </li>
+            <?php endforeach; ?>
+          </ul>
         <?php endif; ?>
 
         <a href="<?= e('/' . $slug . '/timeline') ?>" class="btn btn-outline-primary mt-4">Torna alla Timeline</a>
@@ -925,7 +931,7 @@ function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug
   </div>
 <?php
     $body = ob_get_clean();
-    $assets = ($photos || $sameDayPosts) ? '<link rel="stylesheet" href="' . e(assetUrl('/assets/css/ig-carousel.css')) . '"><script src="' . e(assetUrl('/assets/js/ig-carousel.js')) . '" defer></script>' : '';
+    $assets = $photos ? '<link rel="stylesheet" href="' . e(assetUrl('/assets/css/ig-carousel.css')) . '"><script src="' . e(assetUrl('/assets/js/ig-carousel.js')) . '" defer></script>' : '';
     return $html . $assets . $body . paItaliaBlogFoot($artist, $slug);
 }
 
