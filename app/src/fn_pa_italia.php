@@ -112,9 +112,6 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   @media (min-width: 992px) { .it-socials { display: flex; } }
   .navbar-collapsable .it-socials { display: flex; color: #17324d; margin-top: 1.5rem; }
   .navbar-collapsable .it-socials a { color: #0066cc; }
-  .pa-socials { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
-  .pa-socials a { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #0066cc; color: #0066cc; text-decoration: none; }
-  .pa-socials a:hover { background: #0066cc; color: #fff; }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
 </style>
@@ -201,10 +198,11 @@ function paItaliaFooterData(array $artist, string $slug): array {
     $q = getDB()->prepare('SELECT title, slug, published_at FROM blog_posts WHERE user_id=? AND published_at <= NOW() ORDER BY published_at DESC LIMIT 5');
     $q->execute([$uid]);
     $posts = $q->fetchAll();
-    $timeline = array_slice(getTimelineFeedForUsers([$uid], 5, 0), 0, 5);
+    $timeline = array_slice(array_values(array_filter(getTimelineFeedForUsers([$uid], 10, 0), fn($it) => $it['tipo'] !== 'blog')), 0, 5);
     $q = getDB()->prepare("SELECT label, url FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC LIMIT 10");
     $q->execute([$uid]);
-    return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline, 'links' => $q->fetchAll(), 'social' => paItaliaSocials($artist)];
+    [, $actions] = splitSocialAndActionLinks($q->fetchAll());
+    return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline, 'links' => $actions, 'social' => paItaliaSocials($artist)];
 }
 
 // Piè di pagina ufficiale (it-footer): colonne di navigazione del profilo e riferimenti.
@@ -452,7 +450,7 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
         $cards[] = [
             'url' => blogPostUrl($slug, $p),
             'title' => $p['title'],
-            'description' => $p['excerpt'] ?: paItaliaExcerpt($p['content'], 160),
+            'description' => paItaliaExcerpt($p['excerpt'] ?: $p['content'], 160),
             'img' => $p['cover_path'] ?: null,
             'date' => formatItalianDate($p['published_at'], $artist),
             'link' => 'Leggi l\'articolo',
@@ -651,7 +649,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
               <div class="card-body pb-5">
                 <div class="category-top"><span class="title-xsmall-semi-bold fw-semibold">Blog</span></div>
                 <h3 class="card-title"><a href="<?= e(blogPostUrl($slug, $p)) ?>" class="text-decoration-none"><?= e($p['title']) ?></a></h3>
-                <p class="card-text"><?= e($p['excerpt'] ?: paItaliaExcerpt($p['content'], 140)) ?></p>
+                <p class="card-text"><?= e(paItaliaExcerpt($p['excerpt'] ?: $p['content'], 140)) ?></p>
               </div>
               <a class="read-more" href="<?= e(blogPostUrl($slug, $p)) ?>"><span class="text">Leggi l'articolo</span></a>
             </div>
