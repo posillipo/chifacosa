@@ -545,7 +545,7 @@ function renderPaItaliaBlogPost(array $post, array $artist, string $slug): strin
 function renderPaItaliaTimelinePage(array $artist, string $slug): string {
     $pageUrl = siteUrl('/' . $slug . '/timeline');
     $title = 'Timeline di ' . $artist['display_name'];
-    $items = getTimelineFeedForUsers([(int) $artist['id']], 20, 0);
+    $items = array_slice(array_values(array_filter(getTimelineFeedForUsers([(int) $artist['id']], 60, 0), fn($it) => $it['tipo'] !== 'blog')), 0, 20);
     $cards = [];
     foreach ($items as $it) {
         $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento'];
@@ -560,7 +560,7 @@ function renderPaItaliaTimelinePage(array $artist, string $slug): string {
         ];
     }
     $description = 'Gli ultimi aggiornamenti di ' . $artist['display_name'] . ' su ' . siteName() . '.';
-    return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'home')
+    return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'timeline')
         . paItaliaListPage($slug, $title, 'Timeline', $cards, 'Nessun aggiornamento ancora.')
         . paItaliaBlogFoot($artist, $slug);
 }
@@ -892,7 +892,7 @@ function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug
     $anteprima = $post['testo'] ? paItaliaExcerpt($post['testo'], 150) : ('Nuovo aggiornamento su ' . siteName());
     $ogImagePath = (count($photos) > 1 && $post['image_path']) ? getFeedShareImage($post['image_path']) : $post['image_path'];
     $ogImage = $ogImagePath ? siteUrl($ogImagePath) : ($post['avatar_path'] ? siteUrl($post['avatar_path']) : '');
-    $html = paItaliaBlogHead($artist, $slug, $artist['display_name'] . ' — Aggiornamento', $anteprima, $pageUrl, 'home', $ogImage);
+    $html = paItaliaBlogHead($artist, $slug, $artist['display_name'] . ' — Aggiornamento', $anteprima, $pageUrl, 'timeline', $ogImage);
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, ['Timeline' => '/' . $slug . '/timeline'], 'Aggiornamento') ?>
