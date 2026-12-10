@@ -193,6 +193,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-cat-hero { background: var(--pa-accent, #007a52); padding: 2.5rem 0 5rem; }
   .pa-cat-card { background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.12); padding: 2rem; margin-bottom: -4.5rem; position: relative; z-index: 1; }
   .pa-cat-card .breadcrumb { font-size: .875rem; }
+  .pa-cover-side { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
@@ -626,18 +627,51 @@ function renderPaItaliaBlogPost(array $post, array $artist, string $slug): strin
     $permalink = siteUrl(blogPostUrl($slug, $post));
     $ogImage = $post['cover_path'] ? siteUrl('/' . ltrim($post['cover_path'], '/')) : '';
     $description = $post['excerpt'] ?: paItaliaExcerpt($post['content'], 160);
+    $authorUrl = '/' . $slug;
+    $authorName = $artist['display_name'];
+    $updated = $post['updated_at'] ?? $post['published_at'];
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, ['Blog' => '/' . $slug . '/blog'], $post['title']) ?>
-    <div class="row justify-content-center">
-      <div class="col-12 col-lg-10">
-        <p class="small text-muted mb-1"><?= e(formatItalianDate($post['published_at'], $artist)) ?></p>
-        <h1 class="h2 mb-3"><?= e($post['title']) ?></h1>
-        <?php if (!empty($post['cover_path'])): ?>
-          <img class="pa-cover rounded mb-4" src="<?= e('/' . ltrim($post['cover_path'], '/')) ?>" alt="<?= e($post['title']) ?>">
-        <?php endif; ?>
-        <div class="fs-6 lh-lg"><?= nl2br(e($post['content'])) ?></div>
-      </div>
+    <p class="small text-muted mb-1 mt-3"><?= e(formatItalianDate($post['published_at'], $artist)) ?></p>
+    <h1 class="h2 mb-4"><?= e($post['title']) ?></h1>
+    <div class="row g-4">
+      <aside class="col-lg-4">
+        <div class="pa-article-aside sticky-top">
+          <?php if (!empty($post['cover_path'])): ?>
+            <img class="pa-cover-side rounded mb-4" src="<?= e('/' . ltrim($post['cover_path'], '/')) ?>" alt="<?= e($post['title']) ?>">
+          <?php endif; ?>
+          <nav aria-label="Indice della pagina" class="border rounded p-3">
+            <p class="fw-semibold text-uppercase small mb-2">Indice della pagina</p>
+            <ul class="link-list mb-0">
+              <li><a class="nav-link ps-0" href="#descrizione">Descrizione</a></li>
+              <li><a class="nav-link ps-0" href="#a-cura-di">A cura di</a></li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+      <section class="col-lg-8">
+        <article class="mb-5">
+          <h2 class="h4 mb-3" id="descrizione">Descrizione</h2>
+          <div class="fs-6 lh-lg"><?= nl2br(e($post['content'])) ?></div>
+        </article>
+        <article class="mb-5">
+          <h2 class="h4 mb-3" id="a-cura-di">A cura di</h2>
+          <h3 class="h6 text-secondary mb-2">Questa pagina è gestita da</h3>
+          <div class="card border rounded shadow-sm p-4 flex-row align-items-center gap-3">
+            <?php if (!empty($artist['avatar_path'])): ?>
+              <img src="<?= e('/' . ltrim($artist['avatar_path'], '/')) ?>" alt="" class="rounded-circle" style="width:56px;height:56px;object-fit:cover;">
+            <?php endif; ?>
+            <div>
+              <h4 class="h5 mb-1"><a class="text-decoration-none" href="<?= e($authorUrl) ?>"><?= e($authorName) ?></a></h4>
+              <p class="small text-secondary mb-0"><?= e($description) ?></p>
+            </div>
+          </div>
+        </article>
+        <article>
+          <h2 class="h6">Ultimo aggiornamento: <span class="fw-normal"><?= e(formatItalianDate($updated, $artist)) ?></span></h2>
+        </article>
+      </section>
     </div>
   </div>
 <?php
