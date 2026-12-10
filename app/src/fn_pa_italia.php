@@ -136,7 +136,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .navbar-collapsable.expanded { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   /* Pixel di tracciamento inseriti in cima al body: invisibili, non devono occupare spazio */
   body > img { display: none !important; }
-  .pa-cover-head { width: 100%; max-height: 420px; object-fit: cover; }
+  .pa-cover-head { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  @media (min-width: 992px) { .pa-cover-head { max-height: 420px; } }
   .pa-cover, .pa-hero-img img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
   .pa-hero-img { aspect-ratio: 4 / 3; max-height: 420px; overflow: hidden; }
   .pa-hero-img img { height: 100%; }
@@ -170,7 +171,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   @media (max-width: 991.98px) {
     .it-header-center-content-wrapper { padding: .75rem 0; gap: 1rem; }
     .it-header-center-content-wrapper .it-brand-wrapper a { gap: .75rem; }
-    .pa-logo { width: 56px; height: 56px; border-width: 1px; }
+    .pa-logo { width: 48px; height: 48px; border-width: 1px; }
     .it-brand-wrapper .it-brand-title { font-size: 1.15rem; }
     .it-brand-wrapper .it-brand-tagline { display: none; }
     .custom-navbar-toggler { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #fff !important; padding: .25rem; }
