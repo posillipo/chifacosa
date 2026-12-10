@@ -1004,14 +1004,22 @@ function renderPaItaliaHome(array $artist, string $slug): string {
 <?php if ($actions): ?>
   <section class="py-5">
     <div class="container">
-      <h2 class="mb-4">Siti tematici</h2>
+      <h2 class="mb-4">Link utili</h2>
       <div class="card-wrapper card-teaser-wrapper card-teaser-wrapper-equal card-teaser-block-3 pb-0">
         <?php $bgs = ['card-bg-blue', 'card-bg-warning', 'card-bg-dark'];
-        foreach (array_slice($actions, 0, 3) as $i => $lk): ?>
+        foreach (array_slice($actions, 0, 6) as $i => $lk):
+          $host = (string) (parse_url((string) $lk['url'], PHP_URL_HOST) ?: '');
+          $img = !empty($lk['cover_path']) ? (preg_match('#^https?://#', $lk['cover_path']) ? $lk['cover_path'] : '/' . ltrim($lk['cover_path'], '/')) : '';
+        ?>
           <a href="<?= e($lk['url']) ?>" target="_blank" rel="noopener" class="card card-teaser <?= $bgs[$i % 3] ?> rounded mt-0 p-3">
-            <div class="card-body">
-              <h3 class="card-title text-white"><?= e($lk['label']) ?></h3>
-              <p class="card-text text-sans-serif text-white m-0">Apri il collegamento</p>
+            <div class="card-body d-flex align-items-center gap-3">
+              <?php if ($img !== ''): ?>
+                <img src="<?= e($img) ?>" alt="" class="rounded-circle flex-shrink-0" style="width:56px;height:56px;object-fit:cover;">
+              <?php endif; ?>
+              <div>
+                <h3 class="card-title text-white mb-1"><?= e($lk['label']) ?></h3>
+                <p class="card-text text-sans-serif text-white m-0"><?= e($host !== '' ? $host : 'Apri il collegamento') ?></p>
+              </div>
             </div>
           </a>
         <?php endforeach; ?>
