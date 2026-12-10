@@ -21,6 +21,11 @@ if (!$artist || empty($artist['youtube_channel_id'])) {
 $uploadsPlaylistId = 'UU' . substr($artist['youtube_channel_id'], 2);
 $videos = youtubeGetChannelVideos($uploadsPlaylistId, 12);
 
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaYoutubePage($artist, $slug, $videos);
+    exit;
+}
+
 if (adminLteFamilyTheme($artist)) {
     echo renderAdminLteYoutubePage($artist, $slug, $videos);
     exit;

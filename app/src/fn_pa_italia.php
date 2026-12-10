@@ -71,6 +71,9 @@ function paItaliaNavItems(array $artist, string $slug): array {
     $items = ['home' => ['label' => 'Home', 'url' => '/' . $slug]];
     // Che Amo non è ancora nel menu del tema PA Italia.
     $items['blog'] = ['label' => 'Blog', 'url' => '/' . $slug . '/blog'];
+    if (!in_array('timeline', $hiddenKeys, true)) {
+        $items['timeline'] = ['label' => 'Timeline', 'url' => '/' . $slug . '/timeline'];
+    }
     if ($isBandOrLabel && !in_array('eventi', $hiddenKeys, true)) {
         $items['eventi'] = ['label' => 'Eventi', 'url' => '/' . $slug . '/eventi'];
     }
@@ -409,7 +412,7 @@ function paItaliaListCard(array $c): string {
         <div class="img-responsive-wrapper">
           <div class="img-responsive img-responsive-panoramic">
             <figure class="img-wrapper">
-              <img src="<?= e('/' . ltrim($c['img'], '/')) ?>" alt="" loading="lazy">
+              <img src="<?= e(preg_match('#^https?://#', $c['img']) ? $c['img'] : '/' . ltrim($c['img'], '/')) ?>" alt="" loading="lazy">
             </figure>
           </div>
         </div>
@@ -924,4 +927,69 @@ function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug
     $body = ob_get_clean();
     $assets = ($photos || $sameDayPosts) ? '<link rel="stylesheet" href="' . e(assetUrl('/assets/css/ig-carousel.css')) . '"><script src="' . e(assetUrl('/assets/js/ig-carousel.js')) . '" defer></script>' : '';
     return $html . $assets . $body . paItaliaBlogFoot($artist, $slug);
+}
+
+// Pagine Spotify, Podcast e YouTube con il tema PA Italia: stessi dati delle versioni classiche,
+// presentati come card nello stile delle altre liste del tema.
+// $sections = [['title' => '...', 'cards' => [paItaliaListCard-array, ...]], ...]
+function renderPaItaliaMediaPage(array $artist, string $slug, string $pageTitle, string $pageUrlPath, string $description, array $sections, string $emptyText): string {
+    $pageUrl = siteUrl($pageUrlPath);
+    $html = paItaliaBlogHead($artist, $slug, $pageTitle, $description, $pageUrl, 'home');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], $pageTitle) ?>
+    <h1 class="h2 mb-4"><?= e($pageTitle) ?></h1>
+    <?php
+    $any = false;
+    foreach ($sections as $sec):
+        if (!$sec['cards']) { continue; }
+        $any = true; ?>
+      <h2 class="h4 mt-4 mb-3"><?= e($sec['title']) ?></h2>
+      <div class="row g-4"><?php foreach ($sec['cards'] as $c) { echo paItaliaListCard($c); } ?></div>
+    <?php endforeach;
+    if (!$any): ?>
+      <p class="text-secondary"><?= e($emptyText) ?></p>
+    <?php endif; ?>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Spotify: brani più ascoltati e album/singoli, con i link ai brani su Spotify.
+function renderPaItaliaSpotifyPage(array $artist, string $slug, array $albums, array $topTracks, ?array $artistDetails): string {
+    $genres = !empty($artistDetails['genres']) ? implode(', ', array_slice($artistDetails['genres'], 0, 3)) : '';
+    $desc = 'Ascolta ' . $artist['display_name'] . ' su Spotify' . ($genres ? ' — ' . $genres : '') . '.';
+    $tracks = [];
+    foreach ($topTracks as $t) {
+        $tracks[] = ['url' => $t['spotify_url'], 'title' => $t['name'], 'description' => (string) ($t['album_name'] ?? ''), 'img' => $t['image'] ?: null, 'category' => 'Brano', 'date' => '', 'link' => 'Ascolta su Spotify'];
+    }
+    $rel = [];
+    foreach ($albums as $a) {
+        $year = $a['release_date'] ? substr($a['release_date'], 0, 4) : '';
+        $rel[] = ['url' => $a['spotify_url'], 'title' => $a['name'], 'description' => '', 'img' => $a['image'] ?: null, 'category' => ($a['type'] === 'single' ? 'Singolo' : 'Album'), 'date' => $year, 'link' => 'Ascolta su Spotify'];
+    }
+    return renderPaItaliaMediaPage($artist, $slug, 'Spotify', '/' . $slug . '/spotify', $desc,
+        [['title' => 'Brani più ascoltati', 'cards' => $tracks], ['title' => 'Album e singoli', 'cards' => $rel]],
+        'Nessun contenuto Spotify ancora.');
+}
+
+// Podcast: episodi dello show su Spotify.
+function renderPaItaliaPodcastPage(array $artist, string $slug, array $episodes, ?array $showDetails): string {
+    $title = $artist['spotify_show_name'] ?: 'Podcast';
+    $cards = [];
+    foreach ($episodes as $ep) {
+        $cards[] = ['url' => $ep['spotify_url'], 'title' => $ep['name'], 'description' => (string) ($ep['description'] ?? ''), 'img' => $ep['image'] ?: null, 'category' => 'Episodio', 'date' => $ep['release_date'] ? date('d/m/Y', strtotime($ep['release_date'])) : '', 'link' => 'Ascolta'];
+    }
+    return renderPaItaliaMediaPage($artist, $slug, $title, '/' . $slug . '/podcast', 'Gli episodi di ' . $title . ' di ' . $artist['display_name'] . '.',
+        [['title' => 'Episodi', 'cards' => $cards]], 'Nessun episodio ancora.');
+}
+
+// YouTube: ultimi video del canale, con la miniatura e il link al video.
+function renderPaItaliaYoutubePage(array $artist, string $slug, array $videos): string {
+    $cards = [];
+    foreach ($videos as $v) {
+        $cards[] = ['url' => 'https://www.youtube.com/watch?v=' . rawurlencode($v['video_id']), 'title' => $v['title'], 'description' => '', 'img' => 'https://i.ytimg.com/vi/' . rawurlencode($v['video_id']) . '/hqdefault.jpg', 'category' => 'Video', 'date' => '', 'link' => 'Guarda su YouTube'];
+    }
+    return renderPaItaliaMediaPage($artist, $slug, 'YouTube', '/' . $slug . '/youtube', 'I video di ' . $artist['display_name'] . ' su YouTube.',
+        [['title' => 'Ultimi video', 'cards' => $cards]], 'Nessun video ancora.');
 }
