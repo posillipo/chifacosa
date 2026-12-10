@@ -643,27 +643,116 @@ function renderPaItaliaBlogPost(array $post, array $artist, string $slug): strin
 }
 
 // Timeline: stessi dati della Timeline classica, presentati come card.
+// Gruppi della Timeline nel tema AGID: come le tre voci "Avvisi / Comunicati / Notizie" del riferimento.
+const PA_TIMELINE_GROUPS = [
+    'notizie' => ['label' => 'Notizie', 'desc' => 'Pensieri, immagini e video pubblicati sul profilo.'],
+    'comunicati' => ['label' => 'Comunicati', 'desc' => 'Eventi e comunicazioni ufficiali.'],
+    'avvisi' => ['label' => 'Avvisi', 'desc' => 'Offerte, servizi e avvisi utili.'],
+];
+
+function paItaliaTimelineGroup(string $tipo): string {
+    return match ($tipo) {
+        'evento' => 'comunicati',
+        'offerta', 'servizio' => 'avvisi',
+        default => 'notizie',
+    };
+}
+
+function paItaliaTimelineCard(array $it, array $artist): array {
+    $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento'];
+    return [
+        'url' => $it['url'],
+        'title' => paItaliaExcerpt((string) $it['titolo'], 140),
+        'description' => '',
+        'img' => $it['cover'] ?: null,
+        'category' => paItaliaTimelineGroup($it['tipo']) === 'notizie' ? 'Notizie' : PA_TIMELINE_GROUPS[paItaliaTimelineGroup($it['tipo'])]['label'],
+        'date' => formatItalianDate($it['data'], $artist),
+        'link' => 'Leggi',
+    ];
+}
+
+// Timeline con le stesse funzioni della pagina Novità del riferimento: in evidenza, ricerca per parola
+// chiave con contatore, elenco con "Carica altri risultati" e i tre argomenti in fondo.
 function renderPaItaliaTimelinePage(array $artist, string $slug): string {
     $pageUrl = siteUrl('/' . $slug . '/timeline');
     $title = 'Timeline di ' . $artist['display_name'];
-    $items = array_slice(array_values(array_filter(getTimelineFeedForUsers([(int) $artist['id']], 60, 0), fn($it) => $it['tipo'] !== 'blog')), 0, 20);
-    $cards = [];
-    foreach ($items as $it) {
-        $meta = ADMINLTE_TIMELINE_TYPE_META[$it['tipo']] ?? ['label' => 'Aggiornamento'];
-        $cards[] = [
-            'url' => $it['url'],
-            'title' => paItaliaExcerpt((string) $it['titolo'], 140),
-            'description' => '',
-            'img' => $it['cover'] ?: null,
-            'category' => $meta['label'],
-            'date' => formatItalianDate($it['data'], $artist),
-            'link' => 'Apri',
-        ];
-    }
+    $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80);
+    $tipo = (string) ($_GET['tipo'] ?? '');
+    $tipo = array_key_exists($tipo, PA_TIMELINE_GROUPS) ? $tipo : '';
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $perPage = 12;
+
+    $all = array_values(array_filter(getTimelineFeedForUsers([(int) $artist['id']], 300, 0), fn($it) => $it['tipo'] !== 'blog'));
+    $evidence = array_slice($all, 0, 3);
+    $matches = array_values(array_filter($all, function ($it) use ($q, $tipo) {
+        if ($tipo !== '' && paItaliaTimelineGroup($it['tipo']) !== $tipo) {
+            return false;
+        }
+        return $q === '' || mb_stripos((string) $it['titolo'], $q) !== false;
+    }));
+    $total = count($matches);
+    $shown = array_slice($matches, 0, $page * $perPage);
+    $hasMore = $total > count($shown);
+
+    $url = function (array $extra = []) use ($slug, $q, $tipo): string {
+        $params = array_filter(['q' => $q, 'tipo' => $tipo], fn($v) => $v !== '');
+        $params = array_merge($params, $extra);
+        return '/' . $slug . '/timeline' . ($params ? '?' . http_build_query($params) : '');
+    };
+    $isFiltered = $q !== '' || $tipo !== '';
+
     $description = 'Gli ultimi aggiornamenti di ' . $artist['display_name'] . ' su ' . siteName() . '.';
-    return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'timeline')
-        . paItaliaListPage($slug, $title, 'Timeline', $cards, 'Nessun aggiornamento ancora.')
-        . paItaliaBlogFoot($artist, $slug);
+    $html = paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'timeline');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], 'Timeline') ?>
+    <h1 class="h2 mb-2">Timeline</h1>
+    <p class="text-secondary mb-5">Tutti gli aggiornamenti di <?= e($artist['display_name']) ?>, dal più recente.</p>
+
+    <?php if (!$isFiltered && $evidence): ?>
+      <h2 class="h3 mb-4">In evidenza</h2>
+      <div class="row g-4 mb-5"><?php foreach ($evidence as $it) { echo paItaliaListCard(paItaliaTimelineCard($it, $artist)); } ?></div>
+    <?php endif; ?>
+
+    <section class="mb-5" aria-labelledby="pa-esplora">
+      <h2 class="h3 mb-3" id="pa-esplora">Esplora tutte le novità</h2>
+      <form method="get" action="<?= e('/' . $slug . '/timeline') ?>" role="search" class="mb-2">
+        <?php if ($tipo !== ''): ?><input type="hidden" name="tipo" value="<?= e($tipo) ?>"><?php endif; ?>
+        <label for="pa-q" class="visually-hidden">Cerca per parola chiave</label>
+        <div class="d-flex gap-2">
+          <input id="pa-q" type="search" name="q" class="form-control" value="<?= e($q) ?>" placeholder="Cerca per parola chiave">
+          <button type="submit" class="btn btn-primary">Invia</button>
+        </div>
+      </form>
+      <p class="small text-secondary mb-4"><?= $total ?> <?= $total === 1 ? 'novità trovata' : 'novità trovate' ?> in ordine cronologico<?= $tipo !== '' ? ' · ' . e(PA_TIMELINE_GROUPS[$tipo]['label']) : '' ?></p>
+
+      <?php if ($shown): ?>
+        <div class="row g-4"><?php foreach ($shown as $it) { echo paItaliaListCard(paItaliaTimelineCard($it, $artist)); } ?></div>
+      <?php else: ?>
+        <p class="text-secondary">Nessuna novità trovata<?= $q !== '' ? ' per «' . e($q) . '»' : '' ?>.</p>
+      <?php endif; ?>
+
+      <?php if ($hasMore): ?>
+        <div class="text-center mt-4"><a class="btn btn-outline-primary" href="<?= e($url(['page' => $page + 1])) ?>">Carica altri risultati</a></div>
+      <?php endif; ?>
+    </section>
+
+    <section aria-labelledby="pa-categorie">
+      <h2 class="h3 mb-4" id="pa-categorie">Esplora per categoria</h2>
+      <div class="row g-4">
+        <?php foreach (PA_TIMELINE_GROUPS as $key => $g): ?>
+          <div class="col-md-4">
+            <a href="<?= e($url(['tipo' => $key, 'page' => null])) ?>" class="card h-100 text-decoration-none p-4 <?= $tipo === $key ? 'border-primary' : '' ?>" <?= $tipo === $key ? 'aria-current="true"' : '' ?>>
+              <h3 class="h5 text-primary mb-2"><?= e($g['label']) ?></h3>
+              <p class="text-secondary small mb-0"><?= e($g['desc']) ?></p>
+            </a>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </section>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
 
 // Elenco eventi (prossimi).
