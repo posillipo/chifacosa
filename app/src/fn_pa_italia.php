@@ -609,13 +609,14 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
     $alert = $filtered
         ? '<div class="alert alert-info" role="status">Stai vedendo gli articoli filtrati: <a href="' . e('/' . $slug . '/blog') . '">mostra tutti</a></div>'
         : '';
-    $intro = $catHero !== '' ? $catHero : ($searchForm . $alert);
+    $blogHead = '<div class="container p-3 p-md-4">' . paItaliaBreadcrumb($slug, [], 'Blog') . '<h1 class="h2 mb-4">Blog</h1>' . $searchForm . $alert . '</div>';
+    $intro = $catHero !== '' ? $catHero : $blogHead;
     $more = count($cards) >= 12 ? paItaliaBlogMoreBlock($slug, $filter) : '';
     return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'blog')
         . $intro
         . ($catHero !== ''
             ? '<section class="bg-grey-card py-5"><div class="container">' . $searchForm . '<h2 class="h3 border-bottom pb-2 mb-4">Novità</h2><div class="row g-4" id="pa-list">' . implode('', array_map('paItaliaListCard', $cards)) . '</div>' . ($cards ? '' : '<p class="text-secondary">Nessun articolo in questo argomento.</p>') . '</div></section>'
-            : paItaliaListPage($slug, 'Blog', 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.', 'pa-list'))
+            : '<section class="pb-5"><div class="container"><div class="row g-4" id="pa-list">' . implode('', array_map('paItaliaListCard', $cards)) . '</div>' . ($cards ? '' : '<p class="text-secondary">' . e($filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.') . '</p>') . '</div></section>')
         . $more
         . paItaliaBlogFoot($artist, $slug);
 }
