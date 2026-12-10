@@ -130,33 +130,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .navbar-collapsable .it-socials { display: flex; color: #17324d; margin-top: 1.5rem; }
   @media (min-width: 992px) { .navbar-collapsable .it-socials { display: none; } }
   .navbar-collapsable .it-socials a { color: #0066cc; }
-  /* Tema scuro: sfumature dal nero al rosso, nessun colore piatto */
-  :root { --pa-rainbow: linear-gradient(90deg, #000000, #3a0006, #8b0000, #d00000, #ff1e1e, #7a0000, #000000); --bs-primary: #8b0000; --pa-text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-  .it-header-center-wrapper, .it-header-navbar-wrapper, .it-header-slim-wrapper { background: var(--pa-rainbow) !important; background-size: 200% 100% !important; animation: pa-flow 18s linear infinite; }
-  .it-header-slim-wrapper { background: linear-gradient(90deg, #000000, #3a0006, #8b0000) !important; }
-  .it-brand-title, .it-brand-tagline, .navbar-brand, .it-header-navbar-wrapper .nav-link, .it-socials span { text-shadow: var(--pa-text-shadow); color: #fff !important; }
-  .it-header-navbar-wrapper .navbar, .it-header-navbar-wrapper .navbar-collapsable { background: transparent !important; }
-  .it-header-navbar-wrapper .nav-link.active { background: rgba(255,255,255,.18); border-radius: 999px; }
-  .it-footer-main, .it-footer { background: linear-gradient(135deg, #000000, #2a0005 40%, #7a0000 75%, #c1121f) !important; }
-  .it-footer-main a, .it-footer-main .footer-heading-title, .it-footer-main h2 { color: #fff !important; }
-  h1 a, h2 a, h3 a, .card-title a, .card-title { background: linear-gradient(90deg, #000000, #5a0005, #b00000, #ff1e1e); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
-  .card-title a, .card-title { font-weight: 700; }
-  .section-muted, .section.section-muted { background: linear-gradient(160deg, #f4f4f4, #ecd5d5 55%, #e3e3e3) !important; }
-  .evidence-section { background: linear-gradient(135deg, #ededed, #e6c4c4 50%, #d9d9d9) !important; }
-  .card, .card-wrapper .card { border: 2px solid transparent !important; border-radius: 16px !important; background-image: linear-gradient(#fff, #fff), var(--pa-rainbow) !important; background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-  .btn-primary, .btn.btn-primary { background: var(--pa-rainbow) !important; background-size: 200% 100%; border: 0 !important; color: #fff !important; text-shadow: var(--pa-text-shadow); animation: pa-flow 12s linear infinite; }
-  .btn-outline-primary { border: 2px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--pa-rainbow) border-box !important; color: #3a0006 !important; }
-  .chip, .chip-simple { background: linear-gradient(90deg, #000000, #5a0005, #8b0000) !important; border: 1px solid #000 !important; color: #fff !important; }
-  .card-bg-blue { background: linear-gradient(135deg, #000000, #5a0005) !important; }
-  .card-bg-warning { background: linear-gradient(135deg, #8b0000, #d00000) !important; }
-  .card-bg-dark { background: linear-gradient(135deg, #000000, #ff1e1e) !important; }
-  .read-more, .text-success, .category, .category-top .title-xsmall-semi-bold { color: #8b0000 !important; }
-  .link-list .list-item.active .text-success { background: linear-gradient(90deg, #000000, #d00000); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
-  @keyframes pa-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
   /* Immagini delle card a tutta larghezza e alte, ritagliate al centro (niente miniature) */
   .card-image-wrapper, .card-image, .img-responsive, .img-wrapper { width: 100% !important; max-width: none !important; }
   .card-image img, .card-image-wrapper img, .img-responsive img, .img-wrapper img, .stc-thumb img { width: 100% !important; height: 240px !important; max-width: none !important; object-fit: cover; display: block; }
-  @media (prefers-reduced-motion: reduce) { .it-header-center-wrapper, .it-header-navbar-wrapper, .btn-primary { animation: none !important; } }
   /* Angoli delle card: il contenuto (immagine compresa) viene ritagliato sul bordo arrotondato */
   .card, .card-wrapper .card { overflow: hidden; }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
