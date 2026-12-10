@@ -90,12 +90,13 @@ function paItaliaAccentCss(array $artist): string {
     if (preg_match('/^#[0-9a-f]{6}$/i', $c)) {
         $txt = getContrastTextColor($c);
         $accent = ':root{--pa-accent:' . $c . ';--pa-accent-text:' . $txt . ';}'
-            . '.it-header-center-wrapper,.it-header-navbar-wrapper,.it-header-slim-wrapper,.it-footer-main,.it-footer{background:var(--pa-accent)!important;}'
+            . '.it-header-center-wrapper,.it-header-navbar-wrapper,.it-footer-main,.it-footer{background:var(--pa-accent)!important;}'
             . '.btn-primary,.btn.btn-primary{background-color:var(--pa-accent)!important;border-color:var(--pa-accent)!important;color:var(--pa-accent-text)!important;}'
             . '.btn-outline-primary{color:var(--pa-accent)!important;border-color:var(--pa-accent)!important;}'
             . '.read-more,.category,.text-success,.nav-link.active{color:var(--pa-accent)!important;}';
     }
     return '<style>' . $accent
+        . '.it-header-slim-wrapper{background:#00402b!important;}'
         . '.floating-btn{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:0;background:var(--pa-accent,#0066cc);color:var(--pa-accent-text,#fff);display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;z-index:1000;text-decoration:none;}'
         . '</style>';
 }
