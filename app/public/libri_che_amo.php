@@ -23,6 +23,11 @@ $stmt = getDB()->prepare($sql);
 $stmt->execute([$artist['id']]);
 $favorites = $stmt->fetchAll();
 
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaFanFavoritePage($artist, $slug, $favorites, 'book');
+    exit;
+}
+
 if ($isAdminLte) {
     echo renderAdminLteFanFavoriteListPage($artist, $slug, $favorites, 'book');
     exit;

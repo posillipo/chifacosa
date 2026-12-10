@@ -1219,3 +1219,37 @@ function renderPaItaliaYoutubePage(array $artist, string $slug, array $videos): 
     return renderPaItaliaMediaPage($artist, $slug, 'YouTube', '/' . $slug . '/youtube', 'I video di ' . $artist['display_name'] . ' su YouTube.',
         [['title' => 'Ultimi video', 'cards' => $cards]], 'Nessun video ancora.');
 }
+
+// Pagina di un modulo "Che Amo" (band, film, libri, album...) con il tema PA Italia: stessa configurazione
+// e stessi dati della versione AdminLTE (ADMINLTE_FAN_FAVORITE_KINDS), presentati come card.
+function renderPaItaliaFanFavoritePage(array $artist, string $slug, array $favorites, string $kind): string {
+    $cfg = ADMINLTE_FAN_FAVORITE_KINDS[$kind];
+    $pageUrl = siteUrl('/' . $slug . '/' . $cfg['list_url_segment']);
+    $title = $cfg['label'];
+    $cards = [];
+    foreach ($favorites as $f) {
+        $cards[] = [
+            'url' => '/' . $slug . '/' . $cfg['list_url_segment'] . '/' . (int) $f['id'],
+            'title' => (string) ($f[$cfg['name_col']] ?? ''),
+            'description' => '',
+            'img' => $f[$cfg['image_col']] ?? null,
+            'category' => '',
+            'date' => publishedAtLabel($f['publish_at'] ?? null, (string) ($f['created_at'] ?? ''), $artist),
+            'link' => 'Apri',
+        ];
+    }
+    $description = $title . ' di ' . $artist['display_name'] . ' su ' . siteName() . '.';
+    $html = paItaliaBlogHead($artist, $slug, $title . ' di ' . $artist['display_name'], $description, $pageUrl, 'home');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, ['Che Amo' => '/' . $slug . '/che-amo'], $title) ?>
+    <h1 class="h2 mb-4"><?= e($title) ?></h1>
+    <?php if ($cards): ?>
+      <div class="row g-4"><?php foreach ($cards as $c) { echo paItaliaListCard($c); } ?></div>
+    <?php else: ?>
+      <p class="text-secondary">Nessun elemento aggiunto ancora.</p>
+    <?php endif; ?>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
