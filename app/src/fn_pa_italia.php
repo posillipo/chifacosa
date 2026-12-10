@@ -130,6 +130,30 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .navbar-collapsable .it-socials { display: flex; color: #17324d; margin-top: 1.5rem; }
   @media (min-width: 992px) { .navbar-collapsable .it-socials { display: none; } }
   .navbar-collapsable .it-socials a { color: #0066cc; }
+  /* Tema arcobaleno (stile pony): sfumature pastello, nessun colore piatto */
+  :root { --pa-rainbow: linear-gradient(90deg, #ff6ec7, #ff9f43, #feca57, #1dd1a1, #54a0ff, #a29bfe, #ff6ec7); --bs-primary: #d6336c; --pa-text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .it-header-center-wrapper, .it-header-navbar-wrapper, .it-header-slim-wrapper { background: var(--pa-rainbow) !important; background-size: 200% 100% !important; animation: pa-flow 14s linear infinite; }
+  .it-header-slim-wrapper { background: linear-gradient(90deg, #a29bfe, #ff6ec7, #feca57) !important; }
+  .it-brand-title, .it-brand-tagline, .navbar-brand, .it-header-navbar-wrapper .nav-link, .it-socials span { text-shadow: var(--pa-text-shadow); color: #fff !important; }
+  .it-header-navbar-wrapper .navbar, .it-header-navbar-wrapper .navbar-collapsable { background: transparent !important; }
+  .it-header-navbar-wrapper .nav-link.active { background: rgba(255,255,255,.25); border-radius: 999px; }
+  .it-footer-main, .it-footer { background: linear-gradient(135deg, #5f27cd, #2e86de, #10ac84, #ff9f43) !important; }
+  .it-footer-main a, .it-footer-main .footer-heading-title, .it-footer-main h2 { color: #fff !important; }
+  h1 a, h2 a, h3 a, .card-title a, .card-title { background: linear-gradient(90deg, #d63384, #e67e22, #c9a600, #16a085, #2e86de, #8e44ad); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  .card-title a, .card-title { font-weight: 700; }
+  .section-muted, .section.section-muted { background: linear-gradient(160deg, #fff0f8, #fff9e6 35%, #e8fff6 65%, #eef4ff) !important; }
+  .evidence-section { background: linear-gradient(135deg, #ffe0f0, #fff3cf 30%, #d9fff1 60%, #dbe9ff) !important; }
+  .card, .card-wrapper .card { border: 2px solid transparent !important; border-radius: 16px !important; background-image: linear-gradient(#fff, #fff), var(--pa-rainbow) !important; background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 6px 18px rgba(214,51,108,.12); }
+  .btn-primary, .btn.btn-primary { background: var(--pa-rainbow) !important; background-size: 200% 100%; border: 0 !important; color: #fff !important; text-shadow: var(--pa-text-shadow); animation: pa-flow 10s linear infinite; }
+  .btn-outline-primary { border: 2px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--pa-rainbow) border-box !important; color: #8e44ad !important; }
+  .chip, .chip-simple { background: linear-gradient(90deg, #ffe3f1, #fff3c4, #d9fff1, #dfe7ff) !important; border: 1px solid #f7a1d0 !important; color: #6c2b8c !important; }
+  .card-bg-blue { background: linear-gradient(135deg, #54a0ff, #a29bfe) !important; }
+  .card-bg-warning { background: linear-gradient(135deg, #feca57, #ff9f43) !important; }
+  .card-bg-dark { background: linear-gradient(135deg, #ff6ec7, #7b2ff7) !important; }
+  .read-more, .text-success, .category, .category-top .title-xsmall-semi-bold { color: #c2185b !important; }
+  .link-list .list-item.active .text-success { background: linear-gradient(90deg, #d63384, #2e86de); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  @keyframes pa-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  @media (prefers-reduced-motion: reduce) { .it-header-center-wrapper, .it-header-navbar-wrapper, .btn-primary { animation: none !important; } }
   .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .it-footer-main .pa-logo { width: 64px; height: 64px; }
 </style>
