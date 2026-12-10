@@ -176,6 +176,12 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-header-wrapper a:focus-visible, .it-header-wrapper button:focus-visible, .pa-search-mobile:focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; box-shadow: none !important; }
   .it-brand-wrapper .it-brand-text { min-width: 0; flex: 1 1 auto; }
   .it-brand-wrapper .it-brand-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .it-header-slim-wrapper-content { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 40px; }
+  .pa-slim-auth { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+  .pa-slim-link { color: #fff; font-size: .875rem; text-decoration: none; padding: .25rem .5rem; white-space: nowrap; }
+  .pa-slim-link:hover { text-decoration: underline; }
+  .pa-slim-btn { border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: .25rem .9rem; }
+  .pa-slim-btn:hover { background: rgba(255,255,255,.12); text-decoration: none; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
@@ -205,6 +211,14 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
         <div class="col-12">
           <div class="it-header-slim-wrapper-content">
             <a class="d-lg-block navbar-brand" href="/" title="Vai alla homepage di Chi Fa Cosa"><?= e(siteName()) ?></a>
+            <div class="pa-slim-auth">
+              <?php if (!empty($_SESSION['user_id'])): ?>
+                <a href="/dashboard.php" class="pa-slim-link">Area personale</a>
+                <a href="/logout.php" class="pa-slim-link pa-slim-btn">Esci</a>
+              <?php else: ?>
+                <a href="/login.php" class="pa-slim-link pa-slim-btn"><i class="fa-solid fa-user" aria-hidden="true"></i> Accedi</a>
+              <?php endif; ?>
+            </div>
           </div>
         </div>
       </div>
