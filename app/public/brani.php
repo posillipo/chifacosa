@@ -23,6 +23,11 @@ $tracks = getDB()->prepare($sql);
 $tracks->execute([$artist['id']]);
 $tracks = $tracks->fetchAll();
 
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaBraniList($artist, $slug, $tracks);
+    exit;
+}
+
 if ($isAdminLte) {
     echo renderAdminLteBraniListPage($artist, $slug, $tracks);
     exit;
