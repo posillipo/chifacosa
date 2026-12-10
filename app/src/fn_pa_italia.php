@@ -93,7 +93,7 @@ function paItaliaAccentCss(array $artist): string {
             . '.it-header-center-wrapper,.it-header-navbar-wrapper,.it-footer-main,.it-footer{background:var(--pa-accent)!important;}'
             . '.btn-primary,.btn.btn-primary{background-color:var(--pa-accent)!important;border-color:var(--pa-accent)!important;color:var(--pa-accent-text)!important;}'
             . '.btn-outline-primary{color:var(--pa-accent)!important;border-color:var(--pa-accent)!important;}'
-            . '.read-more,.category,.text-success,.nav-link.active{color:var(--pa-accent)!important;}';
+            . '.read-more,.category,.text-success{color:var(--pa-accent)!important;}';
     }
     return '<style>' . $accent
         . '.it-header-slim-wrapper{background:#00402b!important;}'
@@ -186,6 +186,10 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-slim-link:hover { text-decoration: underline; }
   .pa-slim-btn { border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: .25rem .9rem; }
   .pa-slim-btn:hover { background: rgba(255,255,255,.12); text-decoration: none; }
+  /* Contrasto: testo bianco sui riquadri colorati e sulle voci attive della testata */
+  .card[class*="card-bg-"], .card[class*="card-bg-"] *, .card[class*="card-bg-"] a { color: #fff !important; }
+  .it-header-navbar-wrapper .nav-link.active, .it-header-navbar-wrapper .nav-link.active span { color: #fff !important; }
+  .it-footer-main, .it-footer-main a { color: #fff; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
