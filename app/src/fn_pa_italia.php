@@ -190,6 +190,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card[class*="card-bg-"], .card[class*="card-bg-"] *, .card[class*="card-bg-"] a { color: #fff !important; }
   .it-header-navbar-wrapper .nav-link.active, .it-header-navbar-wrapper .nav-link.active span { color: #fff !important; }
   .it-footer-main, .it-footer-main a { color: #fff; }
+  .pa-cat-hero { background: var(--pa-accent, #007a52); margin: 0 -1rem 1.5rem; padding: 0 1rem; }
+  .pa-cat-hero .breadcrumb-item a, .pa-cat-hero .breadcrumb-item.active, .pa-cat-hero .breadcrumb-item+.breadcrumb-item::before { color: #fff; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
@@ -584,13 +586,33 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
         . '<label for="pa-q" class="form-label fw-semibold">Cerca nel blog</label>'
         . '<div class="d-flex gap-2"><input id="pa-q" name="q" type="search" class="form-control" value="' . $qVal . '" placeholder="Titolo, testo o parola chiave">'
         . '<button type="submit" class="btn btn-primary">Cerca</button></div></form>';
-    $intro = $searchForm . $filtered
+    // Un solo argomento selezionato: fascia verde con nome e percorso, come la pagina argomento di riferimento.
+    $catHero = '';
+    $cats = array_map('intval', (array) ($filter['cats'] ?? []));
+    if (count($cats) === 1 && ($filter['q'] ?? '') === '' && ($filter['tag'] ?? '') === '') {
+        $cs = getDB()->prepare('SELECT name FROM blog_categories WHERE id = ?');
+        $cs->execute([$cats[0]]);
+        $catName = (string) ($cs->fetchColumn() ?: '');
+        if ($catName !== '') {
+            $catHero = '<section class="pa-cat-hero"><div class="container py-4 py-md-5">'
+                . '<nav aria-label="Percorso"><ol class="breadcrumb mb-2">'
+                . '<li class="breadcrumb-item"><a href="' . e('/' . $slug) . '">Home</a></li>'
+                . '<li class="breadcrumb-item"><a href="' . e('/' . $slug . '/blog') . '">Argomenti</a></li>'
+                . '<li class="breadcrumb-item active" aria-current="page">' . e($catName) . '</li></ol></nav>'
+                . '<h1 class="h2 text-white mb-2">' . e($catName) . '</h1>'
+                . '<p class="text-white mb-0">Articoli su ' . e($catName) . ' di ' . e($artist['display_name']) . '.</p>'
+                . '</div></section>';
+            $filtered = false;
+        }
+    }
+    $alert = $filtered
         ? '<div class="alert alert-info" role="status">Stai vedendo gli articoli filtrati: <a href="' . e('/' . $slug . '/blog') . '">mostra tutti</a></div>'
         : '';
+    $intro = $searchForm . ($catHero !== '' ? $catHero : $alert);
     $more = count($cards) >= 12 ? paItaliaBlogMoreBlock($slug, $filter) : '';
     return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'blog')
         . $intro
-        . paItaliaListPage($slug, 'Blog', 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.', 'pa-list')
+        . paItaliaListPage($slug, $catHero !== '' ? 'Articoli' : 'Blog', $catHero !== '' ? 'Articoli' : 'Blog', $cards, $filtered ? 'Nessun articolo con questo filtro.' : 'Nessun articolo pubblicato per ora.', 'pa-list')
         . $more
         . paItaliaBlogFoot($artist, $slug);
 }
