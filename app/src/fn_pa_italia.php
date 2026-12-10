@@ -165,6 +165,13 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-brand-wrapper .it-brand-tagline { font-size: .95rem; opacity: .9; }
   .it-right-zone { gap: 1.75rem; }
   .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
+  @media (max-width: 991.98px) {
+    #head-section { padding-top: 0 !important; }
+    #head-section .pa-cover-head { margin-top: 0; }
+    main section.py-5, main section.pb-5, main section.pt-4 { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
+    .evidence-section .card-body { padding-bottom: 1rem !important; }
+    .evidence-section .read-more { padding-top: .5rem !important; }
+  }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
