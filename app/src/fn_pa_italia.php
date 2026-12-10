@@ -104,6 +104,9 @@ function paItaliaAccentCss(array $artist): string {
 // Testata ufficiale: it-header-wrapper > centro (marchio) + barra di navigazione.
 function paItaliaBlogHead(array $artist, string $slug, string $title, string $description, string $canonical, string $activeKey, string $ogImage = ''): string {
     $name = $artist['display_name'];
+    $bioRaw = array_key_exists('bio', $artist) ? (string) $artist['bio'] : '';
+    if (!array_key_exists('bio', $artist)) { $st = getDB()->prepare('SELECT bio FROM profiles WHERE user_id = ?'); $st->execute([(int) $artist['id']]); $bioRaw = (string) ($st->fetchColumn() ?: ''); }
+    $headerBio = trim(preg_replace('/\s+/', ' ', strip_tags($bioRaw))) ?: siteName();
     ob_start(); ?>
 <!doctype html>
 <html lang="it">
@@ -163,7 +166,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-header-center-content-wrapper { padding: 1.5rem 0; gap: 2rem; }
   .it-brand-wrapper a { display: flex; align-items: center; gap: 1rem; color: #fff; text-decoration: none; }
   .it-brand-wrapper .it-brand-title { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
-  .it-brand-wrapper .it-brand-tagline { font-size: .95rem; opacity: .9; }
+  .it-brand-wrapper .it-brand-tagline { font-size: .9rem; opacity: .9; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  @media (max-width: 991.98px) { .it-brand-wrapper .it-brand-tagline { -webkit-line-clamp: 1; font-size: .8rem; } }
   .it-right-zone { gap: 1.75rem; }
   .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
   @media (max-width: 991.98px) {
@@ -191,7 +195,6 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
     .pa-logo { width: 48px; height: 48px; border-width: 1px; }
     .it-brand-wrapper .it-brand-title { font-size: 1.05rem; }
     .it-header-center-content-wrapper { flex-wrap: nowrap; }
-    .it-brand-wrapper .it-brand-tagline { display: none; }
     .custom-navbar-toggler { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #fff !important; padding: .25rem; }
     .custom-navbar-toggler .icon { fill: #fff; width: 28px; height: 28px; }
   }
@@ -235,7 +238,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                   <?php if (!empty($artist['avatar_path'])): ?><img class="pa-logo" src="<?= e('/' . ltrim($artist['avatar_path'], '/')) ?>" alt="Logo di <?= e($name) ?>"><?php endif; ?>
                   <div class="it-brand-text">
                     <div class="it-brand-title"><?= e($name) ?></div>
-                    <div class="it-brand-tagline d-none d-md-block"><?= e(siteName()) ?></div>
+                    <div class="it-brand-tagline"><?= e($headerBio) ?></div>
                   </div>
                 </a>
               </div>
