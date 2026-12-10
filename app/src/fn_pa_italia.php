@@ -5,6 +5,38 @@
 // La Home resta in renderPaItaliaProfileTheme() (fn_adminlte_layout.php): questo file non la tocca.
 
 
+// Social del profilo (dai link del modulo Link in Bio, riconosciuti dal dominio), per testata e footer.
+function paItaliaSocials(array $artist): array {
+    static $cache = [];
+    $uid = (int) $artist['id'];
+    if (isset($cache[$uid])) {
+        return $cache[$uid];
+    }
+    $q = getDB()->prepare("SELECT id, label, url, cover_path, is_website_icon FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC");
+    $q->execute([$uid]);
+    [$socials] = splitSocialAndActionLinks($q->fetchAll());
+    return $cache[$uid] = $socials;
+}
+
+// Elenco icone social nel formato del template ufficiale (it-socials): etichetta "Seguici su" + icone.
+function paItaliaSocialList(array $socials, bool $withLabel = true): string {
+    if (!$socials) {
+        return '';
+    }
+    ob_start(); ?>
+    <div class="it-socials">
+      <?php if ($withLabel): ?><span>Seguici su</span><?php endif; ?>
+      <ul>
+        <?php foreach ($socials as $so):
+          $name = $so['platform']['label'] ?? $so['label']; ?>
+          <li><a href="<?= e($so['url']) ?>" target="_blank" rel="noopener" title="<?= e($name) ?>"><i class="<?= e($so['platform']['icon_class'] ?? 'fa-solid fa-link') ?>" aria-hidden="true"></i><span class="visually-hidden"><?= e($name) ?></span></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+<?php
+    return ob_get_clean();
+}
+
 // Testo breve pulito: via markdown (#, **, _, `, link) e tag HTML, poi troncato.
 function paItaliaExcerpt(?string $text, int $length = 160): string {
     $t = (string) $text;
@@ -72,6 +104,14 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-cover, .pa-hero-img img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
   .pa-hero-img { aspect-ratio: 4 / 3; max-height: 420px; overflow: hidden; }
   .pa-hero-img img { height: 100%; }
+  .it-right-zone { display: flex; align-items: center; gap: 1rem; }
+  .it-socials { display: none; align-items: center; gap: .75rem; color: #fff; }
+  .it-socials ul { display: flex; list-style: none; margin: 0; padding: 0; gap: .5rem; }
+  .it-socials a { color: #fff; display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; }
+  .it-socials a:hover { background: rgba(255,255,255,.2); }
+  @media (min-width: 992px) { .it-socials { display: flex; } }
+  .navbar-collapsable .it-socials { display: flex; color: #17324d; margin-top: 1.5rem; }
+  .navbar-collapsable .it-socials a { color: #0066cc; }
   .pa-socials { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
   .pa-socials a { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #0066cc; color: #0066cc; text-decoration: none; }
   .pa-socials a:hover { background: #0066cc; color: #fff; }
@@ -100,6 +140,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                   </div>
                 </a>
               </div>
+              <div class="it-right-zone">
+                <?= paItaliaSocialList(paItaliaSocials($artist)) ?>
+              </div>
             </div>
           </div>
         </div>
@@ -122,6 +165,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                   </button>
                 </div>
                 <div class="menu-wrapper">
+                  <?= paItaliaSocialList(paItaliaSocials($artist)) ?>
                   <nav aria-label="Principale">
                     <ul class="navbar-nav" data-element="main-navigation">
                       <?php foreach (paItaliaNavItems($artist, $slug) as $key => $item): ?>
@@ -160,7 +204,7 @@ function paItaliaFooterData(array $artist, string $slug): array {
     $timeline = array_slice(getTimelineFeedForUsers([$uid], 5, 0), 0, 5);
     $q = getDB()->prepare("SELECT label, url FROM links WHERE user_id=? AND is_active=1 AND link_type='link' ORDER BY sort_order ASC, id ASC LIMIT 10");
     $q->execute([$uid]);
-    return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline, 'links' => $q->fetchAll()];
+    return ['cats' => $cats, 'tags' => $tags, 'posts' => $posts, 'timeline' => $timeline, 'links' => $q->fetchAll(), 'social' => paItaliaSocials($artist)];
 }
 
 // Piè di pagina ufficiale (it-footer): colonne di navigazione del profilo e riferimenti.
@@ -217,6 +261,14 @@ function paItaliaBlogFoot(array $artist, string $slug): string {
           <?php endif; ?>
         </div>
         <div class="col-md-3 footer-items-wrapper">
+          <?php if ($d['social']): ?>
+          <h4 class="footer-heading-title">Seguici su</h4>
+          <ul class="list-inline text-start social">
+            <?php foreach ($d['social'] as $so): $sn = $so['platform']['label'] ?? $so['label']; ?>
+              <li class="list-inline-item"><a class="p-1" href="<?= e($so['url']) ?>" target="_blank" rel="noopener" title="<?= e($sn) ?>"><i class="<?= e($so['platform']['icon_class'] ?? 'fa-solid fa-link') ?>" aria-hidden="true"></i><span class="visually-hidden"><?= e($sn) ?></span></a></li>
+            <?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
           <?php if ($d['timeline']): ?>
           <h4 class="footer-heading-title">Ultimi aggiornamenti</h4>
           <ul class="footer-list">
@@ -565,13 +617,6 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     ob_start(); ?>
   <section id="head-section" class="pb-5">
     <div class="container">
-      <?php if ($socials): ?>
-      <div class="pa-socials mt-3" aria-label="Social">
-        <?php foreach ($socials as $so): ?>
-          <a href="<?= e($so['url']) ?>" target="_blank" rel="noopener" title="<?= e($so['platform']['label'] ?? $so['label']) ?>" aria-label="<?= e($so['platform']['label'] ?? $so['label']) ?>"><i class="<?= e($so['platform']['icon_class'] ?? 'fa-solid fa-link') ?>" aria-hidden="true"></i></a>
-        <?php endforeach; ?>
-      </div>
-      <?php endif; ?>
       <div class="row align-items-center">
         <div class="col-lg-6 order-2 order-lg-1 py-4">
           <?php if ($lead): ?>
