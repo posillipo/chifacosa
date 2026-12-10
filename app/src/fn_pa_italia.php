@@ -856,3 +856,25 @@ function renderPaItaliaContatti(array $artist, string $slug, bool $formSent, ?st
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
+
+// Vetrina Che Amo con il tema PA Italia: una card per ogni modulo attivo, nello stesso stile delle altre liste.
+function renderPaItaliaCheAmoPage(array $artist, string $slug, array $visibleModules): string {
+    $pageUrl = siteUrl('/' . $slug . '/che-amo');
+    $title = 'Che Amo di ' . $artist['display_name'];
+    $cards = [];
+    foreach ($visibleModules as $m) {
+        $cards[] = [
+            'url' => '/' . $slug . '/' . $m['segment'],
+            'title' => $m['label'],
+            'description' => '',
+            'img' => null,
+            'category' => 'Che Amo',
+            'date' => '',
+            'link' => 'Apri',
+        ];
+    }
+    $description = 'I preferiti e le scoperte di ' . $artist['display_name'] . ' su ' . siteName() . '.';
+    return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'home')
+        . paItaliaListPage($slug, $title, 'Che Amo', $cards, 'Nessun contenuto ancora.')
+        . paItaliaBlogFoot($artist, $slug);
+}
