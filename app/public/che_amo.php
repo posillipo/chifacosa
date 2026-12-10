@@ -43,6 +43,11 @@ if (($artist['page_theme'] ?? 'colorful') === 'adminlte-profile') {
     exit;
 }
 
+if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+    echo renderPaItaliaCheAmoPage($artist, $slug, $visibleModules);
+    exit;
+}
+
 $pageUrl = siteUrl('/' . $slug . '/che-amo');
 ?>
 <!doctype html>
