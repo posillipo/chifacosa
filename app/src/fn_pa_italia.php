@@ -138,8 +138,14 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card-image img, .card-image-wrapper img, .img-responsive img, .img-wrapper img, .stc-thumb img { width: 100% !important; height: 240px !important; max-width: none !important; object-fit: cover; display: block; }
   /* Angoli delle card: il contenuto (immagine compresa) viene ritagliato sul bordo arrotondato */
   .card, .card-wrapper .card { overflow: hidden; }
-  .pa-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-  .it-footer-main .pa-logo { width: 64px; height: 64px; }
+  /* Testata come il template AGID: logo 82px (come l'SVG ufficiale), testo a fianco con spazio, social a destra */
+  .it-header-center-content-wrapper { padding: 1.5rem 0; gap: 2rem; }
+  .it-brand-wrapper a { display: flex; align-items: center; gap: 1rem; color: #fff; text-decoration: none; }
+  .it-brand-wrapper .it-brand-title { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+  .it-brand-wrapper .it-brand-tagline { font-size: .95rem; opacity: .9; }
+  .it-right-zone { gap: 1.75rem; }
+  .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
+  .it-footer-main .pa-logo { width: 82px; height: 82px; }
 </style>
 </head>
 <body>
