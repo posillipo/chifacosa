@@ -193,7 +193,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-cat-hero { background: var(--pa-accent, #007a52); padding: 2.5rem 0 5rem; }
   .pa-cat-card { background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.12); padding: 2rem; margin-bottom: -4.5rem; position: relative; z-index: 1; }
   .pa-cat-card .breadcrumb { font-size: .875rem; }
-  .pa-cover-side { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .pa-cover-side { width: 100%; height: auto; max-width: 100%; display: block; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
