@@ -123,7 +123,7 @@ function paItaliaAccentCss(array $artist): string {
 }
 
 // Testata ufficiale: it-header-wrapper > centro (marchio) + barra di navigazione.
-function paItaliaBlogHead(array $artist, string $slug, string $title, string $description, string $canonical, string $activeKey, string $ogImage = ''): string {
+function paItaliaBlogHead(array $artist, string $slug, string $title, string $description, string $canonical, string $activeKey, string $ogImage = '', bool $plainTitle = false): string {
     $name = $artist['display_name'];
     $bioRaw = array_key_exists('bio', $artist) ? (string) $artist['bio'] : '';
     if (!array_key_exists('bio', $artist)) { $st = getDB()->prepare('SELECT bio FROM profiles WHERE user_id = ?'); $st->execute([(int) $artist['id']]); $bioRaw = (string) ($st->fetchColumn() ?: ''); }
@@ -135,7 +135,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($title) ?> — <?= e(siteName()) ?></title>
+<title><?= e($title) ?><?= $plainTitle ? '' : ' — ' . e(siteName()) ?></title>
 <meta name="description" content="<?= e($description) ?>">
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($title) ?>">
@@ -919,7 +919,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     $bio = trim((string) ($artist['bio'] ?? ''));
     $description = $bio !== '' ? paItaliaExcerpt($bio, 160) : ($name . ' su ' . siteName());
     $ogImage = !empty($artist['avatar_path']) ? siteUrl('/' . ltrim($artist['avatar_path'], '/')) : '';
-    $head = paItaliaBlogHead($artist, $slug, $name, $description, $pageUrl, 'home', $ogImage);
+    $head = paItaliaBlogHead($artist, $slug, paItaliaHomeTitle($name, $bio), $description, $pageUrl, 'home', $ogImage, true);
 
     $q = getDB()->prepare("SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW() ORDER BY published_at DESC LIMIT 4");
     $q->execute([$uid]);
@@ -1600,4 +1600,22 @@ function renderPaItaliaArgomentiPage(array $artist, string $slug): string {
   <?php endif; ?>
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Titolo della home: "Nome — prima frase della bio", al massimo circa 60 caratteri, senza spezzare le parole.
+function paItaliaHomeTitle(string $name, string $bio): string {
+    $max = 60;
+    $room = $max - mb_strlen($name) - 3;
+    $plainBio = trim(preg_replace('/\s+/', ' ', strip_tags($bio)));
+    if ($room < 15 || $plainBio === '') {
+        return $name;
+    }
+    $first = preg_split('/(?<=[.!?])\s/u', $plainBio)[0] ?? $plainBio;
+    if (mb_strlen($first) <= $room) {
+        return $name . ' — ' . $first;
+    }
+    $cut = mb_substr($first, 0, $room - 1);
+    $sp = mb_strrpos($cut, ' ');
+    $cut = ($sp !== false && $sp > 10) ? mb_substr($cut, 0, $sp) : $cut;
+    return $name . ' — ' . rtrim($cut, ' ,;:-') . '…';
 }
