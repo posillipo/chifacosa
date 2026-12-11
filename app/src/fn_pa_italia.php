@@ -846,6 +846,15 @@ function renderPaItaliaTimelinePage(array $artist, string $slug): string {
 }
 
 // Elenco eventi (prossimi).
+// Card minimale di un evento: la locandina (intera, senza ritaglio) è il link principale; sotto solo data e titolo.
+function paItaliaEventPoster(array $ev, string $slug, array $artist): string {
+    $url = '/' . $slug . '/eventi/' . (int) $ev['id'];
+    $img = !empty($ev['cover_path']) ? '<img src="' . e(paItaliaSrc((string) $ev['cover_path'])) . '" alt="' . e((string) $ev['title']) . '" loading="lazy" class="w-100 h-auto d-block rounded">' : '<div class="rounded bg-light p-4 text-center small text-secondary">' . e((string) $ev['title']) . '</div>';
+    return '<article class="col-12 col-sm-6 col-lg-4"><a href="' . e($url) . '" class="d-block mb-2">' . $img . '</a>'
+        . '<p class="small text-secondary mb-1">' . e(formatItalianDate($ev['event_date'], $artist)) . '</p>'
+        . '<h3 class="h6 mb-0"><a class="text-decoration-none" href="' . e($url) . '">' . e((string) $ev['title']) . '</a></h3></article>';
+}
+
 function renderPaItaliaEventsPage(array $artist, string $slug, array $events, ?string $provinciaFilter = null, string $cittaFilter = '', array $expiredEvents = [], array $mapPoints = [], array $filterOptions = []): string {
     $pageUrl = siteUrl('/' . $slug . '/eventi');
     $title = 'Eventi di ' . $artist['display_name'];
@@ -877,12 +886,12 @@ function renderPaItaliaEventsPage(array $artist, string $slug, array $events, ?s
         <?php if (!$events): ?>
           <p class="text-secondary"><?= $filtered ? 'Nessun evento con questi filtri.' : 'Nessun evento in programma al momento.' ?></p>
         <?php else: ?>
-          <div class="row g-4"><?php foreach ($events as $ev) { echo paItaliaListCard($toCard($ev)); } ?></div>
+          <div class="row g-4"><?php foreach ($events as $ev) { echo paItaliaEventPoster($ev, $slug, $artist); } ?></div>
         <?php endif; ?>
         <?php if ($filtered && $expiredEvents): ?>
           <hr class="my-4">
           <h2 class="h5 text-secondary mb-3">Eventi scaduti</h2>
-          <div class="row g-4" style="opacity:.65;"><?php foreach ($expiredEvents as $ev) { echo paItaliaListCard($toCard($ev)); } ?></div>
+          <div class="row g-4" style="opacity:.65;"><?php foreach ($expiredEvents as $ev) { echo paItaliaEventPoster($ev, $slug, $artist); } ?></div>
         <?php endif; ?>
       </div>
       <div class="col-lg-5">
