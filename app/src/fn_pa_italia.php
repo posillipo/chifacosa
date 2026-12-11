@@ -976,7 +976,20 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     <div class="container">
       <div class="row">
         <div class="col-lg-6 order-2 order-lg-1">
-          <?php if ($lead): $leadCats = getBlogPostCategories((int) $lead['id']); ?>
+          <?php if ($pinned): $hp = $pinned[0]; ?>
+          <div class="card mb-5">
+            <div class="card-body pb-5 px-0">
+              <div class="category-top">
+                <span class="title-xsmall-semi-bold fw-semibold">Primo piano · <?= e(PINNABLE_CONTENT_TYPES[$hp['tipo']]['label'] ?? 'Contenuto') ?></span>
+                <?php if (!empty($hp['data'])): ?><span class="data fw-normal"><?= e(formatItalianDate($hp['data'], $artist)) ?></span><?php endif; ?>
+              </div>
+              <a href="<?= e($hp['url']) ?>" class="text-decoration-none">
+                <h3 class="card-title"><?= e(paItaliaExcerpt((string) $hp['titolo'], 140)) ?></h3>
+              </a>
+              <a class="read-more pb-3 d-block mt-3" href="<?= e($hp['url']) ?>"><span class="text">Apri</span></a>
+            </div>
+          </div>
+          <?php elseif ($lead): $leadCats = getBlogPostCategories((int) $lead['id']); ?>
           <div class="card mb-5">
             <div class="card-body pb-5 px-0">
               <div class="category-top">
@@ -1002,7 +1015,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
           <?php endif; ?>
         </div>
         <div class="col-lg-6 order-1 order-lg-2 px-0 px-lg-3">
-          <?php $img = $lead['cover_path'] ?? ($artist['avatar_path'] ?? null); if ($img): ?>
+          <?php $img = $pinned ? ($pinned[0]['cover'] ?? null) : ($lead['cover_path'] ?? ($artist['avatar_path'] ?? null)); if (!$img) { $img = $artist['avatar_path'] ?? null; } if ($img): ?>
             <img src="<?= e('/' . ltrim($img, '/')) ?>" alt="" class="img-fluid pa-cover-head">
           <?php endif; ?>
         </div>
