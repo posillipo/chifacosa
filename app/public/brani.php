@@ -23,7 +23,7 @@ $tracks = getDB()->prepare($sql);
 $tracks->execute([$artist['id']]);
 $tracks = $tracks->fetchAll();
 
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaBraniList($artist, $slug, $tracks);
     exit;
 }

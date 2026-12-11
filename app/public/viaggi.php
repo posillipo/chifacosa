@@ -37,7 +37,7 @@ foreach ($favorites as $f) {
     $monthGroups[$key]['items'][] = $f;
 }
 
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaViaggiList($artist, $slug, $monthGroups);
     exit;
 }

@@ -57,7 +57,7 @@ if ($isAdminLte && ($provinciaFilter !== '' || $cittaFilter !== '')) {
 }
 
 // Tema "PA Italia": elenco eventi con card istituzionali (vedi fn_pa_italia.php).
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaEventsPage($artist, $slug, $events);
     exit;
 }

@@ -87,6 +87,24 @@ function paItaliaNavItems(array $artist, string $slug): array {
 // Colore del profilo (Studio > Profilo > Colore tema) applicato al tema AGID: testata, footer, pulsanti e link.
 // Senza un colore valido resta la palette ufficiale. Lo stile del pulsante "torna su" è sempre incluso.
 function paItaliaAccentCss(array $artist): string {
+    // Variante MyBand: stesso tema AGID, colori del logo (nero antracite, rosso, arancio).
+    if (($artist['page_theme'] ?? '') === 'pa-italia-myband') {
+        return '<style>:root{--pa-accent:#e8141a;--pa-accent-text:#ffffff;--pa-accent-2:#ff9150;}'
+            . '.it-header-slim-wrapper{background:#1f1f1f!important;}'
+            . '.it-header-center-wrapper,.it-header-navbar-wrapper{background:#333333!important;}'
+            . '.it-footer-main,.it-footer{background:#2b2b2b!important;}'
+            . '.it-header-navbar-wrapper .nav-link.active{background:rgba(255,145,80,.28);}'
+            . '.btn-primary,.btn.btn-primary{background-color:#e8141a!important;border-color:#e8141a!important;color:#fff!important;}'
+            . '.btn-outline-primary{color:#e8141a!important;border-color:#e8141a!important;}'
+            . '.read-more,.category,.text-success,.pa-slide .text-uppercase{color:#c8100f!important;}'
+            . '.chip,.chip-simple{border-color:#e8141a!important;color:#c8100f!important;}'
+            . '.pa-cat-hero,.pa-evidence{background:#333333!important;}'
+            . '.pa-arrow{color:#e8141a!important;}'
+            . '.pa-dot:hover,.pa-dot:focus-visible{background:#ff9150!important;}'
+            . '.card-bg-blue{background:#333333!important;}.card-bg-warning{background:#e8141a!important;}.card-bg-dark{background:#1f1f1f!important;}'
+            . '.floating-btn{background:#e8141a;color:#fff;}'
+            . '</style>';
+    }
     $c = (string) ($artist['theme_color'] ?? '');
     $accent = '';
     if (preg_match('/^#[0-9a-f]{6}$/i', $c)) {
@@ -702,6 +720,11 @@ function renderPaItaliaBlogPost(array $post, array $artist, string $slug): strin
 }
 
 // Timeline: stessi dati della Timeline classica, presentati come card.
+// Il tema PA Italia ha due varianti di colore (verde ufficiale e MyBand): stessa struttura, stessi controlli.
+function isPaItalia(?string $theme): bool {
+    return in_array($theme, ['pa-italia', 'pa-italia-myband'], true);
+}
+
 // Gruppi della Timeline nel tema AGID: come le tre voci "Avvisi / Comunicati / Notizie" del riferimento.
 const PA_TIMELINE_GROUPS = [
     'notizie' => ['label' => 'Notizie', 'desc' => 'Pensieri, immagini e video pubblicati sul profilo.'],

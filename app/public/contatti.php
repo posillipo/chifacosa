@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Tema "PA Italia": pagina Contatti con la veste istituzionale (il form è gestito sopra).
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaContatti($artist, $userSlug, $formSent, $formError, $conversionEventId ?? null);
     exit;
 }

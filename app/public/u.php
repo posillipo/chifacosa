@@ -70,7 +70,7 @@ if (($artist['page_theme'] ?? 'colorful') === 'adminlte-profile') {
 }
 
 // Tema "PA Italia": stesso principio "a scena" del tema AdminLTE qui sopra, solo per la Home.
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaHome($artist, $slug);
     exit;
 }

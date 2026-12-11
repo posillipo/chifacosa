@@ -69,7 +69,7 @@ if (($artist['page_theme'] ?? 'colorful') === 'adminlte-profile') {
     exit;
 }
 
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaItemPage($artist, $slug, ['id' => $tripId, 'title' => (string) $trip['place_name'], 'back_label' => 'Viaggi', 'back_url' => '/' . $slug . '/viaggi', 'photos' => $photos, 'image' => $trip['image_path'] ?: $trip['map_image_path'], 'subtitle' => (string) ($trip['address'] ?? ''), 'date' => publishedAtLabel($trip['publish_at'], $trip['created_at'], $artist), 'note' => $note, 'map' => renderOsmEmbed((float) $trip['lat'], (float) $trip['lng']), 'canonical' => '/' . $slug . '/viaggi/' . $tripId, 'description' => $note !== '' ? $note : $artist['display_name'] . ' è stato a ' . $trip['place_name']]);
     exit;
 }

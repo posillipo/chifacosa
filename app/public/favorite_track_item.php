@@ -53,7 +53,7 @@ $imageUrl = $image ? (str_starts_with($image, 'http') ? $image : siteUrl($image)
 // giornata, senza dover andare a sfogliare la Timeline.
 $sameDayItems = getSameDayFavorites('favorite_tracks', $artist['id'], $track['publish_at'], $track['created_at'], $trackId);
 
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaItemPage($artist, $slug, ['id' => (int) $track['id'], 'title' => (string) $track['track_name'], 'back_label' => 'Brani', 'back_url' => '/' . $slug . '/brani', 'image' => $track['track_image'] ?: ($track['image_path'] ?: null), 'subtitle' => (string) ($track['artist_name'] ?? ''), 'note' => (string) ($track['note'] ?? ''), 'lyrics' => (string) ($track['lyrics'] ?? ''), 'links' => !empty($track['spotify_url']) ? [['Ascolta su Spotify', $track['spotify_url']]] : [], 'canonical' => '/' . $slug . '/brani/' . (int) $track['id'], 'description' => (string) ($track['note'] ?? $track['track_name'])]);
     exit;
 }
