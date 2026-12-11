@@ -974,11 +974,11 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php endif; ?>
 
-<?php $evidenceCount = count($pinned) + count($topCats); ?>
+<?php $evidenceCount = count($pinned); ?>
 <?php if ($evidenceCount): ?>
   <section class="pa-evidence py-5" aria-labelledby="pa-evid-title">
     <div class="container">
-      <h2 class="mb-4" id="pa-evid-title">Argomenti in evidenza</h2>
+      <h2 class="mb-4" id="pa-evid-title">Primo piano</h2>
       <div class="pa-carousel">
         <button type="button" class="pa-arrow pa-prev" aria-label="Scorri indietro"><span aria-hidden="true">&#8249;</span></button>
         <button type="button" class="pa-arrow pa-next" aria-label="Scorri avanti"><span aria-hidden="true">&#8250;</span></button>
@@ -994,32 +994,12 @@ function renderPaItaliaHome(array $artist, string $slug): string {
             <a class="read-more" href="<?= e($pin['url']) ?>">Apri</a>
           </article>
         <?php endforeach; ?>
-        <?php foreach ($topCats as $i => $c):
-          $q = getDB()->prepare('SELECT b.title, b.slug, b.published_at, b.user_id FROM blog_posts b JOIN blog_post_categories pc ON pc.post_id = b.id WHERE pc.category_id = ? AND b.user_id = ? AND b.published_at <= NOW() ORDER BY b.published_at DESC LIMIT 3');
-          $q->execute([(int) $c['id'], $uid]);
-          $catPosts = $q->fetchAll(); ?>
-          <article class="pa-slide" id="pa-slide-<?= $i + 1 ?>" role="listitem">
-            <p class="small text-uppercase fw-semibold mb-1"><?= (int) $c['n'] ?> <?= (int) $c['n'] === 1 ? 'articolo' : 'articoli' ?></p>
-            <h3 class="h4 mb-3"><a class="text-decoration-none" href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $c['id']) ?>"><?= e($c['name']) ?></a></h3>
-            <?php if ($catPosts): ?>
-              <ul class="list-unstyled mb-3">
-                <?php foreach ($catPosts as $cp): ?>
-                  <li class="border-top py-2"><a class="text-decoration-none" href="<?= e(blogPostUrl($slug, $cp)) ?>"><?= e(paItaliaExcerpt($cp['title'], 90)) ?></a></li>
-                <?php endforeach; ?>
-              </ul>
-            <?php endif; ?>
-            <a class="read-more" href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $c['id']) ?>">Esplora argomento</a>
-          </article>
-        <?php endforeach; ?>
       </div>
       </div>
       <?php if ($evidenceCount > 1): ?>
-        <nav class="pa-dots mt-3" aria-label="Scorri gli argomenti e i primi piani">
+        <nav class="pa-dots mt-3" aria-label="Scorri i primi piani">
           <?php foreach ($pinned as $j => $pin): ?>
             <a class="pa-dot" href="#pa-slide-p<?= $j + 1 ?>" aria-label="Primo piano: <?= e($pin['titolo']) ?>"></a>
-          <?php endforeach; ?>
-          <?php foreach ($topCats as $i => $c): ?>
-            <a class="pa-dot" href="#pa-slide-<?= $i + 1 ?>" aria-label="Argomento <?= $i + 1 ?>: <?= e($c['name']) ?>"></a>
           <?php endforeach; ?>
         </nav>
       <?php endif; ?>
