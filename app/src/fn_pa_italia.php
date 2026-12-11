@@ -612,7 +612,7 @@ function renderPaItaliaBlogIndex(array $artist, string $slug, array $posts, arra
     $alert = $filtered
         ? '<div class="alert alert-info" role="status">Stai vedendo gli articoli filtrati: <a href="' . e('/' . $slug . '/blog') . '">mostra tutti</a></div>'
         : '';
-    $blogHead = '<div class="container p-3 p-md-4">' . paItaliaBreadcrumb($slug, [], 'Blog') . '<h1 class="h2 mb-4">Blog</h1>' . $searchForm . $alert . '</div>';
+    $blogHead = '<div class="container p-3 p-md-4">' . paItaliaBreadcrumb($slug, [], 'Blog') . '<h1 class="h2 mb-2">Blog</h1><p class="mb-4"><a href="' . e('/' . $slug . '/argomenti') . '">Tutti gli argomenti</a></p>' . $searchForm . $alert . '</div>';
     $intro = $catHero !== '' ? $catHero : $blogHead;
     $more = count($cards) >= 12 ? paItaliaBlogMoreBlock($slug, $filter) : '';
     return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'blog')
@@ -1388,6 +1388,69 @@ function renderPaItaliaFotoPage(array $artist, string $slug, array $albums, arra
       <p class="text-secondary">Nessuna foto ancora.</p>
     <?php endif; ?>
   </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+
+// Pagina Argomenti (tema PA Italia): fascia con titolo, "In evidenza" con i tre argomenti più ricchi,
+// poi tutti gli argomenti in ordine alfabetico. Ogni argomento porta all'elenco filtrato del blog.
+function renderPaItaliaArgomentiPage(array $artist, string $slug): string {
+    $uid = (int) $artist['id'];
+    $q = getDB()->prepare("SELECT c.id, c.name, COUNT(DISTINCT b.id) AS n,
+        (SELECT b2.cover_path FROM blog_posts b2 JOIN blog_post_categories pc2 ON pc2.post_id = b2.id
+         WHERE pc2.category_id = c.id AND b2.user_id = b.user_id AND b2.published_at <= NOW()
+           AND b2.cover_path IS NOT NULL AND b2.cover_path <> '' ORDER BY b2.published_at DESC LIMIT 1) AS cover
+        FROM blog_categories c
+        JOIN blog_post_categories pc ON pc.category_id = c.id
+        JOIN blog_posts b ON b.id = pc.post_id
+        WHERE b.user_id = ? AND b.published_at <= NOW()
+        GROUP BY c.id, c.name, b.user_id
+        ORDER BY n DESC, c.name ASC");
+    $q->execute([$uid]);
+    $cats = $q->fetchAll();
+
+    $cardFor = function (array $c) use ($slug): array {
+        $n = (int) $c['n'];
+        return [
+            'url' => '/' . $slug . '/blog?cat[]=' . (int) $c['id'],
+            'title' => (string) $c['name'],
+            'description' => $n . ($n === 1 ? ' articolo' : ' articoli'),
+            'img' => $c['cover'] ?: null,
+            'category' => '',
+            'date' => '',
+            'link' => 'Esplora argomento',
+        ];
+    };
+    $evidence = array_slice($cats, 0, 3);
+    $byName = $cats;
+    usort($byName, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+
+    $pageUrl = siteUrl('/' . $slug . '/argomenti');
+    $title = 'Argomenti di ' . $artist['display_name'];
+    $html = paItaliaBlogHead($artist, $slug, $title, 'Tutti gli argomenti trattati da ' . $artist['display_name'] . ' su ' . siteName() . '.', $pageUrl, 'blog');
+    ob_start(); ?>
+  <section class="pa-cat-hero"><div class="container"><div class="pa-cat-card">
+    <?= paItaliaBreadcrumb($slug, ['Blog' => '/' . $slug . '/blog'], 'Argomenti') ?>
+    <h1 class="h2 mb-2">Argomenti</h1>
+    <p class="text-secondary mb-0">Gli argomenti dei contenuti di <?= e($artist['display_name']) ?>: scegline uno per vedere gli articoli.</p>
+  </div></div></section>
+  <?php if (!$cats): ?>
+    <div class="container py-5"><p class="text-secondary">Nessun argomento ancora.</p></div>
+  <?php else: ?>
+    <?php if ($evidence): ?>
+    <section class="container pt-5 pb-4">
+      <h2 class="h3 mb-4">In evidenza</h2>
+      <div class="row g-4"><?php foreach ($evidence as $c) { echo paItaliaListCard($cardFor($c)); } ?></div>
+    </section>
+    <?php endif; ?>
+    <section class="bg-grey-card py-5">
+      <div class="container">
+        <h2 class="h3 border-bottom pb-2 mb-4">Esplora per argomento</h2>
+        <div class="row g-4"><?php foreach ($byName as $c) { echo paItaliaListCard($cardFor($c)); } ?></div>
+      </div>
+    </section>
+  <?php endif; ?>
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
