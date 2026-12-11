@@ -201,6 +201,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-carousel { position: relative; }
   .pa-track { scrollbar-width: none; -ms-overflow-style: none; }
   .pa-track::-webkit-scrollbar { display: none; }
+  .pa-track { cursor: grab; }
+  .pa-track.is-dragging { cursor: grabbing; user-select: none; }
+  .pa-track.is-dragging a { pointer-events: none; }
   .pa-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #00402b; font-size: 28px; line-height: 1; box-shadow: 0 2px 10px rgba(0,0,0,.25); cursor: pointer; }
   .pa-arrow:hover, .pa-arrow:focus-visible { background: #e6f2ec; }
   .pa-prev { left: -8px; }
@@ -1032,6 +1035,36 @@ function renderPaItaliaHome(array $artist, string $slug): string {
         }
         root.querySelector('.pa-prev').addEventListener('click', function () { step(-1); });
         root.querySelector('.pa-next').addEventListener('click', function () { step(1); });
+        // Trascinamento col mouse (tasto sinistro): si tiene premuto e si scorre a sinistra o a destra.
+        var drag = null, moved = false;
+        track.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          drag = { x: e.clientX, left: track.scrollLeft };
+          moved = false;
+          track.style.scrollBehavior = 'auto';
+          track.style.scrollSnapType = 'none';
+          track.classList.add('is-dragging');
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!drag) return;
+          var dx = e.clientX - drag.x;
+          if (Math.abs(dx) > 4) moved = true;
+          track.scrollLeft = drag.left - dx;
+        });
+        function endDrag() {
+          if (!drag) return;
+          drag = null;
+          track.classList.remove('is-dragging');
+          track.style.scrollBehavior = '';
+          track.style.scrollSnapType = '';
+        }
+        window.addEventListener('mouseup', endDrag);
+        track.addEventListener('mouseleave', endDrag);
+        // Dopo un trascinamento il rilascio non deve aprire il link della card.
+        track.addEventListener('click', function (e) {
+          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+        track.addEventListener('dragstart', function (e) { e.preventDefault(); });
       })();
       </script>
     </div>
