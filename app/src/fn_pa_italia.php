@@ -235,6 +235,15 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.45); display: inline-block; }
   .pa-dot:hover, .pa-dot:focus-visible { background: #fff; }
   .pa-dot-dark { background: rgba(0,0,0,.3); }
+  .pa-carousel-blog .pa-controls { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-top: 1.25rem; }
+  .pa-carousel-blog .pa-arrow { position: static; transform: none; background: #fff; color: #00402b; border: 1px solid rgba(0,0,0,.15); box-shadow: none; }
+  .pa-carousel-blog .pa-dots { margin: 0; }
+  .pa-slide-blog { flex: 0 0 min(720px, 92%); padding: 0; overflow: hidden; }
+  .pa-split { display: flex; height: 100%; min-height: 280px; }
+  .pa-split-img { flex: 0 0 42%; display: block; }
+  .pa-split-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pa-split-body { flex: 1; padding: 1.5rem; display: flex; flex-direction: column; }
+  @media (max-width: 575.98px) { .pa-split-img { flex-basis: 38%; } .pa-split-body { padding: 1rem; } }
   .pa-dot-dark:hover, .pa-dot-dark:focus-visible { background: #00402b; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
@@ -1097,30 +1106,33 @@ function renderPaItaliaHome(array $artist, string $slug): string {
         <a class="read-more" href="<?= e('/' . $slug . '/blog') ?>"><span class="text">Tutto il blog</span></a>
       </div>
       <div class="pa-carousel pa-carousel-blog">
-        <button type="button" class="pa-arrow pa-prev" aria-label="Articoli precedenti"><span aria-hidden="true">&#8249;</span></button>
-        <button type="button" class="pa-arrow pa-next" aria-label="Articoli successivi"><span aria-hidden="true">&#8250;</span></button>
         <div class="pa-track" role="list">
           <?php foreach ($latestPosts as $i => $lp): ?>
             <article class="pa-slide pa-slide-blog" id="pa-blog-<?= $i + 1 ?>" role="listitem">
-              <?php if (!empty($lp['cover_path'])): ?>
-                <a href="<?= e(blogPostUrl($slug, $lp)) ?>" class="d-block mb-3"><img src="<?= e(paItaliaSrc((string) $lp['cover_path'])) ?>" alt="" loading="lazy" class="w-100 rounded" style="aspect-ratio:16/10;object-fit:cover;"></a>
-              <?php endif; ?>
-              <p class="small text-uppercase fw-semibold mb-1"><?= e(formatItalianDate($lp['published_at'], $artist)) ?></p>
-              <h3 class="h5 mb-2"><a class="text-decoration-none" href="<?= e(blogPostUrl($slug, $lp)) ?>"><?= e(paItaliaExcerpt((string) $lp['title'], 110)) ?></a></h3>
-              <p class="small text-secondary mb-3"><?= e(paItaliaExcerpt((string) ($lp['excerpt'] ?: $lp['content']), 120)) ?></p>
-              <a class="read-more" href="<?= e(blogPostUrl($slug, $lp)) ?>">Leggi l'articolo</a>
+              <div class="pa-split">
+                <?php if (!empty($lp['cover_path'])): ?>
+                  <a class="pa-split-img" href="<?= e(blogPostUrl($slug, $lp)) ?>"><img src="<?= e(paItaliaSrc((string) $lp['cover_path'])) ?>" alt="" loading="lazy"></a>
+                <?php endif; ?>
+                <div class="pa-split-body">
+                  <p class="small text-uppercase fw-semibold mb-1"><?= e(formatItalianDate($lp['published_at'], $artist)) ?></p>
+                  <h3 class="h5 mb-2"><a class="text-decoration-none" href="<?= e(blogPostUrl($slug, $lp)) ?>"><?= e(paItaliaExcerpt((string) $lp['title'], 110)) ?></a></h3>
+                  <p class="small text-secondary mb-3"><?= e(paItaliaExcerpt((string) ($lp['excerpt'] ?: $lp['content']), 120)) ?></p>
+                  <a class="read-more mt-auto" href="<?= e(blogPostUrl($slug, $lp)) ?>">Leggi l'articolo</a>
+                </div>
+              </div>
             </article>
           <?php endforeach; ?>
         </div>
+        <div class="pa-controls">
+          <button type="button" class="pa-arrow pa-prev" aria-label="Articoli precedenti"><span aria-hidden="true">&#8249;</span></button>
+          <nav class="pa-dots" aria-label="Scorri gli ultimi articoli">
+            <?php foreach ($latestPosts as $i => $lp): ?>
+              <a class="pa-dot pa-dot-dark" href="#pa-blog-<?= $i + 1 ?>" aria-label="Articolo <?= $i + 1 ?>"></a>
+            <?php endforeach; ?>
+          </nav>
+          <button type="button" class="pa-arrow pa-next" aria-label="Articoli successivi"><span aria-hidden="true">&#8250;</span></button>
+        </div>
       </div>
-      <?php if (count($latestPosts) > 1): ?>
-        <nav class="pa-dots mt-3" aria-label="Scorri gli ultimi articoli">
-          <?php foreach ($latestPosts as $i => $lp): ?>
-            <a class="pa-dot pa-dot-dark" href="#pa-blog-<?= $i + 1 ?>" aria-label="Articolo <?= $i + 1 ?>"></a>
-          <?php endforeach; ?>
-        </nav>
-      <?php endif; ?>
-    </div>
   </section>
 <?php endif; ?>
 
