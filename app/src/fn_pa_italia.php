@@ -925,6 +925,7 @@ function renderPaItaliaEventDetail(array $artist, string $slug, array $event, ?s
         <?php if (!empty($event['ticket_url'])): ?>
           <p><a class="btn btn-primary" href="<?= e($event['ticket_url']) ?>" target="_blank" rel="noopener">Biglietti</a></p>
         <?php endif; ?>
+        <?= renderAddToCalendarLinks($event, $slug, $artist, 'btn btn-outline-primary me-2 mb-2') ?>
         <?php if (!empty($event['accepts_reservations'])): ?>
           <div class="alert alert-warning" role="status">Questo evento accetta prenotazioni: il modulo è disponibile nella <a href="<?= e('/' . $slug . '/eventi/' . (int) $event['id'] . '?classic=1') ?>">versione standard della pagina</a>.</div>
         <?php endif; ?>
