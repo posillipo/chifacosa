@@ -65,19 +65,21 @@ function paItaliaExcerpt(?string $text, int $length = 160): string {
 }
 
 function paItaliaNavItems(array $artist, string $slug): array {
-    $uid = (int) $artist['id'];
-    $hiddenKeys = getHiddenNavKeys($uid);
-    $isBandOrLabel = in_array($artist['account_type'] ?? 'band', ['band', 'label'], true);
+    // Voci del menu: Home, poi le sezioni attive del profilo nell'ordine richiesto. Le sezioni (e il Menu
+    // di Navigazione) sono le stesse degli altri temi: se un modulo non ha contenuti o è nascosto, non compare.
+    $sections = [];
+    foreach (getPopulatedProfileSectionLinks(['id' => (int) $artist['id'], 'slug' => $slug, 'account_type' => $artist['account_type'] ?? 'band']) as $sec) {
+        $sections[$sec['ref']] = $sec;
+    }
+    $labels = ['timeline' => 'Timeline', 'blog' => 'Blog', 'video' => 'Video', 'foto' => 'Album', 'cheamo' => 'Che Amo', 'eventi' => 'Eventi', 'youtube' => 'YouTube', 'spotify' => 'Spotify', 'servizi' => 'Servizi'];
     $items = ['home' => ['label' => 'Home', 'url' => '/' . $slug]];
-    $items['blog'] = ['label' => 'Blog', 'url' => '/' . $slug . '/blog'];
-    if (!in_array('timeline', $hiddenKeys, true)) {
-        $items['timeline'] = ['label' => 'Timeline', 'url' => '/' . $slug . '/timeline'];
-    }
-    if (!in_array('cheamo', $hiddenKeys, true)) {
-        $items['cheamo'] = ['label' => 'Che Amo', 'url' => '/' . $slug . '/che-amo'];
-    }
-    if ($isBandOrLabel && !in_array('eventi', $hiddenKeys, true)) {
-        $items['eventi'] = ['label' => 'Eventi', 'url' => '/' . $slug . '/eventi'];
+    $order = ['timeline', 'blog', 'video', 'foto', 'cheamo', 'eventi', 'youtube', 'spotify', 'servizi'];
+    foreach ($order as $ref) {
+        if ($ref === 'blog') {
+            $items['blog'] = ['label' => 'Blog', 'url' => '/' . $slug . '/blog'];
+        } elseif (isset($sections[$ref])) {
+            $items[$ref] = ['label' => $labels[$ref], 'url' => $sections[$ref]['url']];
+        }
     }
     $items['contatti'] = ['label' => 'Contatti', 'url' => '/' . $slug . '/contatti'];
     return $items;
@@ -210,6 +212,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   /* Contrasto: testo bianco sui riquadri colorati e sulle voci attive della testata */
   .card[class*="card-bg-"], .card[class*="card-bg-"] *, .card[class*="card-bg-"] a { color: #fff !important; }
   .it-header-navbar-wrapper .nav-link.active, .it-header-navbar-wrapper .nav-link.active span { color: #fff !important; }
+  .it-header-navbar-wrapper .navbar-nav { flex-wrap: wrap; justify-content: flex-start; }
+  .it-header-navbar-wrapper .navbar-nav .nav-link { padding: .5rem .55rem; font-size: .95rem; white-space: nowrap; }
+  .it-header-navbar-wrapper .nav-link { white-space: nowrap; }
   .it-footer-main, .it-footer-main a { color: #fff; }
   .pa-cat-hero { background: var(--pa-accent, #007a52); padding: 2.5rem 0 5rem; }
   .pa-cat-card { background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.12); padding: 2rem; margin-bottom: -4.5rem; position: relative; z-index: 1; }
@@ -342,15 +347,6 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                       <?php endforeach; ?>
                     </ul>
                   </nav>
-                  <?php $secondary = paItaliaActionLinks($artist); if ($secondary): ?>
-                  <nav aria-label="Secondaria">
-                    <ul class="navbar-nav navbar-secondary">
-                      <?php foreach (array_slice($secondary, 0, 4) as $lk): ?>
-                        <li class="nav-item"><a class="nav-link" href="<?= e($lk['url']) ?>" target="_blank" rel="noopener"><span><?= e($lk['label']) ?></span></a></li>
-                      <?php endforeach; ?>
-                    </ul>
-                  </nav>
-                  <?php endif; ?>
                 </div>
               </div>
             </div>
