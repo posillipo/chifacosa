@@ -19,7 +19,7 @@ if (!$artist) {
 
 $isAdminLte = adminLteFamilyTheme($artist);
 // Filtro di ricerca (parola chiave + categorie): solo tema AdminLTE, validato su questo artista.
-$isPaItalia = ($artist['page_theme'] ?? 'colorful') === 'pa-italia';
+$isPaItalia = isPaItalia($artist['page_theme'] ?? 'colorful');
 $filter = ($isAdminLte || $isPaItalia) ? blogFilterFromRequest((int) $artist['id'], $_GET) : ['q' => '', 'cats' => [], 'tag' => ''];
 [$filterSql, $filterParams] = blogFilterSql($filter);
 $stmt = getDB()->prepare('SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql . ' ORDER BY published_at DESC' . ($isAdminLte ? ' LIMIT 20' : ($isPaItalia ? ' LIMIT 12' : '')));
@@ -33,7 +33,7 @@ if ($isAdminLte && ($filter['q'] !== '' || $filter['cats'] || $filter['tag'] !==
 }
 
 // Tema "PA Italia": elenco del Blog con card istituzionali (vedi fn_pa_italia.php).
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaBlogIndex($artist, $userSlug, $posts, $filter);
     exit;
 }

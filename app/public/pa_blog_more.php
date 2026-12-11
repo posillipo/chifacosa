@@ -17,7 +17,7 @@ $stmt = getDB()->prepare('SELECT u.id, u.slug, u.account_type, p.display_name, p
 $stmt->execute([$slug]);
 $artist = $stmt->fetch();
 
-if (!$artist || ($artist['page_theme'] ?? '') !== 'pa-italia') {
+if (!$artist || !isPaItalia($artist['page_theme'] ?? '')) {
     http_response_code(404);
     echo json_encode(['html' => '', 'count' => 0]);
     exit;

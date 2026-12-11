@@ -255,7 +255,7 @@ if (($artist['page_theme'] ?? 'colorful') === 'adminlte-profile') {
     exit;
 }
 
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     $links = (!empty($cfg['external_label']) && $externalUrl) ? [[$cfg['external_label'], $externalUrl]] : [];
     echo renderPaItaliaItemPage($artist, $slug, ['id' => $itemId, 'title' => $name, 'back_label' => $cfg['label'], 'back_url' => '/' . $slug . '/' . $cfg['list_url_segment'], 'image' => $image, 'subtitle' => $kind === 'album' ? (string) ($item['album_artist_name'] ?? '') : '', 'date' => publishedAtLabel($item['publish_at'], $item['created_at'], $artist), 'note' => $note, 'links' => $links, 'canonical' => '/' . $slug . '/' . $cfg['list_url_segment'] . '/' . $itemId, 'description' => $note !== '' ? $note : $name]);
     exit;

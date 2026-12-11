@@ -73,6 +73,7 @@ $themePickerBackgrounds = [
     'adminlte-profile' => 'linear-gradient(160deg, #f4f6f9 0%, #e9ecef 100%)',
     'backstage' => 'linear-gradient(160deg, #fdf7ea 0%, #f0e2c4 100%)',
     'pa-italia' => 'linear-gradient(160deg, #0059b3 0%, #0066cc 100%)',
+    'pa-italia-myband' => 'linear-gradient(160deg, #1f1f1f 0%, #333333 55%, #e8141a 100%)',
     'academic' => 'linear-gradient(160deg, #ffffff 0%, #eef3f4 100%)',
 ];
 
@@ -311,7 +312,7 @@ include __DIR__ . '/../_dash_header.php';
                   </div>
                 </div>
               </div>
-            <?php elseif ($key === 'pa-italia'): ?>
+            <?php elseif (isPaItalia($key)): ?>
               <div style="background:#fff;border:1px solid #dee2e6;border-radius:6px;padding:0;margin-bottom:10px;overflow:hidden;">
                 <div style="background:#0059b3;padding:8px;display:flex;align-items:center;gap:6px;">
                   <div style="width:22px;height:22px;border-radius:50%;background:#fff;flex-shrink:0;"></div>

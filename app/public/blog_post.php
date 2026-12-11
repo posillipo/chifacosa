@@ -55,7 +55,7 @@ $artist = [
 ];
 
 // Tema "PA Italia": singolo articolo con la veste istituzionale (vedi fn_pa_italia.php).
-if (($artist['page_theme'] ?? 'colorful') === 'pa-italia') {
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaBlogPost($post, $artist, $userSlug);
     exit;
 }
