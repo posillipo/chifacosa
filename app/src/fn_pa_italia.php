@@ -198,7 +198,15 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-cover-side { width: 100%; height: auto; max-width: 100%; display: block; }
   .pa-evidence { background: var(--pa-accent, #00402b); color: #fff; }
   .pa-evidence h2 { color: #fff; }
-  .pa-track { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; padding-bottom: .5rem; }
+  .pa-carousel { position: relative; }
+  .pa-track { scrollbar-width: none; -ms-overflow-style: none; }
+  .pa-track::-webkit-scrollbar { display: none; }
+  .pa-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #00402b; font-size: 28px; line-height: 1; box-shadow: 0 2px 10px rgba(0,0,0,.25); cursor: pointer; }
+  .pa-arrow:hover, .pa-arrow:focus-visible { background: #e6f2ec; }
+  .pa-prev { left: -8px; }
+  .pa-next { right: -8px; }
+  @media (max-width: 575.98px) { .pa-prev { left: 0; } .pa-next { right: 0; } }
+  .pa-track { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: .5rem; }
   .pa-slide { flex: 0 0 min(360px, 85%); scroll-snap-align: start; background: #fff; color: #1a1a1a; border-radius: 12px; padding: 1.5rem; box-shadow: 0 6px 18px rgba(0,0,0,.2); display: flex; flex-direction: column; }
   .pa-slide .text-uppercase { color: var(--pa-accent, #00402b); }
   .pa-slide .read-more { margin-top: auto; }
@@ -968,6 +976,9 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   <section class="pa-evidence py-5" aria-labelledby="pa-evid-title">
     <div class="container">
       <h2 class="mb-4" id="pa-evid-title">Argomenti in evidenza</h2>
+      <div class="pa-carousel">
+        <button type="button" class="pa-arrow pa-prev" aria-label="Scorri indietro"><span aria-hidden="true">&#8249;</span></button>
+        <button type="button" class="pa-arrow pa-next" aria-label="Scorri avanti"><span aria-hidden="true">&#8250;</span></button>
       <div class="pa-track" role="list">
         <?php foreach ($pinned as $j => $pin): ?>
           <article class="pa-slide pa-slide-pin" id="pa-slide-p<?= $j + 1 ?>" role="listitem">
@@ -998,6 +1009,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
           </article>
         <?php endforeach; ?>
       </div>
+      </div>
       <?php if ($evidenceCount > 1): ?>
         <nav class="pa-dots mt-3" aria-label="Scorri gli argomenti e i primi piani">
           <?php foreach ($pinned as $j => $pin): ?>
@@ -1008,6 +1020,20 @@ function renderPaItaliaHome(array $artist, string $slug): string {
           <?php endforeach; ?>
         </nav>
       <?php endif; ?>
+      <script>
+      (function () {
+        var root = document.querySelector('.pa-evidence .pa-carousel');
+        if (!root) return;
+        var track = root.querySelector('.pa-track');
+        function step(dir) {
+          var slide = track.querySelector('.pa-slide');
+          var w = slide ? slide.getBoundingClientRect().width + 20 : track.clientWidth;
+          track.scrollBy({ left: dir * w, behavior: 'smooth' });
+        }
+        root.querySelector('.pa-prev').addEventListener('click', function () { step(-1); });
+        root.querySelector('.pa-next').addEventListener('click', function () { step(1); });
+      })();
+      </script>
     </div>
   </section>
 <?php endif; ?>
