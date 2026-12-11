@@ -2,7 +2,7 @@
 (function () {
   var apiUrl = '/api_social_queue_action.php';
   function apiPost(payload) {
-    return fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
+    return fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]')||{}).content||'' }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
   }
 
   var dlg = document.getElementById('sq-dlg');

@@ -18,13 +18,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // ma il codice viene generato e inviato solo se l'account esiste davvero.
     if ($u) {
         $code = (string) random_int(100000, 999999);
-        // otp_attempts riparte da zero a ogni nuovo codice: un codice appena richiesto ha sempre
-        // il numero massimo di tentativi a disposizione, vedi login_otp_verify.php.
-        $stmt = getDB()->prepare('UPDATE users SET otp_code = ?, otp_expires_at = DATE_ADD(NOW(), INTERVAL 10 MINUTE), otp_attempts = 0 WHERE id = ?');
+        // Limite di richieste: almeno 60 secondi tra un codice e il successivo, e al massimo 5 codici all'ora.
+        // Il controllo avviene nello stesso UPDATE, sul database: se la richiesta non è ammessa nessun codice
+        // viene cambiato e nessuna email parte. La risposta resta identica, per non rivelare nulla.
+        // otp_attempts riparte da zero solo quando il codice viene davvero emesso.
+        $stmt = getDB()->prepare(
+            'UPDATE users SET otp_code = ?, otp_expires_at = DATE_ADD(NOW(), INTERVAL 10 MINUTE), otp_attempts = 0,
+             otp_sent_count = IF(otp_sent_window IS NULL OR otp_sent_window < NOW() - INTERVAL 1 HOUR, 1, otp_sent_count + 1),
+             otp_sent_window = IF(otp_sent_window IS NULL OR otp_sent_window < NOW() - INTERVAL 1 HOUR, NOW(), otp_sent_window),
+             otp_last_sent = NOW()
+             WHERE id = ? AND (otp_last_sent IS NULL OR otp_last_sent < NOW() - INTERVAL 60 SECOND)
+             AND (otp_sent_window IS NULL OR otp_sent_window < NOW() - INTERVAL 1 HOUR OR otp_sent_count < 5)');
         $stmt->execute([$code, $u['id']]);
+        $emissione = $stmt->rowCount() > 0;
 
         $cfg = getSmtpConfig();
-        if ($cfg['host']) {
+        if ($emissione && $cfg['host']) {
             $mailer = new SimpleSmtpMailer($cfg['host'], $cfg['port'], $cfg['user'], $cfg['pass'], $cfg['secure'], $cfg['verifyCert']);
             $body = "Ciao,\n\nIl tuo codice di accesso a " . siteName() . " è: {$code}\n\nScade tra 10 minuti. Se non hai richiesto tu l'accesso, ignora questa email.";
             $mailer->send($cfg['from'], $cfg['fromName'], $email, $u['display_name'] ?? $email, 'Il tuo codice di accesso a ' . siteName(), $body);

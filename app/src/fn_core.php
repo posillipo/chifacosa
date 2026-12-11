@@ -289,3 +289,17 @@ function isSafePublicUrl(string $url): bool {
     }
     return true;
 }
+
+
+// Parsing rigoroso di una data locale (Y-m-d\TH:i o Y-m-d H:i [:s]): accetta solo date che, riformattate,
+// tornano identiche all'input. Evita che un giorno impossibile (es. 31 febbraio) venga normalizzato in silenzio.
+function cfcStrictDateTime(string $s): ?DateTime {
+    foreach (['Y-m-d\TH:i', 'Y-m-d H:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i:s'] as $fmt) {
+        $dt = DateTime::createFromFormat($fmt, $s);
+        $err = DateTime::getLastErrors();
+        if ($dt && ($err === false || ($err['warning_count'] === 0 && $err['error_count'] === 0)) && $dt->format($fmt) === $s) {
+            return $dt;
+        }
+    }
+    return null;
+}

@@ -238,6 +238,7 @@ if ($actingAsId) {
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script>
 </head>
 <body class="<?= e($dashTheme) ?> has-dash-side has-dash-right">
+<meta name="csrf-token" content="<?= e(csrfToken()) ?>">
 <div class="navbar navbar-dash-sticky">
   <div style="display:flex;align-items:center;gap:14px;">
     <button type="button" id="dash-side-toggle" class="dash-side-toggle" title="Menu" aria-label="Apri il menu" aria-controls="dash-side" aria-expanded="false">
@@ -657,7 +658,7 @@ echo renderDashRight([
     statusEl.textContent = '';
     fetch('/api_social_queue_action.php', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]')||{}).content||'' },
       body: JSON.stringify({
         action: 'enqueue',
         type: _pending.type,
