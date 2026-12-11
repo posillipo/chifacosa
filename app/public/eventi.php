@@ -46,7 +46,7 @@ $events = $events->fetchAll();
 // Eventi già passati della stessa provincia: spariscono dall'elenco principale appena scaduti,
 // ma restano consultabili sotto un separatore solo quando si sta filtrando per provincia.
 $expiredEvents = [];
-if ($isAdminLte && ($provinciaFilter !== '' || $cittaFilter !== '')) {
+if (($isAdminLte || isPaItalia($artist['page_theme'] ?? 'colorful')) && ($provinciaFilter !== '' || $cittaFilter !== '')) {
     $expSql = 'SELECT * FROM events WHERE user_id=? AND event_date < NOW() AND is_perpetual = 0 AND (publish_at IS NULL OR publish_at <= NOW())';
     $expParams = [$artist['id']];
     if ($provinciaFilter !== '') { $expSql .= ' AND provincia = ?'; $expParams[] = $provinciaFilter; }
@@ -58,7 +58,8 @@ if ($isAdminLte && ($provinciaFilter !== '' || $cittaFilter !== '')) {
 
 // Tema "PA Italia": elenco eventi con card istituzionali (vedi fn_pa_italia.php).
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
-    echo renderPaItaliaEventsPage($artist, $slug, $events);
+    require_once __DIR__ . '/../src/event_geo.php';
+    echo renderPaItaliaEventsPage($artist, $slug, $events, $provinciaFilter !== '' ? $provinciaFilter : null, $cittaFilter, $expiredEvents, eventMapPoints((int) $artist['id'], $artist, $provinciaFilter !== '' ? $provinciaFilter : null, $cittaFilter !== '' ? $cittaFilter : null), eventFilterOptions((int) $artist['id']));
     exit;
 }
 
