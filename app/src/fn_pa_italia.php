@@ -1619,3 +1619,61 @@ function paItaliaHomeTitle(string $name, string $bio): string {
     $cut = ($sp !== false && $sp > 10) ? mb_substr($cut, 0, $sp) : $cut;
     return $name . ' — ' . rtrim($cut, ' ,;:-') . '…';
 }
+
+// Elenco dei video con il tema PA Italia: card con miniatura, titolo e durata.
+function renderPaItaliaVideosPage(array $artist, string $slug, array $videos): string {
+    $title = 'Video di ' . $artist['display_name'];
+    $cards = [];
+    foreach ($videos as $v) {
+        $dur = (int) ($v['duration_seconds'] ?? 0);
+        $cards[] = [
+            'url' => '/' . $slug . '/video/' . (int) $v['id'],
+            'title' => (string) $v['title'],
+            'description' => '',
+            'img' => $v['thumb_path'] ?: null,
+            'category' => $dur > 0 ? gmdate($dur >= 3600 ? 'H:i:s' : 'i:s', $dur) : 'Video',
+            'date' => '',
+            'link' => 'Guarda',
+        ];
+    }
+    $html = paItaliaBlogHead($artist, $slug, $title, 'I video di ' . $artist['display_name'] . ' su ' . siteName() . '.', siteUrl('/' . $slug . '/video'), 'home');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], 'Video') ?>
+    <h1 class="h2 mb-4">Video</h1>
+    <?php if ($cards): ?>
+      <div class="row g-4"><?php foreach ($cards as $c) { echo paItaliaListCard($c); } ?></div>
+    <?php else: ?>
+      <p class="text-secondary">Nessun video ancora.</p>
+    <?php endif; ?>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
+
+// Pagina di un singolo video con il tema PA Italia: player, titolo e descrizione.
+function renderPaItaliaVideoDetailPage(array $artist, string $slug, array $video): string {
+    $title = (string) $video['title'];
+    $pageUrl = siteUrl('/' . $slug . '/video/' . (int) $video['id']);
+    $html = paItaliaBlogHead($artist, $slug, $title, paItaliaExcerpt((string) ($video['description'] ?? $title), 160), $pageUrl, 'home', !empty($video['thumb_path']) ? paItaliaSrc((string) $video['thumb_path'], true) : '');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, ['Video' => '/' . $slug . '/video'], $title) ?>
+    <div class="row g-4 mt-1">
+      <div class="col-lg-8">
+        <?php if (!empty($video['video_path'])): ?>
+          <video class="w-100 rounded" controls preload="metadata" <?= !empty($video['thumb_path']) ? 'poster="' . e(paItaliaSrc((string) $video['thumb_path'])) . '"' : '' ?>>
+            <source src="<?= e(paItaliaSrc((string) $video['video_path'])) ?>" type="<?= e((string) ($video['mime_type'] ?: 'video/mp4')) ?>">
+          </video>
+        <?php endif; ?>
+      </div>
+      <div class="col-lg-4">
+        <h1 class="h3 mb-3"><?= e($title) ?></h1>
+        <?php if (!empty($video['description'])): ?><div class="fs-6 lh-lg"><?= nl2br(e((string) $video['description'])) ?></div><?php endif; ?>
+        <a class="btn btn-outline-primary mt-4" href="<?= e('/' . $slug . '/video') ?>">Tutti i video</a>
+      </div>
+    </div>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
+}
