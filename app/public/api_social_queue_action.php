@@ -24,6 +24,13 @@ if (!$user) {
 $profile = getActingProfile($user);
 
 $body = json_decode(file_get_contents('php://input'), true);
+// CSRF: il token arriva nell'header X-CSRF-Token (o nel corpo) e deve coincidere con quello di sessione.
+$sentCsrf = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($body['csrf'] ?? ''));
+if ($sentCsrf === '' || !isset($_SESSION['csrf']) || !hash_equals((string) $_SESSION['csrf'], $sentCsrf)) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'error' => 'Richiesta non valida (CSRF)']);
+    exit;
+}
 if (!$body || !isset($body['action'])) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Payload mancante']);
@@ -53,7 +60,7 @@ if ($action === 'enqueue') {
     }
     // Validate/parse scheduled_for
     if ($scheduledFor) {
-        $dt = DateTime::createFromFormat('Y-m-d\TH:i', $scheduledFor) ?: DateTime::createFromFormat('Y-m-d H:i', $scheduledFor);
+        $dt = cfcStrictDateTime((string) $scheduledFor);
         $scheduledFor = $dt ? $dt->format('Y-m-d H:i:s') : null;
     }
     // Avoid duplicate: if same content is already pending/processing, skip
@@ -114,7 +121,7 @@ if ($action === 'reschedule') {
     $id = (int) ($body['id'] ?? 0);
     $scheduledFor = $body['scheduled_for'] ?? null;
     if ($scheduledFor) {
-        $dt = DateTime::createFromFormat('Y-m-d\TH:i', $scheduledFor) ?: DateTime::createFromFormat('Y-m-d H:i', $scheduledFor);
+        $dt = cfcStrictDateTime((string) $scheduledFor);
         $scheduledFor = $dt ? $dt->format('Y-m-d H:i:s') : null;
     }
     $stmt = getDB()->prepare(

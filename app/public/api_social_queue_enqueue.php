@@ -62,10 +62,7 @@ if (!$contentType || !$contentId) {
 
 // Parse and normalize scheduled_for
 if ($scheduledFor) {
-    $dt = DateTime::createFromFormat('Y-m-d\TH:i', $scheduledFor)
-       ?: DateTime::createFromFormat('Y-m-d H:i', $scheduledFor)
-       ?: DateTime::createFromFormat('Y-m-d\TH:i:s', $scheduledFor)
-       ?: DateTime::createFromFormat('Y-m-d H:i:s', $scheduledFor);
+    $dt = cfcStrictDateTime((string) $scheduledFor);
     if (!$dt) {
         // ISO 8601 con fuso orario (es. 2026-10-31T09:00:00+01:00): convertito nel fuso del server.
         try {
