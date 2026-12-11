@@ -196,6 +196,15 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-cat-card { background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.12); padding: 2rem; margin-bottom: -4.5rem; position: relative; z-index: 1; }
   .pa-cat-card .breadcrumb { font-size: .875rem; }
   .pa-cover-side { width: 100%; height: auto; max-width: 100%; display: block; }
+  .pa-evidence { background: var(--pa-accent, #00402b); color: #fff; }
+  .pa-evidence h2 { color: #fff; }
+  .pa-track { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; padding-bottom: .5rem; }
+  .pa-slide { flex: 0 0 min(360px, 85%); scroll-snap-align: start; background: #fff; color: #1a1a1a; border-radius: 12px; padding: 1.5rem; box-shadow: 0 6px 18px rgba(0,0,0,.2); display: flex; flex-direction: column; }
+  .pa-slide .text-uppercase { color: var(--pa-accent, #00402b); }
+  .pa-slide .read-more { margin-top: auto; }
+  .pa-dots { display: flex; justify-content: center; gap: .5rem; }
+  .pa-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.45); display: inline-block; }
+  .pa-dot:hover, .pa-dot:focus-visible { background: #fff; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
@@ -877,7 +886,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     $q->execute([$uid]);
     $events = $q->fetchAll();
 
-    $q = getDB()->prepare('SELECT c.id, c.name, COUNT(pc.post_id) AS n FROM blog_categories c JOIN blog_post_categories pc ON pc.category_id = c.id JOIN blog_posts b ON b.id = pc.post_id WHERE c.user_id=? AND b.published_at <= NOW() GROUP BY c.id, c.name ORDER BY n DESC, c.name ASC LIMIT 3');
+    $q = getDB()->prepare('SELECT c.id, c.name, COUNT(pc.post_id) AS n FROM blog_categories c JOIN blog_post_categories pc ON pc.category_id = c.id JOIN blog_posts b ON b.id = pc.post_id WHERE c.user_id=? AND b.published_at <= NOW() GROUP BY c.id, c.name ORDER BY n DESC, c.name ASC LIMIT 6');
     $q->execute([$uid]);
     $topCats = $q->fetchAll();
 
@@ -954,32 +963,35 @@ function renderPaItaliaHome(array $artist, string $slug): string {
 <?php endif; ?>
 
 <?php if ($topCats): ?>
-  <section class="evidence-section py-5 pb-lg-80 position-relative">
+  <section class="pa-evidence py-5" aria-labelledby="pa-evid-title">
     <div class="container">
-      <h2 class="mb-4">Argomenti in evidenza</h2>
-      <div class="card-wrapper card-teaser-wrapper card-teaser-wrapper-equal card-teaser-block-3">
-        <?php foreach ($topCats as $c):
+      <h2 class="mb-4" id="pa-evid-title">Argomenti in evidenza</h2>
+      <div class="pa-track" role="list">
+        <?php foreach ($topCats as $i => $c):
           $q = getDB()->prepare('SELECT b.title, b.slug, b.published_at, b.user_id FROM blog_posts b JOIN blog_post_categories pc ON pc.post_id = b.id WHERE pc.category_id = ? AND b.user_id = ? AND b.published_at <= NOW() ORDER BY b.published_at DESC LIMIT 3');
           $q->execute([(int) $c['id'], $uid]);
           $catPosts = $q->fetchAll(); ?>
-          <div class="card card-teaser no-after rounded shadow-sm border border-light">
-            <div class="card-body pb-5">
-              <h3 class="card-title"><?= e($c['name']) ?></h3>
-              <p class="card-text pb-3"><?= (int) $c['n'] ?> articoli</p>
-              <?php if ($catPosts): ?>
-              <div class="link-list-wrapper mt-4">
-                <ul class="link-list">
-                  <?php foreach ($catPosts as $cp): ?>
-                    <li><a class="list-item active icon-left mb-2" href="<?= e(blogPostUrl($slug, $cp)) ?>"><span class="text-success"><?= e(paItaliaExcerpt($cp['title'], 90)) ?></span></a></li>
-                  <?php endforeach; ?>
-                </ul>
-              </div>
-              <?php endif; ?>
-            </div>
-            <a class="read-more pt-0" href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $c['id']) ?>"><span class="text">Esplora argomento</span><svg class="icon ms-0"><use xlink:href="/assets/themes/comuni/svg/sprites.svg#it-arrow-right"></use></svg></a>
-          </div>
+          <article class="pa-slide" id="pa-slide-<?= $i + 1 ?>" role="listitem">
+            <p class="small text-uppercase fw-semibold mb-1"><?= (int) $c['n'] ?> <?= (int) $c['n'] === 1 ? 'articolo' : 'articoli' ?></p>
+            <h3 class="h4 mb-3"><a class="text-decoration-none" href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $c['id']) ?>"><?= e($c['name']) ?></a></h3>
+            <?php if ($catPosts): ?>
+              <ul class="list-unstyled mb-3">
+                <?php foreach ($catPosts as $cp): ?>
+                  <li class="border-top py-2"><a class="text-decoration-none" href="<?= e(blogPostUrl($slug, $cp)) ?>"><?= e(paItaliaExcerpt($cp['title'], 90)) ?></a></li>
+                <?php endforeach; ?>
+              </ul>
+            <?php endif; ?>
+            <a class="read-more" href="<?= e('/' . $slug . '/blog?cat[]=' . (int) $c['id']) ?>">Esplora argomento</a>
+          </article>
         <?php endforeach; ?>
       </div>
+      <?php if (count($topCats) > 1): ?>
+        <nav class="pa-dots mt-3" aria-label="Scorri gli argomenti">
+          <?php foreach ($topCats as $i => $c): ?>
+            <a class="pa-dot" href="#pa-slide-<?= $i + 1 ?>" aria-label="Argomento <?= $i + 1 ?>: <?= e($c['name']) ?>"></a>
+          <?php endforeach; ?>
+        </nav>
+      <?php endif; ?>
     </div>
   </section>
 <?php endif; ?>
