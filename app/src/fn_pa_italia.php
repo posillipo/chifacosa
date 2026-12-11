@@ -846,15 +846,17 @@ function renderPaItaliaTimelinePage(array $artist, string $slug): string {
 }
 
 // Elenco eventi (prossimi).
-function renderPaItaliaEventsPage(array $artist, string $slug, array $events): string {
+function renderPaItaliaEventsPage(array $artist, string $slug, array $events, ?string $provinciaFilter = null, string $cittaFilter = '', array $expiredEvents = [], array $mapPoints = [], array $filterOptions = []): string {
     $pageUrl = siteUrl('/' . $slug . '/eventi');
     $title = 'Eventi di ' . $artist['display_name'];
     $description = 'I prossimi eventi di ' . $artist['display_name'] . ' su ' . siteName() . '.';
-    $cards = [];
-    foreach ($events as $ev) {
+    $prov = (string) $provinciaFilter;
+    $filtered = $prov !== '' || $cittaFilter !== '';
+    $label = trim(($cittaFilter !== '' ? $cittaFilter : '') . ($cittaFilter !== '' && $prov !== '' ? ' · ' : '') . ($prov !== '' ? 'provincia di ' . $prov : ''));
+    $toCard = function (array $ev) use ($slug, $artist): array {
         $place = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['city'] ? ', ' : '') . ($ev['city'] ?: ''));
         $schedule = eventScheduleLabel($ev['recurrence'] ?? 'none', (bool) ($ev['is_perpetual'] ?? false));
-        $cards[] = [
+        return [
             'url' => '/' . $slug . '/eventi/' . (int) $ev['id'],
             'title' => $ev['title'],
             'description' => trim($place . ($place !== '' && $schedule ? ' · ' : '') . ($schedule ?: '')),
@@ -863,10 +865,33 @@ function renderPaItaliaEventsPage(array $artist, string $slug, array $events): s
             'date' => formatItalianDate($ev['event_date'], $artist),
             'link' => 'Dettagli evento',
         ];
-    }
-    return paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'eventi')
-        . paItaliaListPage($slug, $title, 'Eventi', $cards, 'Nessun evento in programma.')
-        . paItaliaBlogFoot($artist, $slug);
+    };
+    $html = paItaliaBlogHead($artist, $slug, $title, $description, $pageUrl, 'eventi');
+    ob_start(); ?>
+  <div class="container p-3 p-md-4">
+    <?= paItaliaBreadcrumb($slug, [], 'Eventi') ?>
+    <h1 class="h2 mb-4">Eventi<?php if ($label !== ''): ?> <span class="fw-normal text-secondary fs-5">— <?= e($label) ?></span><?php endif; ?></h1>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <?= renderAdminLteEventiFilterCard($slug, $prov, $cittaFilter, $filterOptions) ?>
+        <?php if (!$events): ?>
+          <p class="text-secondary"><?= $filtered ? 'Nessun evento con questi filtri.' : 'Nessun evento in programma al momento.' ?></p>
+        <?php else: ?>
+          <div class="row g-4"><?php foreach ($events as $ev) { echo paItaliaListCard($toCard($ev)); } ?></div>
+        <?php endif; ?>
+        <?php if ($filtered && $expiredEvents): ?>
+          <hr class="my-4">
+          <h2 class="h5 text-secondary mb-3">Eventi scaduti</h2>
+          <div class="row g-4" style="opacity:.65;"><?php foreach ($expiredEvents as $ev) { echo paItaliaListCard($toCard($ev)); } ?></div>
+        <?php endif; ?>
+      </div>
+      <div class="col-lg-5">
+        <?= renderAdminLteEventiMapCard($mapPoints, $slug, count($events)) ?>
+      </div>
+    </div>
+  </div>
+<?php
+    return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
 
 // Dettaglio evento. Il modulo di prenotazione non è ancora in questa veste: se l'evento accetta
