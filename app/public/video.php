@@ -23,6 +23,11 @@ $stmt = getDB()->prepare("SELECT * FROM videos WHERE user_id=? AND is_public = 1
 $stmt->execute([$artist['id']]);
 $videos = $stmt->fetchAll();
 
+if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
+    echo renderPaItaliaVideosPage($artist, $slug, $videos);
+    exit;
+}
+
 if (adminLteFamilyTheme($artist)) {
     echo renderAdminLteVideosPage($artist, $slug, $videos);
     exit;
