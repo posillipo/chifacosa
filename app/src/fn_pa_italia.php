@@ -203,7 +203,6 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-track::-webkit-scrollbar { display: none; }
   .pa-track { cursor: grab; }
   .pa-track.is-dragging { cursor: grabbing; user-select: none; }
-  .pa-track.is-dragging a { pointer-events: none; }
   .pa-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #00402b; font-size: 28px; line-height: 1; box-shadow: 0 2px 10px rgba(0,0,0,.25); cursor: pointer; }
   .pa-arrow:hover, .pa-arrow:focus-visible { background: #e6f2ec; }
   .pa-prev { left: -8px; }
