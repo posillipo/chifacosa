@@ -889,6 +889,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     $q = getDB()->prepare('SELECT c.id, c.name, COUNT(pc.post_id) AS n FROM blog_categories c JOIN blog_post_categories pc ON pc.category_id = c.id JOIN blog_posts b ON b.id = pc.post_id WHERE c.user_id=? AND b.published_at <= NOW() GROUP BY c.id, c.name ORDER BY n DESC, c.name ASC LIMIT 6');
     $q->execute([$uid]);
     $topCats = $q->fetchAll();
+    $pinned = getPinnedItemsForUser($uid);
 
     $actions = paItaliaActionLinks($artist);
     $timeline = array_values(array_filter(getTimelineFeedForUsers([$uid], 10, 0), fn($it) => $it['tipo'] !== 'blog'));
@@ -962,11 +963,23 @@ function renderPaItaliaHome(array $artist, string $slug): string {
   </section>
 <?php endif; ?>
 
-<?php if ($topCats): ?>
+<?php $evidenceCount = count($pinned) + count($topCats); ?>
+<?php if ($evidenceCount): ?>
   <section class="pa-evidence py-5" aria-labelledby="pa-evid-title">
     <div class="container">
       <h2 class="mb-4" id="pa-evid-title">Argomenti in evidenza</h2>
       <div class="pa-track" role="list">
+        <?php foreach ($pinned as $j => $pin): ?>
+          <article class="pa-slide pa-slide-pin" id="pa-slide-p<?= $j + 1 ?>" role="listitem">
+            <p class="small text-uppercase fw-semibold mb-1">Primo piano · <?= e(PINNABLE_CONTENT_TYPES[$pin['tipo']]['label'] ?? 'Contenuto') ?></p>
+            <?php if (!empty($pin['cover'])): ?>
+              <a href="<?= e($pin['url']) ?>" class="d-block mb-3"><img src="<?= e(paItaliaSrc((string) $pin['cover'])) ?>" alt="" loading="lazy" class="w-100 rounded" style="aspect-ratio:16/10;object-fit:cover;"></a>
+            <?php endif; ?>
+            <h3 class="h5 mb-2"><a class="text-decoration-none" href="<?= e($pin['url']) ?>"><?= e(paItaliaExcerpt((string) $pin['titolo'], 110)) ?></a></h3>
+            <?php if (!empty($pin['data'])): ?><p class="small text-secondary mb-2"><?= e(formatItalianDate($pin['data'], $artist)) ?></p><?php endif; ?>
+            <a class="read-more" href="<?= e($pin['url']) ?>">Apri</a>
+          </article>
+        <?php endforeach; ?>
         <?php foreach ($topCats as $i => $c):
           $q = getDB()->prepare('SELECT b.title, b.slug, b.published_at, b.user_id FROM blog_posts b JOIN blog_post_categories pc ON pc.post_id = b.id WHERE pc.category_id = ? AND b.user_id = ? AND b.published_at <= NOW() ORDER BY b.published_at DESC LIMIT 3');
           $q->execute([(int) $c['id'], $uid]);
@@ -985,8 +998,11 @@ function renderPaItaliaHome(array $artist, string $slug): string {
           </article>
         <?php endforeach; ?>
       </div>
-      <?php if (count($topCats) > 1): ?>
-        <nav class="pa-dots mt-3" aria-label="Scorri gli argomenti">
+      <?php if ($evidenceCount > 1): ?>
+        <nav class="pa-dots mt-3" aria-label="Scorri gli argomenti e i primi piani">
+          <?php foreach ($pinned as $j => $pin): ?>
+            <a class="pa-dot" href="#pa-slide-p<?= $j + 1 ?>" aria-label="Primo piano: <?= e($pin['titolo']) ?>"></a>
+          <?php endforeach; ?>
           <?php foreach ($topCats as $i => $c): ?>
             <a class="pa-dot" href="#pa-slide-<?= $i + 1 ?>" aria-label="Argomento <?= $i + 1 ?>: <?= e($c['name']) ?>"></a>
           <?php endforeach; ?>
