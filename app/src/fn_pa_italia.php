@@ -966,6 +966,17 @@ function renderPaItaliaHome(array $artist, string $slug): string {
     $q->execute([$uid]);
     $topCats = $q->fetchAll();
     $pinned = getPinnedItemsForUser($uid);
+    // Testo del primo elemento di Primo Piano: se è un articolo, la prima frase intera (senza troncature).
+    $pinnedSentence = '';
+    if (!empty($pinned) && $pinned[0]['tipo'] === 'blog') {
+        $pq = getDB()->prepare('SELECT excerpt, content FROM blog_posts WHERE id = ? AND user_id = ?');
+        $pq->execute([(int) $pinned[0]['id'], $uid]);
+        if ($pr = $pq->fetch()) {
+            $src = trim((string) ($pr['excerpt'] ?? '')) !== '' ? (string) $pr['excerpt'] : (string) ($pr['content'] ?? '');
+            $plain = paItaliaExcerpt($src, 5000);
+            $pinnedSentence = (string) (preg_split('/(?<=[.!?])\s/u', $plain)[0] ?? $plain);
+        }
+    }
 
     $actions = paItaliaActionLinks($artist);
     $timeline = array_values(array_filter(getTimelineFeedForUsers([$uid], 10, 0), fn($it) => $it['tipo'] !== 'blog'));
@@ -986,6 +997,7 @@ function renderPaItaliaHome(array $artist, string $slug): string {
               <a href="<?= e($hp['url']) ?>" class="text-decoration-none">
                 <h3 class="card-title"><?= e(paItaliaExcerpt((string) $hp['titolo'], 140)) ?></h3>
               </a>
+              <?php if ($pinnedSentence !== ''): ?><p class="mt-3 mb-0 lora"><?= e($pinnedSentence) ?></p><?php endif; ?>
               <a class="read-more pb-3 d-block mt-3" href="<?= e($hp['url']) ?>"><span class="text">Apri</span></a>
             </div>
           </div>
