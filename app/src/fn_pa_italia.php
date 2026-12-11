@@ -1084,6 +1084,46 @@ function renderPaItaliaHome(array $artist, string $slug): string {
 <?php endif; ?>
 
 
+<?php
+  $lq = getDB()->prepare('SELECT title, slug, excerpt, content, cover_path, published_at, user_id FROM blog_posts WHERE user_id = ? AND published_at <= NOW() ORDER BY published_at DESC LIMIT 6');
+  $lq->execute([$uid]);
+  $latestPosts = $lq->fetchAll();
+?>
+<?php if ($latestPosts): ?>
+  <section class="py-5" id="ultimi-articoli" aria-labelledby="pa-latest-title">
+    <div class="container">
+      <div class="row-title pb-3 d-flex justify-content-between align-items-end">
+        <h2 class="mb-0" id="pa-latest-title">Ultimi articoli</h2>
+        <a class="read-more" href="<?= e('/' . $slug . '/blog') ?>"><span class="text">Tutto il blog</span></a>
+      </div>
+      <div class="pa-carousel pa-carousel-blog">
+        <button type="button" class="pa-arrow pa-prev" aria-label="Articoli precedenti"><span aria-hidden="true">&#8249;</span></button>
+        <button type="button" class="pa-arrow pa-next" aria-label="Articoli successivi"><span aria-hidden="true">&#8250;</span></button>
+        <div class="pa-track" role="list">
+          <?php foreach ($latestPosts as $i => $lp): ?>
+            <article class="pa-slide pa-slide-blog" id="pa-blog-<?= $i + 1 ?>" role="listitem">
+              <?php if (!empty($lp['cover_path'])): ?>
+                <a href="<?= e(blogPostUrl($slug, $lp)) ?>" class="d-block mb-3"><img src="<?= e(paItaliaSrc((string) $lp['cover_path'])) ?>" alt="" loading="lazy" class="w-100 rounded" style="aspect-ratio:16/10;object-fit:cover;"></a>
+              <?php endif; ?>
+              <p class="small text-uppercase fw-semibold mb-1"><?= e(formatItalianDate($lp['published_at'], $artist)) ?></p>
+              <h3 class="h5 mb-2"><a class="text-decoration-none" href="<?= e(blogPostUrl($slug, $lp)) ?>"><?= e(paItaliaExcerpt((string) $lp['title'], 110)) ?></a></h3>
+              <p class="small text-secondary mb-3"><?= e(paItaliaExcerpt((string) ($lp['excerpt'] ?: $lp['content']), 120)) ?></p>
+              <a class="read-more" href="<?= e(blogPostUrl($slug, $lp)) ?>">Leggi l'articolo</a>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      </div>
+      <?php if (count($latestPosts) > 1): ?>
+        <nav class="pa-dots mt-3" aria-label="Scorri gli ultimi articoli">
+          <?php foreach ($latestPosts as $i => $lp): ?>
+            <a class="pa-dot pa-dot-dark" href="#pa-blog-<?= $i + 1 ?>" aria-label="Articolo <?= $i + 1 ?>"></a>
+          <?php endforeach; ?>
+        </nav>
+      <?php endif; ?>
+    </div>
+  </section>
+<?php endif; ?>
+
       <script>
       document.querySelectorAll('.pa-carousel').forEach(function (root) {
         var track = root.querySelector('.pa-track');
