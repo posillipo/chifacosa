@@ -234,6 +234,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-dots { display: flex; justify-content: center; gap: .5rem; }
   .pa-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.45); display: inline-block; }
   .pa-dot:hover, .pa-dot:focus-visible { background: #fff; }
+  .pa-dot-dark { background: rgba(0,0,0,.3); }
+  .pa-dot-dark:hover, .pa-dot-dark:focus-visible { background: #00402b; }
   .pa-search-mobile { display: inline-flex; align-items: center; color: #fff; margin-left: auto; padding: .25rem; }
   .pa-search-mobile .icon { width: 24px; height: 24px; fill: #fff; }
   @media (min-width: 992px) { .pa-search-mobile { display: none; } }
@@ -977,22 +979,27 @@ function renderPaItaliaHome(array $artist, string $slug): string {
         <h2 class="mb-0">Eventi</h2>
         <a class="read-more" href="<?= e('/' . $slug . '/eventi') ?>"><span class="text">Tutti gli eventi</span></a>
       </div>
-      <div class="row g-3">
-        <?php foreach ($events as $ev):
-          $place = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['city'] ? ', ' : '') . ($ev['city'] ?: '')); ?>
-          <div class="col-12 col-md-6 col-lg-3">
-            <div class="card-wrapper h-100">
-              <div class="card card-bg h-100">
-                <div class="card-body">
-                  <h4 class="card-title pb-3 mb-2"><?= e(formatItalianDate($ev['event_date'], $artist)) ?></h4>
-                  <p class="card-text px-0 mb-2"><a href="<?= e('/' . $slug . '/eventi/' . (int) $ev['id']) ?>"><?= e($ev['title']) ?></a></p>
-                  <?php if ($place !== ''): ?><p class="card-text small text-secondary px-0 m-0"><?= e($place) ?></p><?php endif; ?>
-                </div>
-              </div>
-            </div>
-          </div>
-        <?php endforeach; ?>
+      <div class="pa-carousel pa-carousel-events">
+        <button type="button" class="pa-arrow pa-prev" aria-label="Eventi precedenti"><span aria-hidden="true">&#8249;</span></button>
+        <button type="button" class="pa-arrow pa-next" aria-label="Eventi successivi"><span aria-hidden="true">&#8250;</span></button>
+        <div class="pa-track" role="list">
+          <?php foreach ($events as $i => $ev):
+            $place = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['city'] ? ', ' : '') . ($ev['city'] ?: '')); ?>
+            <article class="pa-slide pa-slide-event" id="pa-ev-<?= $i + 1 ?>" role="listitem">
+              <p class="small text-uppercase fw-semibold mb-1"><?= e(formatItalianDate($ev['event_date'], $artist)) ?></p>
+              <h3 class="h5 mb-2"><a class="text-decoration-none" href="<?= e('/' . $slug . '/eventi/' . (int) $ev['id']) ?>"><?= e($ev['title']) ?></a></h3>
+              <?php if ($place !== ''): ?><p class="small text-secondary mb-0"><?= e($place) ?></p><?php endif; ?>
+            </article>
+          <?php endforeach; ?>
+        </div>
       </div>
+      <?php if (count($events) > 1): ?>
+        <nav class="pa-dots mt-3" aria-label="Scorri gli eventi">
+          <?php foreach ($events as $i => $ev): ?>
+            <a class="pa-dot pa-dot-dark" href="#pa-ev-<?= $i + 1 ?>" aria-label="Evento <?= $i + 1 ?>"></a>
+          <?php endforeach; ?>
+        </nav>
+      <?php endif; ?>
     </div>
   </section>
 <?php endif; ?>
@@ -1026,50 +1033,6 @@ function renderPaItaliaHome(array $artist, string $slug): string {
           <?php endforeach; ?>
         </nav>
       <?php endif; ?>
-      <script>
-      (function () {
-        var root = document.querySelector('.pa-evidence .pa-carousel');
-        if (!root) return;
-        var track = root.querySelector('.pa-track');
-        function step(dir) {
-          var slide = track.querySelector('.pa-slide');
-          var w = slide ? slide.getBoundingClientRect().width + 20 : track.clientWidth;
-          track.scrollBy({ left: dir * w, behavior: 'smooth' });
-        }
-        root.querySelector('.pa-prev').addEventListener('click', function () { step(-1); });
-        root.querySelector('.pa-next').addEventListener('click', function () { step(1); });
-        // Trascinamento col mouse (tasto sinistro): si tiene premuto e si scorre a sinistra o a destra.
-        var drag = null, moved = false;
-        track.addEventListener('mousedown', function (e) {
-          if (e.button !== 0) return;
-          drag = { x: e.clientX, left: track.scrollLeft };
-          moved = false;
-          track.style.scrollBehavior = 'auto';
-          track.style.scrollSnapType = 'none';
-          track.classList.add('is-dragging');
-        });
-        window.addEventListener('mousemove', function (e) {
-          if (!drag) return;
-          var dx = e.clientX - drag.x;
-          if (Math.abs(dx) > 4) moved = true;
-          track.scrollLeft = drag.left - dx;
-        });
-        function endDrag() {
-          if (!drag) return;
-          drag = null;
-          track.classList.remove('is-dragging');
-          track.style.scrollBehavior = '';
-          track.style.scrollSnapType = '';
-        }
-        window.addEventListener('mouseup', endDrag);
-        track.addEventListener('mouseleave', endDrag);
-        // Dopo un trascinamento il rilascio non deve aprire il link della card.
-        track.addEventListener('click', function (e) {
-          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
-        }, true);
-        track.addEventListener('dragstart', function (e) { e.preventDefault(); });
-      })();
-      </script>
     </div>
   </section>
 <?php endif; ?>
@@ -1121,6 +1084,48 @@ function renderPaItaliaHome(array $artist, string $slug): string {
 <?php endif; ?>
 
 
+      <script>
+      document.querySelectorAll('.pa-carousel').forEach(function (root) {
+        var track = root.querySelector('.pa-track');
+        function step(dir) {
+          var slide = track.querySelector('.pa-slide');
+          var w = slide ? slide.getBoundingClientRect().width + 20 : track.clientWidth;
+          track.scrollBy({ left: dir * w, behavior: 'smooth' });
+        }
+        root.querySelector('.pa-prev').addEventListener('click', function () { step(-1); });
+        root.querySelector('.pa-next').addEventListener('click', function () { step(1); });
+        // Trascinamento col mouse (tasto sinistro): si tiene premuto e si scorre a sinistra o a destra.
+        var drag = null, moved = false;
+        track.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          drag = { x: e.clientX, left: track.scrollLeft };
+          moved = false;
+          track.style.scrollBehavior = 'auto';
+          track.style.scrollSnapType = 'none';
+          track.classList.add('is-dragging');
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!drag) return;
+          var dx = e.clientX - drag.x;
+          if (Math.abs(dx) > 4) moved = true;
+          track.scrollLeft = drag.left - dx;
+        });
+        function endDrag() {
+          if (!drag) return;
+          drag = null;
+          track.classList.remove('is-dragging');
+          track.style.scrollBehavior = '';
+          track.style.scrollSnapType = '';
+        }
+        window.addEventListener('mouseup', endDrag);
+        track.addEventListener('mouseleave', endDrag);
+        // Dopo un trascinamento il rilascio non deve aprire il link della card.
+        track.addEventListener('click', function (e) {
+          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+        track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      });
+      </script>
 <?php
     return $head . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
 }
