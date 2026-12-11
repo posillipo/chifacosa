@@ -102,7 +102,8 @@ function paItaliaAccentCss(array $artist): string {
             . '.pa-arrow{color:#e8141a!important;}'
             . '.pa-dot:hover,.pa-dot:focus-visible{background:#ff9150!important;}'
             . '.card-bg-blue{background:#333333!important;}.card-bg-warning{background:#e8141a!important;}.card-bg-dark{background:#1f1f1f!important;}'
-            . '.floating-btn{background:#e8141a;color:#fff;}'
+            . '.it-header-navbar-wrapper .navbar,.it-header-navbar-wrapper .navbar-collapsable{background:transparent!important;}'
+            . '.floating-btn{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:0;background:#e8141a;color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;z-index:1000;text-decoration:none;}'
             . '</style>';
     }
     $c = (string) ($artist['theme_color'] ?? '');
