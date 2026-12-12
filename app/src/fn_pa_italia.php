@@ -67,8 +67,12 @@ function paItaliaExcerpt(?string $text, int $length = 160): string {
 function paItaliaNavItems(array $artist, string $slug): array {
     // Voci del menu: Home, poi le sezioni attive del profilo nell'ordine richiesto. Le sezioni (e il Menu
     // di Navigazione) sono le stesse degli altri temi: se un modulo non ha contenuti o è nascosto, non compare.
+    // La lista sezioni legge anche gli ID Spotify/YouTube del profilo: senza questi campi Spotify, Podcast e YouTube non comparivano mai.
+    $pq = getDB()->prepare('SELECT spotify_artist_id, spotify_show_id, youtube_channel_id FROM profiles WHERE user_id = ?');
+    $pq->execute([(int) $artist['id']]);
+    $profileIds = $pq->fetch() ?: [];
     $sections = [];
-    foreach (getPopulatedProfileSectionLinks(['id' => (int) $artist['id'], 'slug' => $slug, 'account_type' => $artist['account_type'] ?? 'band']) as $sec) {
+    foreach (getPopulatedProfileSectionLinks($profileIds + ['id' => (int) $artist['id'], 'slug' => $slug, 'account_type' => $artist['account_type'] ?? 'band']) as $sec) {
         $sections[$sec['ref']] = $sec;
     }
     $labels = ['timeline' => 'Timeline', 'blog' => 'Blog', 'video' => 'Video', 'foto' => 'Album', 'cheamo' => 'Che Amo', 'eventi' => 'Eventi', 'youtube' => 'YouTube', 'spotify' => 'Spotify', 'podcast' => 'Podcast', 'servizi' => 'Servizi'];
@@ -211,6 +215,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
     #head-section .pa-cover-head { margin-top: 0; }
     main section.py-5, main section.pb-5, main section.pt-4 { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
     .evidence-section .card-body { padding-bottom: 1rem !important; }
+    #head-section .card { margin-bottom: 0 !important; }
+    #head-section .card-body { padding-bottom: 1rem !important; }
     .evidence-section .read-more { padding-top: .5rem !important; }
   }
   .it-header-wrapper a:focus-visible, .it-header-wrapper button:focus-visible, .pa-search-mobile:focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; box-shadow: none !important; }
