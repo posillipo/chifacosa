@@ -198,6 +198,14 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   @media (max-width: 991.98px) { .it-brand-wrapper .it-brand-tagline { -webkit-line-clamp: 1; font-size: .8rem; } }
   .it-right-zone { gap: 1.75rem; }
   .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
+  /* Desktop: la testata non lascia spazio vuoto sotto la notizia prima degli Eventi. */
+  @media (min-width: 992px) {
+    #head-section { padding-bottom: 0 !important; }
+    #head-section .card { margin-bottom: 0 !important; }
+    #head-section .card-body { padding-bottom: 1.25rem !important; }
+    #head-section .pa-cover-head { max-height: 340px; }
+    #calendario { padding-top: 2.5rem !important; }
+  }
   @media (max-width: 991.98px) {
     #head-section { padding-top: 0 !important; }
     #head-section .pa-cover-head { margin-top: 0; }
