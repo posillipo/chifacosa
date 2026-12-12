@@ -264,7 +264,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-header-navbar-wrapper .navbar-nav.pa-nav-media { margin-left: auto; flex-wrap: nowrap; flex-shrink: 0; }
   .it-header-navbar-wrapper .navbar-nav.pa-nav-media .nav-link, .it-header-navbar-wrapper .navbar-nav.pa-nav-media .nav-link span { font-weight: 700 !important; }
   @media (max-width: 991.98px) { .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] { display: block; } }
-  @media (min-width: 992px) { .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] { display: flex; flex-wrap: wrap; align-items: center; } }
+  @media (min-width: 992px) { .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; width: 100%; } }
   .it-header-navbar-wrapper .navbar-nav .nav-link { padding: .5rem .55rem; font-size: .95rem; white-space: nowrap; }
   .it-header-navbar-wrapper .nav-link { white-space: nowrap; }
   .it-footer-main, .it-footer-main a { color: #fff; }
