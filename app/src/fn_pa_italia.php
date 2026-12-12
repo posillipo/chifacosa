@@ -202,6 +202,17 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   @media (max-width: 991.98px) { .it-brand-wrapper .it-brand-tagline { -webkit-line-clamp: 1; font-size: .8rem; } }
   .it-right-zone { gap: 1.75rem; }
   .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
+  /* Menu bloccato in alto (come il tema ufficiale): quando si scende la testata diventa fissa e compatta. */
+  .bs-is-fixed { position: fixed !important; z-index: 1030 !important; }
+  .bs-is-sticky { position: sticky !important; z-index: 1020 !important; }
+  .it-header-wrapper.it-header-sticky.is-sticky { width: 100%; }
+  .it-header-wrapper.it-header-sticky.is-sticky .it-nav-wrapper { top: 0; width: 100%; z-index: 10; }
+  .it-header-wrapper.it-header-sticky.is-sticky .it-header-slim-wrapper { display: none; }
+  .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper { width: 100%; top: 0; }
+  @media (min-width: 992px) {
+    .it-header-wrapper.it-header-sticky.is-sticky .it-header-center-wrapper { display: none; }
+    .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper .menu-wrapper { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; }
+  }
   /* Mobile: frecce nascoste (si scorre con il dito e con i punti); schede eventi più leggibili. */
   @media (max-width: 991.98px) {
     .pa-carousel .pa-arrow { display: none !important; }
@@ -309,7 +320,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   <a class="visually-hidden-focusable" href="#main-container">Vai ai contenuti</a>
 </div>
 <?= embedTrackingBodyStart($artist) ?>
-<header class="it-header-wrapper" data-bs-target="#header-nav-wrapper">
+<header class="it-header-wrapper it-header-sticky" data-bs-target="#header-nav-wrapper" data-bs-toggle="sticky" data-bs-position-type="fixed" data-bs-sticky-class-name="is-sticky">
   <div class="it-header-slim-wrapper">
     <div class="container">
       <div class="row">
