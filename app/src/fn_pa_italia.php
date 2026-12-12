@@ -224,7 +224,14 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .pa-slim-btn:hover { background: rgba(255,255,255,.12); text-decoration: none; }
   /* Contrasto: testo bianco sui riquadri colorati e sulle voci attive della testata */
   .card[class*="card-bg-"], .card[class*="card-bg-"] *, .card[class*="card-bg-"] a { color: #fff !important; }
-  .it-header-navbar-wrapper .nav-link.active, .it-header-navbar-wrapper .nav-link.active span { color: #fff !important; }
+  /* Voce attiva: testo bianco solo sulla barra desktop; nel menu mobile (fondo bianco) resta leggibile in colore accento. */
+  @media (min-width: 992px) {
+    .it-header-navbar-wrapper .nav-link.active, .it-header-navbar-wrapper .nav-link.active span { color: #fff !important; }
+  }
+  @media (max-width: 991.98px) {
+    .it-header-navbar-wrapper .navbar-collapsable .nav-link, .it-header-navbar-wrapper .navbar-collapsable .nav-link span { color: var(--pa-accent, #00402b) !important; }
+    .it-header-navbar-wrapper .navbar-collapsable .nav-link.active { border-left: 3px solid var(--pa-accent, #00402b); }
+  }
   .it-header-navbar-wrapper .navbar-nav { flex-wrap: wrap; justify-content: flex-start; }
   .it-header-navbar-wrapper .navbar-nav.pa-nav-media { margin-left: auto; }
   .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] { display: flex; flex-wrap: wrap; align-items: center; }
