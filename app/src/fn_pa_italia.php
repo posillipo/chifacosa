@@ -185,6 +185,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-socials ul { display: flex; list-style: none; margin: 0; padding: 0; gap: .5rem; }
   .it-socials a { color: #fff; display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; }
   .it-socials a:hover { background: rgba(255,255,255,.2); }
+  /* Icone social in testata senza sottolineatura (il link e l'icona non devono avere linee). */
+  .it-socials a, .it-socials a *, .it-socials a:hover, .it-socials a:focus, .it-socials a:focus-visible { text-decoration: none !important; border-bottom: 0 !important; }
   @media (min-width: 992px) { .it-socials { display: flex; } }
   .navbar-collapsable .it-socials { display: flex; color: #17324d; margin-top: 1.5rem; }
   @media (min-width: 992px) { .navbar-collapsable .it-socials { display: none; } }
