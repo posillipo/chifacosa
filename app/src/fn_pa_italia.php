@@ -71,9 +71,9 @@ function paItaliaNavItems(array $artist, string $slug): array {
     foreach (getPopulatedProfileSectionLinks(['id' => (int) $artist['id'], 'slug' => $slug, 'account_type' => $artist['account_type'] ?? 'band']) as $sec) {
         $sections[$sec['ref']] = $sec;
     }
-    $labels = ['timeline' => 'Timeline', 'blog' => 'Blog', 'video' => 'Video', 'foto' => 'Album', 'cheamo' => 'Che Amo', 'eventi' => 'Eventi', 'youtube' => 'YouTube', 'spotify' => 'Spotify', 'servizi' => 'Servizi'];
+    $labels = ['timeline' => 'Timeline', 'blog' => 'Blog', 'video' => 'Video', 'foto' => 'Album', 'cheamo' => 'Che Amo', 'eventi' => 'Eventi', 'youtube' => 'YouTube', 'spotify' => 'Spotify', 'podcast' => 'Podcast', 'servizi' => 'Servizi'];
     $items = ['home' => ['label' => 'Home', 'url' => '/' . $slug]];
-    $order = ['timeline', 'blog', 'video', 'foto', 'cheamo', 'eventi', 'youtube', 'spotify', 'servizi'];
+    $order = ['timeline', 'blog', 'video', 'foto', 'cheamo', 'eventi', 'servizi', 'youtube', 'spotify', 'podcast'];
     foreach ($order as $ref) {
         if ($ref === 'blog') {
             $items['blog'] = ['label' => 'Blog', 'url' => '/' . $slug . '/blog'];
@@ -82,7 +82,12 @@ function paItaliaNavItems(array $artist, string $slug): array {
         }
     }
     $items['contatti'] = ['label' => 'Contatti', 'url' => '/' . $slug . '/contatti'];
-    return $items;
+    // Gruppo a destra del menu: pagine multimediali esterne (YouTube, Spotify, Podcast).
+    $media = [];
+    foreach (['youtube', 'spotify', 'podcast'] as $ref) {
+        if (isset($items[$ref])) { $media[$ref] = $items[$ref]; unset($items[$ref]); }
+    }
+    return ['main' => $items, 'media' => $media];
 }
 
 
@@ -213,6 +218,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .card[class*="card-bg-"], .card[class*="card-bg-"] *, .card[class*="card-bg-"] a { color: #fff !important; }
   .it-header-navbar-wrapper .nav-link.active, .it-header-navbar-wrapper .nav-link.active span { color: #fff !important; }
   .it-header-navbar-wrapper .navbar-nav { flex-wrap: wrap; justify-content: flex-start; }
+  .it-header-navbar-wrapper .navbar-nav.pa-nav-media { margin-left: auto; }
+  .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] { display: flex; flex-wrap: wrap; align-items: center; }
   .it-header-navbar-wrapper .navbar-nav .nav-link { padding: .5rem .55rem; font-size: .95rem; white-space: nowrap; }
   .it-header-navbar-wrapper .nav-link { white-space: nowrap; }
   .it-footer-main, .it-footer-main a { color: #fff; }
@@ -337,8 +344,9 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                   </a>
                   <?= paItaliaSocialList(paItaliaSocials($artist)) ?>
                   <nav aria-label="Principale">
+                    <?php $paNav = paItaliaNavItems($artist, $slug); ?>
                     <ul class="navbar-nav" data-element="main-navigation">
-                      <?php foreach (paItaliaNavItems($artist, $slug) as $key => $item): ?>
+                      <?php foreach ($paNav['main'] as $key => $item): ?>
                         <li class="nav-item">
                           <a class="nav-link<?= $key === $activeKey ? ' active' : '' ?>" href="<?= e($item['url']) ?>"<?= $key === $activeKey ? ' aria-current="page"' : '' ?>>
                             <span><?= e($item['label']) ?></span>
@@ -346,6 +354,17 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
                         </li>
                       <?php endforeach; ?>
                     </ul>
+                    <?php if ($paNav['media']): ?>
+                    <ul class="navbar-nav pa-nav-media" data-element="media-navigation">
+                      <?php foreach ($paNav['media'] as $key => $item): ?>
+                        <li class="nav-item">
+                          <a class="nav-link<?= $key === $activeKey ? ' active' : '' ?>" href="<?= e($item['url']) ?>"<?= $key === $activeKey ? ' aria-current="page"' : '' ?>>
+                            <span><?= e($item['label']) ?></span>
+                          </a>
+                        </li>
+                      <?php endforeach; ?>
+                    </ul>
+                    <?php endif; ?>
                   </nav>
                 </div>
               </div>
@@ -1363,9 +1382,9 @@ function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug
 // Pagine Spotify, Podcast e YouTube con il tema PA Italia: stessi dati delle versioni classiche,
 // presentati come card nello stile delle altre liste del tema.
 // $sections = [['title' => '...', 'cards' => [paItaliaListCard-array, ...]], ...]
-function renderPaItaliaMediaPage(array $artist, string $slug, string $pageTitle, string $pageUrlPath, string $description, array $sections, string $emptyText): string {
+function renderPaItaliaMediaPage(array $artist, string $slug, string $pageTitle, string $pageUrlPath, string $description, array $sections, string $emptyText, string $activeKey = 'home'): string {
     $pageUrl = siteUrl($pageUrlPath);
-    $html = paItaliaBlogHead($artist, $slug, $pageTitle, $description, $pageUrl, 'home');
+    $html = paItaliaBlogHead($artist, $slug, $pageTitle, $description, $pageUrl, $activeKey);
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, [], $pageTitle) ?>
@@ -1401,7 +1420,7 @@ function renderPaItaliaSpotifyPage(array $artist, string $slug, array $albums, a
     }
     return renderPaItaliaMediaPage($artist, $slug, 'Spotify', '/' . $slug . '/spotify', $desc,
         [['title' => 'Brani più ascoltati', 'cards' => $tracks], ['title' => 'Album e singoli', 'cards' => $rel]],
-        'Nessun contenuto Spotify ancora.');
+        'Nessun contenuto Spotify ancora.', 'spotify');
 }
 
 // Podcast: episodi dello show su Spotify.
@@ -1412,7 +1431,7 @@ function renderPaItaliaPodcastPage(array $artist, string $slug, array $episodes,
         $cards[] = ['url' => $ep['spotify_url'], 'title' => $ep['name'], 'description' => (string) ($ep['description'] ?? ''), 'img' => $ep['image'] ?: null, 'category' => 'Episodio', 'date' => $ep['release_date'] ? date('d/m/Y', strtotime($ep['release_date'])) : '', 'link' => 'Ascolta'];
     }
     return renderPaItaliaMediaPage($artist, $slug, $title, '/' . $slug . '/podcast', 'Gli episodi di ' . $title . ' di ' . $artist['display_name'] . '.',
-        [['title' => 'Episodi', 'cards' => $cards]], 'Nessun episodio ancora.');
+        [['title' => 'Episodi', 'cards' => $cards]], 'Nessun episodio ancora.', 'podcast');
 }
 
 // YouTube: ultimi video del canale, con la miniatura e il link al video.
@@ -1422,7 +1441,7 @@ function renderPaItaliaYoutubePage(array $artist, string $slug, array $videos): 
         $cards[] = ['url' => 'https://www.youtube.com/watch?v=' . rawurlencode($v['video_id']), 'title' => $v['title'], 'description' => '', 'img' => 'https://i.ytimg.com/vi/' . rawurlencode($v['video_id']) . '/hqdefault.jpg', 'category' => 'Video', 'date' => '', 'link' => 'Guarda su YouTube'];
     }
     return renderPaItaliaMediaPage($artist, $slug, 'YouTube', '/' . $slug . '/youtube', 'I video di ' . $artist['display_name'] . ' su YouTube.',
-        [['title' => 'Ultimi video', 'cards' => $cards]], 'Nessun video ancora.');
+        [['title' => 'Ultimi video', 'cards' => $cards]], 'Nessun video ancora.', 'youtube');
 }
 
 // Pagina di un modulo "Che Amo" (band, film, libri, album...) con il tema PA Italia: stessa configurazione
@@ -1566,7 +1585,7 @@ function renderPaItaliaFotoPage(array $artist, string $slug, array $albums, arra
     foreach ($albums as $al) {
         $albumCards[] = ['url' => '/' . $slug . '/album/' . (int) $al['id'], 'title' => (string) $al['title'], 'description' => '', 'img' => $al['cover_path'] ?: null, 'category' => 'Album', 'date' => '', 'link' => 'Apri'];
     }
-    $html = paItaliaBlogHead($artist, $slug, $title, 'Le foto e gli album di ' . $artist['display_name'] . ' su ' . siteName() . '.', $pageUrl, 'home');
+    $html = paItaliaBlogHead($artist, $slug, $title, 'Le foto e gli album di ' . $artist['display_name'] . ' su ' . siteName() . '.', $pageUrl, 'foto');
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, [], 'Foto') ?>
@@ -1692,7 +1711,7 @@ function renderPaItaliaVideosPage(array $artist, string $slug, array $videos): s
             'link' => 'Guarda',
         ];
     }
-    $html = paItaliaBlogHead($artist, $slug, $title, 'I video di ' . $artist['display_name'] . ' su ' . siteName() . '.', siteUrl('/' . $slug . '/video'), 'home');
+    $html = paItaliaBlogHead($artist, $slug, $title, 'I video di ' . $artist['display_name'] . ' su ' . siteName() . '.', siteUrl('/' . $slug . '/video'), 'video');
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, [], 'Video') ?>
@@ -1711,7 +1730,7 @@ function renderPaItaliaVideosPage(array $artist, string $slug, array $videos): s
 function renderPaItaliaVideoDetailPage(array $artist, string $slug, array $video): string {
     $title = (string) $video['title'];
     $pageUrl = siteUrl('/' . $slug . '/video/' . (int) $video['id']);
-    $html = paItaliaBlogHead($artist, $slug, $title, paItaliaExcerpt((string) ($video['description'] ?? $title), 160), $pageUrl, 'home', !empty($video['thumb_path']) ? paItaliaSrc((string) $video['thumb_path'], true) : '');
+    $html = paItaliaBlogHead($artist, $slug, $title, paItaliaExcerpt((string) ($video['description'] ?? $title), 160), $pageUrl, 'video', !empty($video['thumb_path']) ? paItaliaSrc((string) $video['thumb_path'], true) : '');
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, ['Video' => '/' . $slug . '/video'], $title) ?>
