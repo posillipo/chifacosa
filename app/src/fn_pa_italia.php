@@ -202,6 +202,15 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   @media (max-width: 991.98px) { .it-brand-wrapper .it-brand-tagline { -webkit-line-clamp: 1; font-size: .8rem; } }
   .it-right-zone { gap: 1.75rem; }
   .pa-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.35); }
+  /* Mobile: frecce nascoste (si scorre con il dito e con i punti); schede eventi più leggibili. */
+  @media (max-width: 991.98px) {
+    .pa-carousel .pa-arrow { display: none !important; }
+    .pa-slide-event { flex: 0 0 86%; min-height: 170px; padding: 1.25rem 1.25rem 1.1rem; border-top: 4px solid var(--pa-accent, #00402b); justify-content: space-between; }
+    .pa-slide-event .pa-ev-date { display: inline-block; align-self: flex-start; background: var(--pa-accent, #00402b); color: #fff !important; border-radius: 999px; padding: .3rem .8rem; margin-bottom: .9rem; letter-spacing: .03em; }
+    .pa-slide-event h3 { font-size: 1.2rem; line-height: 1.3; }
+    .pa-slide-event h3 a { color: #1a1a1a; }
+    .pa-slide-event .pa-ev-place { font-weight: 600; color: #4a5568; margin-top: 1rem; }
+  }
   /* Desktop: la testata non lascia spazio vuoto sotto la notizia prima degli Eventi. */
   @media (min-width: 992px) {
     #head-section { padding-bottom: 0 !important; }
@@ -1092,9 +1101,9 @@ function renderPaItaliaHome(array $artist, string $slug): string {
           <?php foreach ($events as $i => $ev):
             $place = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['city'] ? ', ' : '') . ($ev['city'] ?: '')); ?>
             <article class="pa-slide pa-slide-event" id="pa-ev-<?= $i + 1 ?>" role="listitem">
-              <p class="small text-uppercase fw-semibold mb-1"><?= e(formatItalianDate($ev['event_date'], $artist)) ?></p>
+              <p class="pa-ev-date small text-uppercase fw-semibold mb-1"><?= e(formatItalianDate($ev['event_date'], $artist)) ?></p>
               <h3 class="h5 mb-2"><a class="text-decoration-none" href="<?= e('/' . $slug . '/eventi/' . (int) $ev['id']) ?>"><?= e($ev['title']) ?></a></h3>
-              <?php if ($place !== ''): ?><p class="small text-secondary mb-0"><?= e($place) ?></p><?php endif; ?>
+              <?php if ($place !== ''): ?><p class="pa-ev-place small mb-0"><?= e($place) ?></p><?php endif; ?>
             </article>
           <?php endforeach; ?>
         </div>
