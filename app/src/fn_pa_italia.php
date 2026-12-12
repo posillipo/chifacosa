@@ -88,7 +88,7 @@ function paItaliaNavItems(array $artist, string $slug): array {
     $items['contatti'] = ['label' => 'Contatti', 'url' => '/' . $slug . '/contatti'];
     // Gruppo a destra del menu: pagine multimediali esterne (YouTube, Spotify, Podcast).
     $media = [];
-    foreach (['youtube', 'spotify', 'podcast'] as $ref) {
+    foreach (['spotify', 'podcast', 'youtube'] as $ref) {
         if (isset($items[$ref])) { $media[$ref] = $items[$ref]; unset($items[$ref]); }
     }
     return ['main' => $items, 'media' => $media];
@@ -212,6 +212,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   @media (min-width: 992px) {
     .it-header-wrapper.it-header-sticky.is-sticky .it-header-center-wrapper { display: none; }
     .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper .menu-wrapper { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; }
+    .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] > ul.navbar-nav:not(.pa-nav-media) { flex-wrap: nowrap; }
+    .it-header-navbar-wrapper .navbar-nav .nav-link { padding: .5rem .45rem; font-size: .9rem; }
   }
   /* Mobile: frecce nascoste (si scorre con il dito e con i punti); schede eventi più leggibili. */
   @media (max-width: 991.98px) {
@@ -259,7 +261,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
     .it-header-navbar-wrapper .navbar-collapsable .nav-link.active { border-left: 3px solid var(--pa-accent, #00402b); }
   }
   .it-header-navbar-wrapper .navbar-nav { flex-wrap: wrap; justify-content: flex-start; }
-  .it-header-navbar-wrapper .navbar-nav.pa-nav-media { margin-left: auto; }
+  .it-header-navbar-wrapper .navbar-nav.pa-nav-media { margin-left: auto; flex-wrap: nowrap; flex-shrink: 0; }
+  .it-header-navbar-wrapper .navbar-nav.pa-nav-media .nav-link, .it-header-navbar-wrapper .navbar-nav.pa-nav-media .nav-link span { font-weight: 700 !important; }
   @media (max-width: 991.98px) { .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] { display: block; } }
   @media (min-width: 992px) { .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] { display: flex; flex-wrap: wrap; align-items: center; } }
   .it-header-navbar-wrapper .navbar-nav .nav-link { padding: .5rem .55rem; font-size: .95rem; white-space: nowrap; }
