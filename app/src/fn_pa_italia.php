@@ -213,11 +213,8 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
   .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper { width: 100%; top: 0; }
   /* Telefono: la barra del menu resta sotto il blocco logo, non sopra (la posizione assoluta del tema la copriva). */
   @media (max-width: 991.98px) {
-    .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper { position: relative; top: auto; margin-top: 0; }
-    /* Barra menu a tutta larghezza: via i margini del contenitore Bootstrap (la barra risultava rientrata a sinistra e a destra). */
-    .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper .container { width: 100%; max-width: 100%; margin: 0; padding-left: 1rem; padding-right: 1rem; }
-    .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper .row { margin-left: 0; margin-right: 0; }
-    .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper .col-12 { padding-left: 0; padding-right: 0; }
+    /* Telefono: il pulsante menu resta sulla riga del logo, come nella pagina non bloccata (non sotto). */
+    .it-header-wrapper.it-header-sticky.is-sticky .it-header-navbar-wrapper { position: absolute; top: 50%; margin-top: -22px; width: auto; background: transparent !important; }
   }
   @media (min-width: 992px) {
     .it-header-wrapper.it-header-sticky.is-sticky .it-header-center-wrapper { display: none; }
