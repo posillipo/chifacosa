@@ -222,6 +222,16 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
     .it-header-navbar-wrapper .menu-wrapper nav[aria-label="Principale"] > ul.navbar-nav:not(.pa-nav-media) { flex-wrap: nowrap; }
     .it-header-navbar-wrapper .navbar-nav .nav-link { padding: .5rem .45rem; font-size: .9rem; }
   }
+  /* Mobile: i social stanno nella barra in alto al posto del nome (non nel menu hamburger). Desktop invariato. */
+  .pa-slim-mobile-socials { display: none; }
+  @media (max-width: 991.98px) {
+    .it-header-slim-wrapper .navbar-brand { display: none !important; }
+    .pa-slim-mobile-socials { display: block; }
+    .pa-slim-mobile-socials .it-socials { display: flex; color: #fff; margin: 0; }
+    .pa-slim-mobile-socials .it-socials ul { gap: .25rem; }
+    .pa-slim-mobile-socials .it-socials a { width: 30px; height: 30px; color: #fff; }
+    .navbar-collapsable .it-socials { display: none !important; }
+  }
   /* Mobile: frecce nascoste (si scorre con il dito e con i punti); schede eventi più leggibili. */
   @media (max-width: 991.98px) {
     .pa-carousel .pa-arrow { display: none !important; }
@@ -337,6 +347,7 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
         <div class="col-12">
           <div class="it-header-slim-wrapper-content">
             <a class="d-lg-block navbar-brand" href="/" title="Vai alla homepage di Chi Fa Cosa"><?= e(siteName()) ?></a>
+            <div class="pa-slim-mobile-socials"><?= paItaliaSocialList(paItaliaSocials($artist), false) ?></div>
             <div class="pa-slim-auth">
               <?php if (!empty($_SESSION['user_id'])): ?>
                 <a href="/dashboard.php" class="pa-slim-link">Area personale</a>
