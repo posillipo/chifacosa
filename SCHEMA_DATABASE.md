@@ -156,3 +156,6 @@ Un record per profilo (`user_id` unico): percorsi di logo, logo chiaro/scuro e i
 
 ### brand_kit_log (migrazione 2026_11_57)
 Registro delle modifiche al kit fatte dalle AI tramite `/api/v1/brand` (`POST`) o MCP `update_brand_kit`: `user_id`, `actor` (etichetta del token), `fields` (campi cambiati, es. `colors, voice.words`), `created_at`. Mostrata in «Ultime modifiche» nella pagina Brand. Le ultime 10 righe.
+
+### blog_suggestions (migrazione 2026_12_14)
+Suggerimenti alla redazione per un proprio articolo, dalla pagina Modifica articolo dello Studio. `post_id` e `user_id` (chi suggerisce) con cancellazione a cascata; `status` (`pending`, `approved`, `rejected`); `admin_note` (nota facoltativa dell'admin, inviata via email in caso di rifiuto); `reviewed_at`/`reviewed_by` per la decisione. Un solo suggerimento in attesa per articolo. Approvando, l'articolo entra in `social_queue` con il profilo come autore.

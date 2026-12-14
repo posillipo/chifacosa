@@ -34,6 +34,11 @@ $selectedCategoryIds = $_SERVER['REQUEST_METHOD'] === 'POST'
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
+    if (($_POST['action'] ?? '') === 'suggest_redazione') {
+        blogSuggestionSubmit((int) $profile['id'], $post);
+        header('Location: /studio/dashboard_blog_edit.php?id=' . $id . '&suggested=1');
+        exit;
+    }
     if (($_POST['action'] ?? '') === 'delete') {
         require_once __DIR__ . '/../../src/videos.php';
         blogCoverDeleteAll($post);
@@ -166,6 +171,30 @@ studioBlogHead('posts', $blogCounts);
   <div class="tlx-listhead"><span></span><a href="<?= e(blogPostUrl($profile['slug'], $post)) ?>" target="_blank">Vedi online <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
   <?php if (!empty($post['created_by'])): ?><p class="au-line">Autore: <?= authorBadgeHtml($post['created_by']) ?></p><?php endif; ?>
   <?php studioBlogForm('edit', ['profile' => $profile, 'post' => $post, 'categories' => $categories, 'albums' => $albums, 'selected' => $selectedCategoryIds, 'tagList' => $tagList]); ?>
+
+  <?php $sugg = blogSuggestionLatest((int) $post['id']); ?>
+  <div class="blx-tg-box">
+    <div>
+      <b>Suggerisci alla redazione</b>
+      <?php if (!empty($_GET['suggested'])): ?><p>Suggerimento inviato. Ti arriverà un'email quando la redazione avrà deciso.</p><?php endif; ?>
+      <?php if ($sugg && $sugg['status'] === 'pending'): ?>
+        <p>Questo articolo è in attesa di revisione dalla redazione.</p>
+      <?php elseif ($sugg && $sugg['status'] === 'approved'): ?>
+        <p>Approvato dalla redazione: l'articolo è in coda social con il tuo profilo come autore.</p>
+      <?php elseif ($sugg && $sugg['status'] === 'rejected'): ?>
+        <p>La redazione non ha approvato questo articolo<?= !empty($sugg['admin_note']) ? ': ' . e($sugg['admin_note']) : '.' ?> Puoi suggerirlo di nuovo dopo averlo modificato.</p>
+      <?php else: ?>
+        <p>Se l'articolo ti sembra adatto, la redazione lo valuta: se approvato entra in coda social con il tuo profilo come autore.</p>
+      <?php endif; ?>
+    </div>
+    <?php if (!$sugg || $sugg['status'] === 'rejected'): ?>
+    <form method="post">
+      <?= csrfField() ?>
+      <input type="hidden" name="action" value="suggest_redazione"><input type="hidden" name="id" value="<?= (int) $post['id'] ?>">
+      <button class="stc-act" type="submit"><i class="fa-solid fa-paper-plane"></i> <span>Suggerisci alla redazione</span></button>
+    </form>
+    <?php endif; ?>
+  </div>
 
   <div class="blx-danger">
     <div>

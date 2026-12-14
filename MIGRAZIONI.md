@@ -1356,6 +1356,20 @@ Aggiorna il testo di guida di `dashboard_brand.php` (AI che leggono e scrivono i
 
 ---
 
+## Suggerimenti alla redazione per gli articoli (migrazione 2026_12_14)
+
+File: `database/migrations/2026_12_14_blog_suggestions.sql`. Crea la tabella `blog_suggestions` (un suggerimento per articolo, stato `pending`/`approved`/`rejected`, nota dell'admin) e aggiorna il testo di aiuto della pagina `dashboard_blog_edit` in `page_help`.
+
+Applicazione su tutti i database (da eseguire con il file nel percorso del repository):
+
+```bash
+PW=$(docker exec myband_db printenv MYSQL_ROOT_PASSWORD)
+for db in chifacosa cfc_new lacaraffa myband; do
+  docker exec -i myband_db mysql -uroot -p"$PW" "$db" < database/migrations/2026_12_14_blog_suggestions.sql 2>/dev/null \
+    && echo "$db OK" || echo "$db ERRORE"
+done
+```
+
 ## Come aggiungere una nuova voce
 
 Quando una futura modifica tocca lo schema, aggiungi qui una nuova sezione numerata con il
