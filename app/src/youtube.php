@@ -63,7 +63,15 @@ function youtubeResolveChannel(string $input): ?array {
 }
 
 // Ultimi video caricati sul canale (dalla sua playlist "uploads").
+// Cache (6 ore, stesso meccanismo di spotifyCacheGet/Set): ogni visita alle pagine video non deve
+// generare una chiamata a YouTube. Così il consumo di quota resta basso anche con molto traffico.
 function youtubeGetChannelVideos(string $uploadsPlaylistId, int $max = 12): array {
+    // Chiave corta: site_settings.setting_key è VARCHAR(60) e l'ID playlist da solo occupa 24 caratteri.
+    $cacheKey = 'yt_' . substr(md5($uploadsPlaylistId . '_' . $max), 0, 16);
+    $cached = spotifyCacheGet($cacheKey);
+    if ($cached !== null) {
+        return $cached;
+    }
     $apiKey = getYoutubeApiKey();
     if (!$apiKey) {
         return [];
@@ -88,5 +96,6 @@ function youtubeGetChannelVideos(string $uploadsPlaylistId, int $max = 12): arra
             'published_at' => $sn['publishedAt'] ?? null,
         ];
     }
+    spotifyCacheSet($cacheKey, $videos, 6 * 3600);
     return $videos;
 }
