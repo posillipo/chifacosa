@@ -47,4 +47,12 @@ include __DIR__ . '/_admin_header.php';
     </p>
     <a href="/admin_contacts.php">Vedi tutte le richieste →</a>
   </div>
+  <div class="card">
+    <strong>Suggerimenti blog in attesa</strong>
+    <?php
+      $pendingSugg = (int) getDB()->query("SELECT COUNT(*) FROM blog_suggestions WHERE status = 'pending'")->fetchColumn();
+    ?>
+    <p style="color:var(--text-muted)"><?= $pendingSugg ?> articoli proposti dalla redazione da approvare o rifiutare</p>
+    <a href="/admin_blog_suggestions.php">Vai ai suggerimenti →</a>
+  </div>
 <?php include __DIR__ . '/_admin_footer.php'; ?>
