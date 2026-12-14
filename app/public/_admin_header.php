@@ -7,6 +7,7 @@ $navItems = [
     'themes'    => ['url' => '/admin_themes.php',    'icon' => 'fas fa-palette',     'label' => 'Temi grafici'],
     'users'     => ['url' => '/admin_users.php',     'icon' => 'fas fa-users',       'label' => 'Utenti iscritti'],
     'contacts'  => ['url' => '/admin_contacts.php',  'icon' => 'fas fa-envelope',    'label' => 'Contatti ricevuti'],
+    'blog_suggestions' => ['url' => '/admin_blog_suggestions.php', 'icon' => 'fas fa-lightbulb', 'label' => 'Suggerimenti blog'],
     'privacy'   => ['url' => '/admin_privacy.php',   'icon' => 'fas fa-shield-halved','label' => 'Privacy / Cookie'],
     'tracking'  => ['url' => '/admin_tracking.php',  'icon' => 'fas fa-chart-line',  'label' => 'Tracking (GTM/Pixel)'],
     'smtp'      => ['url' => '/admin_smtp.php',      'icon' => 'fas fa-paper-plane', 'label' => 'Email / SMTP'],

@@ -515,3 +515,32 @@ function notifyFollowersNewContent(int $artistUserId, string $artistName, string
         $mailer->send($cfg['from'], $cfg['fromName'], $f['email'], $f['email'], $subject, $body);
     }
 }
+
+// Email a chi ha suggerito un articolo alla redazione: approvazione (entra in coda social) o rifiuto
+// (con la nota facoltativa dell'admin).
+function notifyBlogSuggestionDecision(string $toEmail, string $toName, string $postTitle, string $postUrl, bool $approved, string $note): bool {
+    if ($toEmail === '') {
+        return false;
+    }
+    $cfg = getSmtpConfig();
+    if (!$cfg['host']) {
+        return false;
+    }
+    require_once __DIR__ . '/mailer.php';
+    $mailer = new SimpleSmtpMailer($cfg['host'], $cfg['port'], $cfg['user'], $cfg['pass'], $cfg['secure'], $cfg['verifyCert']);
+    if ($approved) {
+        $subject = 'Articolo approvato dalla redazione di ' . siteName();
+        $body = "Ciao {$toName},\n\n"
+              . "la redazione di " . siteName() . " ha approvato il tuo articolo \"{$postTitle}\".\n"
+              . "È stato inserito in coda social con il tuo profilo come autore.\n\n"
+              . "Leggilo qui: {$postUrl}";
+    } else {
+        $subject = 'Suggerimento non approvato su ' . siteName();
+        $body = "Ciao {$toName},\n\n"
+              . "la redazione di " . siteName() . " non ha approvato per ora il tuo articolo \"{$postTitle}\".\n"
+              . ($note !== '' ? "\nNota della redazione:\n{$note}\n" : '')
+              . "\nPuoi modificarlo e suggerirlo di nuovo dallo Studio.\n\n"
+              . "Leggilo qui: {$postUrl}";
+    }
+    return $mailer->send($cfg['from'], $cfg['fromName'], $toEmail, $toName, $subject, $body);
+}

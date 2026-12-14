@@ -33,6 +33,11 @@ $selectedCategoryIds = $_SERVER['REQUEST_METHOD'] === 'POST'
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
+    if (($_POST['action'] ?? '') === 'suggest_redazione') {
+        blogSuggestionSubmit((int) $profile['id'], $post);
+        header('Location: /dashboard_blog_edit.php?id=' . $id . '&suggested=1');
+        exit;
+    }
     if (($_POST['action'] ?? '') === 'delete') {
         require_once __DIR__ . '/../src/videos.php';
         blogCoverDeleteAll($post);
@@ -224,6 +229,29 @@ include __DIR__ . '/_dash_header.php';
     <button type="submit" class="btn">Salva modifiche</button>
     <a href="/dashboard_blog_posts.php" class="btn secondary" style="margin-left:8px;">Annulla</a>
   </form>
+
+  <?php $sugg = blogSuggestionLatest((int) $post['id']); ?>
+  <div class="card" style="margin-top:14px;">
+    <div class="section-title" style="margin-top:0;">Suggerisci alla redazione</div>
+    <?php if (!empty($_GET['suggested'])): ?><p style="color:#1a7f37;font-size:13px;">Suggerimento inviato. Ti arriverà un'email quando la redazione avrà deciso.</p><?php endif; ?>
+    <?php if ($sugg && $sugg['status'] === 'pending'): ?>
+      <p style="color:var(--text-muted);font-size:13px;">Questo articolo è in attesa di revisione dalla redazione.</p>
+    <?php elseif ($sugg && $sugg['status'] === 'approved'): ?>
+      <p style="color:var(--text-muted);font-size:13px;">Approvato dalla redazione: l'articolo è in coda social con il tuo profilo come autore.</p>
+    <?php else: ?>
+      <?php if ($sugg && $sugg['status'] === 'rejected'): ?>
+        <p style="color:var(--text-muted);font-size:13px;">La redazione non ha approvato questo articolo<?= !empty($sugg['admin_note']) ? ': ' . e($sugg['admin_note']) : '.' ?> Puoi suggerirlo di nuovo dopo averlo modificato.</p>
+      <?php else: ?>
+        <p style="color:var(--text-muted);font-size:13px;">Se l'articolo ti sembra adatto, la redazione lo valuta: se approvato entra in coda social con il tuo profilo come autore.</p>
+      <?php endif; ?>
+      <form method="post">
+        <?= csrfField() ?>
+        <input type="hidden" name="action" value="suggest_redazione">
+        <input type="hidden" name="id" value="<?= (int) $post['id'] ?>">
+        <button class="btn secondary" type="submit"><i class="fa-solid fa-paper-plane"></i> Suggerisci alla redazione</button>
+      </form>
+    <?php endif; ?>
+  </div>
 
   <div class="card" style="margin-top:14px;border:1px solid #e74c3c33;">
     <div class="section-title" style="margin-top:0;color:#e74c3c;">Elimina articolo</div>

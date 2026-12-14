@@ -475,3 +475,11 @@ Cliccando nella casella di ricerca si apre una tendina con gli ultimi contenuti 
 
 ### Identità del brand (solo admin)
 Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_overrides/dashboard_brand.php`). Logica in `src/fn_brand.php`: `brandKitGet()` (campi vuoti se non compilato), `brandKitSave()` (upsert su `brand_kits`), `brandFileUpload()` (PNG, JPG, WEBP o SVG, max 3 MB, senza ricompressione per mantenere la trasparenza; cartella `uploads/brand/<slug>/`), `brandKitHandlePost()` (validazione colori `#RRGGBB`, font in lista, lunghezze). Il kit è la fonte che le AI leggeranno: lo strumento MCP `get_brand_kit` non è ancora stato aggiunto (fase 2). Migrazioni `2026_11_55` e `2026_11_56`.
+
+## Suggerimenti alla redazione per gli articoli del blog
+
+- **Studio → Modifica articolo**: il titolare può suggerire un proprio articolo alla redazione (card «Suggerisci alla redazione»). Un solo suggerimento in attesa per articolo; dopo un rifiuto può suggerirlo di nuovo.
+- **Area admin → Suggerimenti blog** (`app/public/admin_blog_suggestions.php`): lista con prima gli articoli in attesa; approva o rifiuta con una nota facoltativa.
+- **Approvazione**: l'articolo entra in `social_queue` con `user_id` e `created_by` del profilo che l'ha proposto; email di conferma a chi ha suggerito.
+- **Rifiuto**: email con la nota dell'admin, se presente.
+- Codice: `app/src/fn_blog_suggestions.php` (`blogSuggestionSubmit`, `blogSuggestionList`, `blogSuggestionDecide`, `blogSuggestionLatest`), `notifyBlogSuggestionDecision()` in `fn_notifications.php`. Pagina Studio: `studio/_overrides/dashboard_blog_edit.php` (copia generata in `studio/dashboard_blog_edit.php`).
