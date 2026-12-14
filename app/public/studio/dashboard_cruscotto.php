@@ -74,6 +74,11 @@ include __DIR__ . '/../_dash_header.php';
         <header><i class="fa-solid fa-bullhorn"></i><h3>Marketing <small>30 giorni</small></h3><a href="/dashboard_marketing.php">Apri <i class="fa-solid fa-arrow-right"></i></a></header>
         <div class="crx-chart" data-chart="donut" data-config='<?= $j($gMk) ?>'></div>
       </section>
+      <?php $pendingSugg = (int) getDB()->query("SELECT COUNT(*) FROM blog_suggestions WHERE status = 'pending'")->fetchColumn(); ?>
+      <section class="crx-card">
+        <header><i class="fa-solid fa-lightbulb"></i><h3>Suggerimenti blog</h3><a href="/admin_blog_suggestions.php">Apri <i class="fa-solid fa-arrow-right"></i></a></header>
+        <div class="crx-chart"><p><strong><?= $pendingSugg ?></strong> in attesa di approvazione o rifiuto</p></div>
+      </section>
     </div>
 
     <div class="crx-wide">
