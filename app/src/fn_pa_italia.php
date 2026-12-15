@@ -1413,6 +1413,7 @@ function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug
         <?php endif; ?>
         <p class="small text-muted mb-1"><?= e($artist['display_name']) ?> · <?= e(formatLocalDateTime($post['created_at'], $artist)) ?></p>
         <?php if (!empty($post['title'])): ?><h1 class="h3 mb-3"><?= e($post['title']) ?></h1><?php endif; ?>
+        <?= renderTimelineYoutubeEmbed($post) ?>
         <?= renderPhotoCarousel($photos, (int) $post['id']) ?>
         <?php if ($post['testo']): ?><div class="fs-6 lh-lg mt-3"><?= nl2br(e($post['testo'])) ?></div><?php endif; ?>
 
