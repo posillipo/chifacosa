@@ -756,6 +756,36 @@ function buildMcpServer() {
         inputSchema: { ...profileField, ...videoFields, author: authorRequired, video_url: z.string().describe('URL pubblico del file video') },
     }, async ({ profile, ...fields }) => toolResult(await chifacosaApi(profile, '/videos/from-url', { method: 'POST', body: fields })));
 
+    server.registerTool('search_youtube_videos', {
+        title: 'Cerca un video su YouTube',
+        description: 'Cerca video YouTube per titolo o artista. Se il testo è un link YouTube (watch, youtu.be, shorts) o un ID, restituisce quel video preciso. Ogni risultato ha video_id, title, channel, thumbnail.',
+        inputSchema: { ...profileField, q: z.string().min(2).max(100).describe('Titolo, artista oppure link/ID YouTube') },
+    }, async ({ profile, q }) => toolResult(await chifacosaApi(profile, '/youtube/search?q=' + encodeURIComponent(q))));
+
+    server.registerTool('list_video_che_amo', {
+        title: 'Elenca i "Video che amo"',
+        description: 'Elenca i video YouTube della lista "Video che amo" del profilo (anche quelli nascosti).',
+        inputSchema: { ...profileField },
+    }, async ({ profile }) => toolResult(await chifacosaApi(profile, '/youtube/che-amo-list')));
+
+    server.registerTool('add_video_che_amo', {
+        title: 'Aggiungi un video YouTube a "Video che amo"',
+        description: 'Aggiunge un video YouTube alla lista "Video che amo". Accetta il link o l\'ID del video. Di default è pubblico.',
+        inputSchema: { ...profileField, youtube: z.string().describe('Link o ID del video YouTube'), note: z.string().max(2000).optional().describe('Commento facoltativo'), is_public: z.boolean().optional().describe('Pubblico (default true)') },
+    }, async ({ profile, ...fields }) => toolResult(await chifacosaApi(profile, '/youtube/che-amo', { method: 'POST', body: fields })));
+
+    server.registerTool('remove_video_che_amo', {
+        title: 'Rimuovi un video da "Video che amo"',
+        description: 'Rimuove un video dalla lista "Video che amo" (id da list_video_che_amo).',
+        inputSchema: { ...profileField, id: z.number().int().describe('ID del video nella lista') },
+    }, async ({ profile, id }) => toolResult(await chifacosaApi(profile, '/youtube/che-amo-remove', { method: 'POST', body: { id } })));
+
+    server.registerTool('create_timeline_youtube_post', {
+        title: 'Pubblica un video YouTube nella Timeline',
+        description: 'Crea un post nella Timeline con un video YouTube: il post mostra la miniatura e apre la pagina con il video e il commento. Accetta link o ID del video.',
+        inputSchema: { ...profileField, youtube: z.string().describe('Link o ID del video YouTube'), testo: z.string().max(2000).optional().describe('Commento del post'), visibility: z.enum(['public', 'private']).optional().describe('Default public') },
+    }, async ({ profile, ...fields }) => toolResult(await chifacosaApi(profile, '/youtube/timeline', { method: 'POST', body: fields })));
+
     server.registerTool('update_video', {
         title: 'Modifica un video',
         description: 'Modifica titolo, descrizione, visibilità (is_public), feed, programmazione (publish_at, stringa vuota per toglierla), anteprima (thumbnail_url, indirizzo pubblico di un\'immagine) e posizione (position, 1 = in alto) di un video, dato il suo id (da list_videos).',

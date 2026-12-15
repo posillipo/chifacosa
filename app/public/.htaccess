@@ -115,6 +115,8 @@ RewriteRule ^api/v1/uploads/put/([A-Za-z0-9_.-]+)/?$ api_uploads.php?action=put&
 # API pubblica /api/v1/videos/* — stesso token Bearer, gestione del modulo Video (elenco, modifica,
 # ordine, creazione da URL, caricamento firmato "request-upload" + "put/{token}").
 RewriteRule ^api/v1/videos/(list|reorder|from-url|request-upload)/?$ api_videos.php?action=$1 [L,QSA]
+# API pubblica /api/v1/youtube/* — ricerca video YouTube, "Video che amo" e post Timeline con video (api_youtube.php)
+RewriteRule ^api/v1/youtube/(search|che-amo-list|che-amo|che-amo-remove|timeline)/?$ api_youtube.php?action=$1 [L,QSA]
 RewriteRule ^api/v1/videos/put/([A-Za-z0-9_.-]+)/?$ api_videos.php?action=put&token=$1 [L,QSA]
 RewriteRule ^api/v1/videos/([0-9]+)/?$ api_videos.php?action=item&id=$1 [L,QSA]
 
