@@ -159,3 +159,6 @@ Registro delle modifiche al kit fatte dalle AI tramite `/api/v1/brand` (`POST`) 
 
 ### blog_suggestions (migrazione 2026_12_14)
 Suggerimenti alla redazione per un proprio articolo, dalla pagina Modifica articolo dello Studio. `post_id` e `user_id` (chi suggerisce) con cancellazione a cascata; `status` (`pending`, `approved`, `rejected`); `admin_note` (nota facoltativa dell'admin, inviata via email in caso di rifiuto); `reviewed_at`/`reviewed_by` per la decisione. Un solo suggerimento in attesa per articolo. Approvando, l'articolo entra in `social_queue` con il profilo come autore.
+
+### timeline_posts: video YouTube (migrazione 2026_12_15)
+Colonne `youtube_video_id` (id del video, nessun file caricato), `youtube_title` e `youtube_thumb` (miniatura `i.ytimg.com`). Se valorizzate, il post mostra la miniatura nel feed e il player nella pagina del post.

@@ -99,3 +99,43 @@ function youtubeGetChannelVideos(string $uploadsPlaylistId, int $max = 12): arra
     spotifyCacheSet($cacheKey, $videos, 6 * 3600);
     return $videos;
 }
+
+// Cerca video su YouTube per testo (Data API search.list, 100 unità per chiamata): risultati in cache
+// per un'ora, così la stessa ricerca non consuma quota due volte. Restituisce elenco di
+// ['video_id' => ..., 'title' => ..., 'channel' => ..., 'thumbnail' => ...].
+function youtubeSearchVideos(string $query, int $max = 8): array {
+    $query = trim($query);
+    $apiKey = getYoutubeApiKey();
+    if ($query === '' || !$apiKey) {
+        return [];
+    }
+    $cacheKey = 'yt_s_' . substr(md5(mb_strtolower($query) . '_' . $max), 0, 16);
+    $cached = spotifyCacheGet($cacheKey);
+    if ($cached !== null) {
+        return $cached;
+    }
+    $url = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=' . (int) $max
+         . '&q=' . urlencode($query) . '&key=' . urlencode($apiKey);
+    $response = httpRequest('GET', $url);
+    if (!$response) {
+        return [];
+    }
+    $data = json_decode($response, true);
+    $out = [];
+    foreach (($data['items'] ?? []) as $item) {
+        $vid = $item['id']['videoId'] ?? '';
+        if ($vid === '') {
+            continue;
+        }
+        $sn = $item['snippet'] ?? [];
+        $out[] = [
+            'video_id' => $vid,
+            'title' => (string) ($sn['title'] ?? ''),
+            'channel' => (string) ($sn['channelTitle'] ?? ''),
+            'thumbnail' => $sn['thumbnails']['medium']['url'] ?? ($sn['thumbnails']['default']['url'] ?? ''),
+        ];
+    }
+    spotifyCacheSet($cacheKey, $out, 3600);
+    return $out;
+}
+

@@ -130,6 +130,7 @@ $anteprima = $post['testo'] ? textExcerpt($post['testo'], 150) : (!empty($post['
   <?php endif; ?>
 
   <div class="card">
+    <?= renderTimelineYoutubeEmbed($post) ?>
     <?= renderPhotoCarousel($photos, $postId) ?>
     <small style="color:rgba(var(--text-rgb),0.6);"><?= e(formatLocalDateTime($post['created_at'], $artist)) ?></small>
     <?php if (!empty($post['title'])): ?>

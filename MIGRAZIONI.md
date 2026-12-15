@@ -1370,6 +1370,10 @@ for db in chifacosa cfc_new lacaraffa myband; do
 done
 ```
 
+## Video YouTube nella Timeline (migrazione 2026_12_15)
+
+File: `database/migrations/2026_12_15_timeline_youtube.sql`. Aggiunge a `timeline_posts` le colonne `youtube_video_id`, `youtube_title`, `youtube_thumb` e aggiorna il testo di aiuto del composer Timeline. Applicare su tutti i database con lo stesso schema usato per le altre migrazioni.
+
 ## Come aggiungere una nuova voce
 
 Quando una futura modifica tocca lo schema, aggiungi qui una nuova sezione numerata con il
