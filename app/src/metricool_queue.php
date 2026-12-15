@@ -170,16 +170,20 @@ function socialQueueHasImageUrlsColumn(): bool {
 /** Foto di un post Timeline (la principale + le altre, nell'ordine), come URL assoluti, al massimo 10. */
 function socialQueueTimelineImageUrls(int $userId, int $postId): array {
     try {
-        $st = getDB()->prepare('SELECT image_path FROM timeline_posts WHERE id = ? AND user_id = ?');
+        $st = getDB()->prepare('SELECT image_path, youtube_thumb FROM timeline_posts WHERE id = ? AND user_id = ?');
         $st->execute([$postId, $userId]);
+        $row = $st->fetch() ?: [];
         $paths = [];
-        if ($main = $st->fetchColumn()) {
-            $paths[] = $main;
+        // Video YouTube: la miniatura è già un URL completo (i.ytimg.com), senza prefisso del sito.
+        if (!empty($row['youtube_thumb'])) {
+            $paths[] = (string) $row['youtube_thumb'];
+        } elseif (!empty($row['image_path'])) {
+            $paths[] = '/' . ltrim((string) $row['image_path'], '/');
         }
         foreach (getTimelinePostPhotos($postId) as $extra) {
-            $paths[] = $extra;
+            $paths[] = '/' . ltrim((string) $extra, '/');
         }
-        return socialQueueCleanImageUrls(array_map(fn($p) => '/' . ltrim((string) $p, '/'), $paths));
+        return socialQueueCleanImageUrls($paths);
     } catch (Throwable $e) {
         return [];
     }
@@ -365,13 +369,15 @@ function timelineEnqueueOnEdit(array $profile, int $postId, string $testo, strin
         return;
     }
     try {
-        $st = getDB()->prepare('SELECT image_path FROM timeline_posts WHERE id = ? AND user_id = ?');
+        $st = getDB()->prepare('SELECT image_path, youtube_thumb FROM timeline_posts WHERE id = ? AND user_id = ?');
         $st->execute([$postId, $uid]);
-        $main = (string) ($st->fetchColumn() ?: '');
+        $rowYt = $st->fetch() ?: [];
+        $ytThumb = (string) ($rowYt['youtube_thumb'] ?? '');
+        $main = (string) ($rowYt['image_path'] ?? '');
         $st = getDB()->prepare('SELECT image_path FROM timeline_post_photos WHERE post_id = ? ORDER BY sort_order ASC, id ASC');
         $st->execute([$postId]);
         $imgs = [];
-        if ($main !== '') { $imgs[] = siteUrl('/' . ltrim($main, '/')); }
+        if ($ytThumb !== '') { $imgs[] = $ytThumb; } elseif ($main !== '') { $imgs[] = siteUrl('/' . ltrim($main, '/')); }
         foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $pth) { $imgs[] = siteUrl('/' . ltrim((string) $pth, '/')); }
         $data = [
             'content_id' => $postId,
