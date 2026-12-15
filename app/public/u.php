@@ -75,6 +75,12 @@ if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     exit;
 }
 
+// Tema "Resume" (layout Start Bootstrap - Resume, MIT): stesso principio "a scena", solo per la Home.
+if (($artist['page_theme'] ?? 'colorful') === 'resume') {
+    echo renderResumeHome($artist, $slug);
+    exit;
+}
+
 // Tema "Academic" (ispirato ad Academic Pages): stesso principio "a scena", solo per la Home.
 if (($artist['page_theme'] ?? 'colorful') === 'academic') {
     echo renderAcademicProfileTheme($artist, $slug);
