@@ -3078,12 +3078,6 @@ function renderAdminLteContattiPage(array $artist, string $slug, bool $formSent,
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Contatti') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
             <?php if ($formSent): ?>
               <div class="card-body">
