@@ -471,7 +471,7 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
         <div class="row g-3">
           <?= renderAdminLteProfileSidebar($artist, $slug) ?>
           <?= renderAdminLteProfileExtras($artist, $slug, $blogCoverSidebarHtml . $blogLatestPostsHtml . renderAdminLteBlogCategoriesNavCard((int) $post['user_id'], $slug, $activeCategoryId), true) ?>
-          <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col">
+          <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col align-self-start">
                 <?php if (($isOwner || $isPreview) && $isScheduledFuture): ?>
                   <div class="alert alert-warning mb-3">Questo articolo non è ancora pubblico (programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></div>
                 <?php endif; ?>
