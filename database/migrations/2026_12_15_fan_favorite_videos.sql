@@ -16,3 +16,8 @@ CREATE TABLE IF NOT EXISTS fan_favorite_videos (
     KEY idx_fav_video_sort (user_id, sort_order),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Testo di aiuto della nuova pagina Studio "Video che amo".
+INSERT INTO page_help (page_key, title, body, more, sort_order) VALUES
+('dashboard_video_che_amo', 'Video che amo', 'Cerca un video su YouTube e aggiungilo alla tua lista. Ogni video ha una pagina con il player, il titolo e il tuo commento.', 'Puoi nascondere un video dalla lista senza cancellarlo, e modificare il commento in qualsiasi momento.', 1100)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body = VALUES(body), more = VALUES(more);

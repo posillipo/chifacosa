@@ -162,3 +162,6 @@ Suggerimenti alla redazione per un proprio articolo, dalla pagina Modifica artic
 
 ### timeline_posts: video YouTube (migrazione 2026_12_15)
 Colonne `youtube_video_id` (id del video, nessun file caricato), `youtube_title` e `youtube_thumb` (miniatura `i.ytimg.com`). Se valorizzate, il post mostra la miniatura nel feed e il player nella pagina del post.
+
+### fan_favorite_videos (migrazione 2026_12_15)
+Video YouTube scelti in "Video che amo": `youtube_video_id` (chiave unica per profilo), `video_title`, `video_channel`, `video_thumb`, `note`, `is_public`, `in_feed`, `publish_at`, `sort_order`.

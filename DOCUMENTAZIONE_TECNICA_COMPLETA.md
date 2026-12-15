@@ -492,3 +492,10 @@ Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_o
 - **Ricerca**: `youtubeSearchVideos()` in `app/src/youtube.php`, risultati in cache per un'ora (costo: 100 unità di quota per ricerca).
 - Tema PA Italia e temi Academic: non ancora adattati.
 
+## Video che amo
+
+- **Studio → Che Amo → Video che amo** (`dashboard_video_che_amo.php`): ricerca YouTube (`youtubeSearchVideos`, cache 1 ora), aggiunta, pubblicazione/nascondi, commento, rimozione.
+- **Pubblico**: elenco `/slug/video-che-amo` (`video_che_amo.php`, PA Italia o veste AdminLTE) e pagina del singolo video `/slug/video-che-amo/ID` (`fan_favorite_item.php`, kind `video`) con player incorporato, titolo e commento.
+- Configurazione nei kind `video` di `ADMINLTE_FAN_FAVORITE_KINDS` (fn_constants.php) e `FAN_FAVORITE_KINDS` (fan_favorite_item.php), e voce `videocheamo` in `CHE_AMO_MODULES`.
+- Nessun token API per ora: il modulo non è esposto nell'API pubblica dei preferiti.
+
