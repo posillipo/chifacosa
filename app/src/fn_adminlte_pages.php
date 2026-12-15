@@ -132,6 +132,7 @@ function renderAdminLteTimelinePostPage(array $post, array $artist, string $slug
                       <img src="<?= e($avatarUrl) ?>" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;" alt="">
                       <span class="text-secondary small"><?= e($post['display_name']) ?> · <?= e(formatLocalDateTime($post['created_at'], $artist)) ?></span>
                     </div>
+                    <?= renderTimelineYoutubeEmbed($post) ?>
                     <?= renderPhotoCarousel($photos, (int) $post['id']) ?>
                     <?php if ($post['testo']): ?><p class="mb-0"><?= nl2br(e($post['testo'])) ?></p><?php endif; ?>
                   </div>

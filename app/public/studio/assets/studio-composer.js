@@ -166,3 +166,53 @@
   });
   $('tlx-count').textContent = text.value.length; autoGrow(); summary();
 })();
+
+// Condivisione di un video YouTube nel post: ricerca, scelta, anteprima e campi nascosti del modulo.
+(function () {
+  var form = document.getElementById('tlx-form');
+  var btn = document.getElementById('cmp-yt-btn');
+  if (!form || !btn) return;
+  var panel = document.getElementById('cmp-yt'), q = document.getElementById('cmp-yt-q'),
+      go = document.getElementById('cmp-yt-go'), st = document.getElementById('cmp-yt-st'),
+      res = document.getElementById('cmp-yt-res'), sel = document.getElementById('cmp-yt-sel'),
+      vid = document.getElementById('yt-video-id'), ttl = document.getElementById('yt-title'),
+      thumb = document.getElementById('yt-thumb');
+  function setStatus(t) { st.textContent = t || ''; }
+  function clearSelection() {
+    vid.value = ''; ttl.value = ''; thumb.value = ''; sel.hidden = true;
+    document.getElementById('cmp-yt-img').removeAttribute('src');
+  }
+  function choose(v) {
+    vid.value = v.video_id; ttl.value = v.title; thumb.value = v.thumbnail || '';
+    document.getElementById('cmp-yt-img').src = v.thumbnail || '';
+    document.getElementById('cmp-yt-tt').textContent = v.title;
+    document.getElementById('cmp-yt-ch').textContent = v.channel || '';
+    sel.hidden = false; panel.hidden = true; res.innerHTML = ''; setStatus('');
+  }
+  function search() {
+    var text = q.value.trim();
+    if (text.length < 2) { setStatus('Scrivi almeno due caratteri.'); return; }
+    setStatus('Cerco…'); res.innerHTML = '';
+    fetch('/api_youtube_search.php?q=' + encodeURIComponent(text), { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) { setStatus(d.error); return; }
+        if (!d.results || !d.results.length) { setStatus('Nessun video trovato.'); return; }
+        setStatus('Scegli un video:');
+        d.results.forEach(function (v) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'cmp-yt-item';
+          var img = document.createElement('img'); img.src = v.thumbnail || ''; img.alt = '';
+          var span = document.createElement('span'); span.textContent = v.title;
+          b.appendChild(img); b.appendChild(span);
+          b.addEventListener('click', function () { choose(v); });
+          res.appendChild(b);
+        });
+      })
+      .catch(function () { setStatus('Errore di connessione. Riprova.'); });
+  }
+  btn.addEventListener('click', function () { panel.hidden = !panel.hidden; if (!panel.hidden) q.focus(); });
+  go.addEventListener('click', search);
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
+  document.getElementById('cmp-yt-x').addEventListener('click', clearSelection);
+})();

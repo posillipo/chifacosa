@@ -28,6 +28,9 @@ function studioComposer(array $profile, array $opt = []): void {
       <input type="hidden" name="action" value="add">
       <input type="hidden" name="tz_offset_minutes" value="">
       <input type="hidden" name="image_thumb_data" id="post-image-thumb-data">
+      <input type="hidden" name="yt_video_id" id="yt-video-id" value="">
+      <input type="hidden" name="yt_title" id="yt-title" value="">
+      <input type="hidden" name="yt_thumb" id="yt-thumb" value="">
 
       <section class="cmp-panel" data-panel="main">
         <header class="cmp-head">
@@ -57,6 +60,20 @@ function studioComposer(array $profile, array $opt = []): void {
             <label for="cmp-vtitle">Titolo del video</label>
             <input type="text" id="cmp-vtitle" maxlength="150" placeholder="Titolo (se vuoto: prima riga del testo o nome del file)">
           </div>
+          <div id="cmp-yt-sel" class="cmp-yt-sel" hidden>
+            <img id="cmp-yt-img" alt="">
+            <div class="cmp-yt-info"><b id="cmp-yt-tt"></b><small id="cmp-yt-ch"></small></div>
+            <button type="button" class="cmp-x" id="cmp-yt-x" aria-label="Rimuovi il video YouTube"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div id="cmp-yt" class="cmp-yt" hidden>
+            <label for="cmp-yt-q">Cerca un video su YouTube</label>
+            <div class="cmp-yt-search">
+              <input type="search" id="cmp-yt-q" maxlength="100" placeholder="Titolo o artista">
+              <button type="button" class="btn small" id="cmp-yt-go">Cerca</button>
+            </div>
+            <p id="cmp-yt-st" class="tlx-hint" role="status"></p>
+            <div id="cmp-yt-res" class="cmp-yt-res"></div>
+          </div>
           <div id="cmp-prog" class="cmp-prog" hidden><div class="cmp-prog-bar"><i></i></div><span id="cmp-prog-t"></span></div>
           <p id="cmp-err" class="cmp-err" role="alert" hidden></p>
           <div id="ai-caption-panel" class="tlx-ai" hidden>
@@ -73,6 +90,7 @@ function studioComposer(array $profile, array $opt = []): void {
             <div class="cmp-add-i">
               <label for="post-image-input" class="cmp-ic cmp-ic-photo" id="cmp-photo-btn" title="Foto (fino a 10)"><i class="fa-regular fa-images"></i></label>
               <label for="cmp-video" class="cmp-ic cmp-ic-video" id="cmp-video-btn" title="Video (uno alla volta)"><i class="fa-solid fa-film"></i></label>
+              <button type="button" class="cmp-ic cmp-ic-yt" id="cmp-yt-btn" title="Condividi un video YouTube"><i class="fa-brands fa-youtube"></i></button>
               <button type="button" class="cmp-ic cmp-ic-clock" data-cmp-opts title="Programma"><i class="fa-regular fa-clock"></i></button>
               <button type="button" class="cmp-ic cmp-ic-ai" id="ai-caption-toggle" title="Scrivi con l'AI"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
               <button type="button" class="cmp-ic" data-cmp-opts title="Altre opzioni"><i class="fa-solid fa-ellipsis"></i></button>

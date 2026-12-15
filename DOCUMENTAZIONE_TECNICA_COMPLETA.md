@@ -483,3 +483,12 @@ Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_o
 - **Approvazione**: l'articolo entra in `social_queue` con `user_id` e `created_by` del profilo che l'ha proposto; email di conferma a chi ha suggerito.
 - **Rifiuto**: email con la nota dell'admin, se presente.
 - Codice: `app/src/fn_blog_suggestions.php` (`blogSuggestionSubmit`, `blogSuggestionList`, `blogSuggestionDecide`, `blogSuggestionLatest`), `notifyBlogSuggestionDecision()` in `fn_notifications.php`. Pagina Studio: `studio/_overrides/dashboard_blog_edit.php` (copia generata in `studio/dashboard_blog_edit.php`).
+
+## Video YouTube condivisi nella Timeline
+
+- **Studio → Crea aggiornamento**: icona YouTube accanto alle altre opzioni. Ricerca sul titolo (`api_youtube_search.php`, chiave API del sito), scelta del video e anteprima. Il post salva id, titolo e miniatura.
+- **Feed**: la miniatura YouTube sostituisce la copertina del post (`getTimelineFeedForUsers`).
+- **Pagina del post** (`timeline_post.php`, tema classico e AdminLTE): player YouTube incorporato (`youtube-nocookie.com`) con il commento del post sotto.
+- **Ricerca**: `youtubeSearchVideos()` in `app/src/youtube.php`, risultati in cache per un'ora (costo: 100 unità di quota per ricerca).
+- Tema PA Italia e temi Academic: non ancora adattati.
+

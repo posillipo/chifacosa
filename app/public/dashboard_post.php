@@ -70,11 +70,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $publishAt = null;
         }
 
-        if ($testo === '' && !$imagePath) {
+        // Video YouTube condiviso (scelto dalla ricerca del composer): id, titolo e miniatura, nessun file.
+        $ytId = preg_match('/^[A-Za-z0-9_-]{6,20}$/', (string) ($_POST['yt_video_id'] ?? '')) ? (string) $_POST['yt_video_id'] : null;
+        $ytTitle = $ytId ? mb_substr(trim((string) ($_POST['yt_title'] ?? '')), 0, 200) : null;
+        $ytThumb = $ytId && preg_match('#^https://i\.ytimg\.com/#', (string) ($_POST['yt_thumb'] ?? '')) ? (string) $_POST['yt_thumb'] : null;
+        if ($testo === '' && !$imagePath && !$ytId) {
             $error = 'Scrivi qualcosa o allega una foto.';
         } else {
-            $stmt = getDB()->prepare('INSERT INTO timeline_posts (user_id, testo, image_path, image_thumb_path, visibility, in_feed, publish_at) VALUES (?,?,?,?,?,?,?)');
-            $stmt->execute([$profile['id'], $testo ?: null, $imagePath, $imageThumbPath, $visibility, $inFeed, $publishAt]);
+            $stmt = getDB()->prepare('INSERT INTO timeline_posts (user_id, testo, image_path, image_thumb_path, visibility, in_feed, publish_at, youtube_video_id, youtube_title, youtube_thumb) VALUES (?,?,?,?,?,?,?,?,?,?)');
+            $stmt->execute([$profile['id'], $testo ?: null, $imagePath, $imageThumbPath, $visibility, $inFeed, $publishAt, $ytId, $ytTitle, $ytThumb]);
             $newPostId = (int) getDB()->lastInsertId();
             setContentAuthor('timeline_posts', $newPostId, dashboardAuthorSignature($user));
 

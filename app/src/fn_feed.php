@@ -120,7 +120,7 @@ function getTimelineFeedForUsers(array $userIds, int $limit = 50, int $offset = 
         ];
     }
 
-    $stmt = $db->prepare("SELECT tp.id, tp.title, tp.testo, tp.image_path, tp.image_thumb_path, tp.in_feed, tp.redirect_link, COALESCE(tp.publish_at, tp.created_at) AS data, (tp.visibility = 'public') AS x_pub, u.slug AS user_slug, p.display_name, p.avatar_path, p.dashboard_theme
+    $stmt = $db->prepare("SELECT tp.id, tp.title, tp.testo, tp.image_path, tp.image_thumb_path, tp.youtube_video_id, tp.youtube_thumb, tp.in_feed, tp.redirect_link, COALESCE(tp.publish_at, tp.created_at) AS data, (tp.visibility = 'public') AS x_pub, u.slug AS user_slug, p.display_name, p.avatar_path, p.dashboard_theme
         FROM timeline_posts tp JOIN users u ON u.id = tp.user_id JOIN profiles p ON p.user_id = u.id
         WHERE tp.user_id IN ($placeholders) AND {$vis('tp', 'tl')}
         ORDER BY tp.created_at DESC LIMIT {$perTypeLimit}");
@@ -147,7 +147,7 @@ function getTimelineFeedForUsers(array $userIds, int $limit = 50, int $offset = 
         $items[] = [
             'id' => (int) $r['id'], 'item_id' => (int) $r['id'], 'x_pub' => isset($r['x_pub']) ? (int) $r['x_pub'] : 1,
             'in_feed' => (int) ($r['in_feed'] ?? 1), 'tipo' => 'pensiero', 'titolo' => $r['testo'] ? textExcerpt($r['testo'], 100) : (!empty($r['title']) ? $r['title'] : ($r['image_path'] ? '📷 Foto' : '')), 'cover' => $r['image_path'],
-            'cover_thumb' => $r['image_thumb_path'] ?: $r['image_path'], 'data' => $r['data'],
+            'cover_thumb' => $r['youtube_thumb'] ?: ($r['image_thumb_path'] ?: $r['image_path']), 'youtube_video_id' => $r['youtube_video_id'] ?? null, 'data' => $r['data'],
             'raw_image_path' => $r['image_path'], 'has_multi_photo' => !empty($pensieroPhotoCounts[(int) $r['id']]),
             'redirect_link' => $r['redirect_link'] ?: null,
             'user_slug' => $r['user_slug'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar_path'], 'owner_tz' => $r['dashboard_theme'],
@@ -1021,3 +1021,18 @@ function renderTimelineFeedItem(array $item): string {
     $html .= '</div></a>';
     return $html;
 }
+
+// Video YouTube condiviso in un aggiornamento della Timeline: player incorporato (nessun cookie
+// di tracciamento, youtube-nocookie) con il titolo del video. Vuoto se il post non ne ha uno.
+function renderTimelineYoutubeEmbed(array $post): string {
+    $id = (string) ($post['youtube_video_id'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]{6,20}$/', $id)) {
+        return '';
+    }
+    $title = (string) ($post['youtube_title'] ?? '') ?: 'Video YouTube';
+    return '<div class="tl-yt" style="position:relative;padding-top:56.25%;margin:12px 0;border-radius:8px;overflow:hidden;background:#000;">'
+        . '<iframe src="https://www.youtube-nocookie.com/embed/' . e($id) . '" title="' . e($title) . '" loading="lazy" allowfullscreen'
+        . ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"'
+        . ' style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>';
+}
+
