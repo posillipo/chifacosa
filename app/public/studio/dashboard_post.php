@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 socialQueueEnqueueIfEnabled((int) $profile['id'], 'timeline', [
                     'content_id' => $newPostId,
                     'body'       => $testo,
-                    'image_url'  => $imagePath ? siteUrl($imagePath) : null,
+                    'image_url'  => $imagePath ? siteUrl($imagePath) : ($ytThumb ?: null),
                     'public_url' => $timelineUrl,
                 ]);
             }
@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 socialQueueEnqueueIfEnabled((int) $profile['id'], 'timeline', [
                     'content_id' => $newPostId,
                     'body'       => $testo,
-                    'image_url'  => $imagePath ? siteUrl($imagePath) : null,
+                    'image_url'  => $imagePath ? siteUrl($imagePath) : ($ytThumb ?: null),
                     'public_url' => siteUrl('/' . $profile['slug'] . '/timeline'),
                 ], $publishAt);
             }
