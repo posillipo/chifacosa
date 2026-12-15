@@ -1,0 +1,7 @@
+Tema "Modern Business" (layout e foglio di stile) derivato da Start Bootstrap - Modern Business v5.0.7
+https://startbootstrap.com/template-overviews/modern-business
+Copyright 2013-2023 Start Bootstrap
+Licenza: MIT (https://github.com/StartBootstrap/startbootstrap-modern-business/blob/master/LICENSE)
+
+Bootstrap v5.2.3 (contenuto nel foglio di stile), Copyright 2011-2022 The Bootstrap Authors, licenza MIT
+(https://github.com/twbs/bootstrap/blob/main/LICENSE)
