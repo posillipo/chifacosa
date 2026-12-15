@@ -18,7 +18,7 @@ function adminLteAssetLinks(): string {
          // sotto l'immagine resta uno spazio vuoto per tutta l'altezza del testo — card sbilanciata.
          // Qui sotto 576px si passa a un impaginato impilato (immagine sopra a piena larghezza,
          // testo sotto), come nei classici elenchi di articoli mobile.
-         . '<style>.adminlte-blog-thumb{width:140px;height:140px;object-fit:cover;flex-shrink:0;border-radius:.375rem 0 0 .375rem;}'
+         . '<style>.adminlte-blog-thumb{width:140px;height:auto;min-height:140px;align-self:stretch;object-fit:cover;flex-shrink:0;border-radius:.375rem 0 0 .375rem;}'
          . '@media (max-width:575.98px){.adminlte-blog-row{flex-direction:column;}.adminlte-blog-thumb{width:100%;height:180px;border-radius:.375rem .375rem 0 0;}}'
          // Stessa logica di impaginazione della miniatura del blog qui sopra, applicata alla
          // miniatura degli eventi (renderAdminLteEventiRows()): sotto 576px si passa da "immagine
