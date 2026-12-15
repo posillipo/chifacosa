@@ -508,11 +508,34 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
                       <p class="text-secondary small mt-3 mb-0"><i class="bi bi-tags me-1" aria-hidden="true"></i><?= e($post['tags']) ?></p>
                     <?php endif; ?>
                   </div>
-                  <div class="card-footer small text-secondary">
-                    <i class="bi bi-share me-1"></i>
-                    <strong>Condividi</strong> · <span class="user-select-all"><?= e($permalink) ?></span>
+                  <div class="card-footer d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-share-url="<?= e($permalink) ?>" data-share-title="<?= e($post['title']) ?>">
+                      <i class="bi bi-share me-1" aria-hidden="true"></i><span>Condividi</span>
+                    </button>
                   </div>
                 </article>
+                <script>
+                (function () {
+                  // Condividi: menu di sistema se disponibile (telefono), altrimenti copia il link negli appunti.
+                  document.querySelectorAll('[data-share-url]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                      var url = btn.getAttribute('data-share-url');
+                      var title = btn.getAttribute('data-share-title') || document.title;
+                      var label = btn.querySelector('span');
+                      if (navigator.share) {
+                        navigator.share({ title: title, url: url }).catch(function () {});
+                        return;
+                      }
+                      if (navigator.clipboard) {
+                        navigator.clipboard.writeText(url).then(function () {
+                          label.textContent = 'Link copiato';
+                          setTimeout(function () { label.textContent = 'Condividi'; }, 2000);
+                        }).catch(function () {});
+                      }
+                    });
+                  });
+                })();
+                </script>
                 <?php endif; ?>
 
                 <?php if ($linkedAlbum): ?>
