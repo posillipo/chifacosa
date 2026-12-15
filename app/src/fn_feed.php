@@ -146,7 +146,7 @@ function getTimelineFeedForUsers(array $userIds, int $limit = 50, int $offset = 
     foreach ($pensieroRows as $r) {
         $items[] = [
             'id' => (int) $r['id'], 'item_id' => (int) $r['id'], 'x_pub' => isset($r['x_pub']) ? (int) $r['x_pub'] : 1,
-            'in_feed' => (int) ($r['in_feed'] ?? 1), 'tipo' => 'pensiero', 'titolo' => $r['testo'] ? textExcerpt($r['testo'], 100) : (!empty($r['title']) ? $r['title'] : ($r['image_path'] ? '📷 Foto' : '')), 'cover' => $r['image_path'],
+            'in_feed' => (int) ($r['in_feed'] ?? 1), 'tipo' => 'pensiero', 'titolo' => $r['testo'] ? textExcerpt($r['testo'], 100) : (!empty($r['title']) ? $r['title'] : ($r['image_path'] ? '📷 Foto' : '')), 'cover' => $r['youtube_thumb'] ?: $r['image_path'],
             'cover_thumb' => $r['youtube_thumb'] ?: ($r['image_thumb_path'] ?: $r['image_path']), 'youtube_video_id' => $r['youtube_video_id'] ?? null, 'data' => $r['data'],
             'raw_image_path' => $r['image_path'], 'has_multi_photo' => !empty($pensieroPhotoCounts[(int) $r['id']]),
             'redirect_link' => $r['redirect_link'] ?: null,
