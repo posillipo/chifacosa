@@ -2882,7 +2882,7 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
         <div class="row g-3">
           <?= renderAdminLteProfileSidebar($artist, $slug) ?>
           <?= renderAdminLteProfileExtras($artist, $slug, $eventCoverSidebarHtml, true, $event['provincia'] ?? null) ?>
-          <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col">
+          <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col align-self-start">
             <div class="card card-primary card-outline">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Evento') ?></h3>
