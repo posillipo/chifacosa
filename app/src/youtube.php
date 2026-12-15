@@ -103,11 +103,72 @@ function youtubeGetChannelVideos(string $uploadsPlaylistId, int $max = 12): arra
 // Cerca video su YouTube per testo (Data API search.list, 100 unità per chiamata): risultati in cache
 // per un'ora, così la stessa ricerca non consuma quota due volte. Restituisce elenco di
 // ['video_id' => ..., 'title' => ..., 'channel' => ..., 'thumbnail' => ...].
+// Estrae l'ID di un video da un testo: accetta l'ID nudo oppure un link YouTube (watch?v=, youtu.be/,
+// /shorts/, /embed/, /live/). Restituisce null se non è un video YouTube riconoscibile.
+function youtubeVideoIdFromInput(string $input): ?string {
+    $input = trim($input);
+    if (preg_match('/^[A-Za-z0-9_-]{11}$/', $input)) {
+        return $input;
+    }
+    $parts = parse_url(preg_match('#^https?://#i', $input) ? $input : 'https://' . $input);
+    $host = strtolower((string) ($parts['host'] ?? ''));
+    if (!$host || !preg_match('/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/', $host)) {
+        return null;
+    }
+    $id = null;
+    if ($host === 'youtu.be' || str_ends_with($host, '.youtu.be')) {
+        $id = trim((string) ($parts['path'] ?? ''), '/');
+    } else {
+        parse_str((string) ($parts['query'] ?? ''), $q);
+        if (!empty($q['v'])) {
+            $id = (string) $q['v'];
+        } elseif (preg_match('#^/(shorts|embed|live)/([A-Za-z0-9_-]{11})#', (string) ($parts['path'] ?? ''), $m)) {
+            $id = $m[2];
+        }
+    }
+    return ($id && preg_match('/^[A-Za-z0-9_-]{11}$/', $id)) ? $id : null;
+}
+
+// Un solo video dato il suo ID (videos.list, 1 unità), con la stessa forma dei risultati di ricerca.
+function youtubeVideoById(string $videoId): array {
+    $apiKey = getYoutubeApiKey();
+    if (!$apiKey) {
+        return [];
+    }
+    $cacheKey = 'yt_v_' . substr(md5($videoId), 0, 16);
+    $cached = spotifyCacheGet($cacheKey);
+    if ($cached !== null) {
+        return $cached;
+    }
+    $url = 'https://www.googleapis.com/youtube/v3/videos?part=snippet&id=' . urlencode($videoId) . '&key=' . urlencode($apiKey);
+    $response = httpRequest('GET', $url);
+    if (!$response) {
+        return [];
+    }
+    $data = json_decode($response, true);
+    $out = [];
+    foreach (($data['items'] ?? []) as $item) {
+        $sn = $item['snippet'] ?? [];
+        $out[] = [
+            'video_id' => (string) ($item['id'] ?? $videoId),
+            'title' => (string) ($sn['title'] ?? ''),
+            'channel' => (string) ($sn['channelTitle'] ?? ''),
+            'thumbnail' => $sn['thumbnails']['medium']['url'] ?? ($sn['thumbnails']['default']['url'] ?? ''),
+        ];
+    }
+    spotifyCacheSet($cacheKey, $out, 6 * 3600);
+    return $out;
+}
+
 function youtubeSearchVideos(string $query, int $max = 8): array {
     $query = trim($query);
     $apiKey = getYoutubeApiKey();
     if ($query === '' || !$apiKey) {
         return [];
+    }
+    // Se il testo è un link (o un ID) di YouTube, si cerca quel video preciso invece della ricerca per testo.
+    if ($videoId = youtubeVideoIdFromInput($query)) {
+        return youtubeVideoById($videoId);
     }
     $cacheKey = 'yt_s_' . substr(md5(mb_strtolower($query) . '_' . $max), 0, 16);
     $cached = spotifyCacheGet($cacheKey);

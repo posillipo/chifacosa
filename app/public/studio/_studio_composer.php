@@ -68,7 +68,7 @@ function studioComposer(array $profile, array $opt = []): void {
           <div id="cmp-yt" class="cmp-yt" hidden>
             <label for="cmp-yt-q">Cerca un video su YouTube</label>
             <div class="cmp-yt-search">
-              <input type="search" id="cmp-yt-q" maxlength="100" placeholder="Titolo o artista">
+              <input type="search" id="cmp-yt-q" maxlength="100" placeholder="Titolo, artista o link YouTube">
               <button type="button" class="btn small" id="cmp-yt-go">Cerca</button>
             </div>
             <p id="cmp-yt-st" class="tlx-hint" role="status"></p>

@@ -60,7 +60,7 @@ include __DIR__ . '/../_dash_header.php';
 
 <div class="card">
   <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;">
-    <input type="search" name="q" value="<?= e($q) ?>" maxlength="100" placeholder="Titolo o artista su YouTube" style="flex:1;min-width:220px;">
+    <input type="search" name="q" value="<?= e($q) ?>" maxlength="100" placeholder="Titolo, artista o link YouTube" style="flex:1;min-width:220px;">
     <button class="btn" type="submit"><i class="fa-brands fa-youtube"></i> Cerca</button>
   </form>
   <?php if ($searchError): ?><p style="color:#c0392b;font-size:13px;"><?= e($searchError) ?></p><?php endif; ?>
