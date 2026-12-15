@@ -96,6 +96,8 @@ function adminLteAssetLinks(): string {
          // dell'immagine originale ai margini del riquadro.
          . '.admlte-pinned-cover-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(20px) brightness(.9);transform:scale(1.15);}'
          . '@media (min-width:992px){.adminlte-sidebar-col,.adminlte-extras-col{position:sticky;top:60px;align-self:flex-start;}}'
+         // Articolo: la colonna destra resta in vista con la copertina in cima; se è più alta dello schermo scorre al suo interno.
+         . '@media (min-width:992px){.adminlte-extras-col:has(.adminlte-blog-cover-side){max-height:calc(100vh - 80px);overflow-y:auto;}}'
          // Desktop: SOLO il contenuto della colonna centrale è limitato a 800px, come la dashboard; resta centrato
          // nel suo spazio. Le colonne laterali non cambiano (25% + 25% come prima). Con spazio minore di 800px
          // (schermi medi) il centro occupa tutta la colonna come sempre; sotto i 992px le colonne sono impilate.
