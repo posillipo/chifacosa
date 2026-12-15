@@ -126,16 +126,14 @@ function renderAdminLteTimelinePostPage(array $post, array $artist, string $slug
                   <div class="alert alert-warning">Questo aggiornamento non è visibile al pubblico al momento (Solo io, o programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></div>
                 <?php endif; ?>
 
-                <div class="card mb-3">
-                  <div class="card-body">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                      <img src="<?= e($avatarUrl) ?>" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;" alt="">
-                      <span class="text-secondary small"><?= e($post['display_name']) ?> · <?= e(formatLocalDateTime($post['created_at'], $artist)) ?></span>
-                    </div>
-                    <?= renderTimelineYoutubeEmbed($post) ?>
-                    <?= renderPhotoCarousel($photos, (int) $post['id']) ?>
-                    <?php if ($post['testo']): ?><p class="mb-0"><?= nl2br(e($post['testo'])) ?></p><?php endif; ?>
+                <div class="mb-3">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <img src="<?= e($avatarUrl) ?>" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;" alt="">
+                    <span class="text-secondary small"><?= e($post['display_name']) ?> · <?= e(formatLocalDateTime($post['created_at'], $artist)) ?></span>
                   </div>
+                  <?= renderTimelineYoutubeEmbed($post) ?>
+                  <?= renderPhotoCarousel($photos, (int) $post['id']) ?>
+                  <?php if ($post['testo']): ?><p class="mb-0"><?= nl2br(e($post['testo'])) ?></p><?php endif; ?>
                 </div>
 
                 <?php if ($sameDayPosts): ?>
