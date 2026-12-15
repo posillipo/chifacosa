@@ -3074,7 +3074,7 @@ function renderAdminLteContattiPage(array $artist, string $slug, bool $formSent,
         <div class="row g-3">
           <?= renderAdminLteProfileSidebar($artist, $slug) ?>
           <?= renderAdminLteProfileExtras($artist, $slug) ?>
-          <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col">
+          <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col align-self-start">
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Contatti') ?></h3>
