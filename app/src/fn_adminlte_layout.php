@@ -1519,12 +1519,6 @@ function renderAdminLteTimelineRows(array $items, array $artist): string {
                 <span class="badge text-bg-<?= $meta['color'] ?>"><i class="bi <?= e($meta['icon']) ?> me-1"></i><?= e($meta['label']) ?> (<?= count($evtGroup) ?> date)</span>
               </span>
             </div>
-            <div class="card-tools">
-              <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-              </button>
-            </div>
           </div>
           <div class="card-body">
             <?php if ($coverUrl): ?>
@@ -1590,12 +1584,6 @@ function renderAdminLteTimelineRows(array $items, array $artist): string {
                 <span class="badge text-bg-<?= $meta['color'] ?>"><i class="bi <?= e($meta['icon']) ?> me-1"></i><?= e($meta['label']) ?></span>
                 <?= e(formatLocalDateTime($it['data'], ['dashboard_theme' => $it['owner_tz'] ?? null], 'd/m/Y · H:i')) ?>
               </span>
-            </div>
-            <div class="card-tools">
-              <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-              </button>
             </div>
           </div>
           <div class="card-body">

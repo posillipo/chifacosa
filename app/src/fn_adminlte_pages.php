@@ -120,12 +120,6 @@ function renderAdminLteTimelinePostPage(array $post, array $artist, string $slug
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Aggiornamento') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
                 <?php if (($isOwner || $isPreview) && ($post['visibility'] === 'private' || $isScheduledFuture)): ?>
@@ -231,12 +225,6 @@ function renderAdminLteBlogIndexPage(array $artist, string $slug, array $posts, 
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Blog') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
 
@@ -316,12 +304,6 @@ function renderAdminLteBlogCategoryPage(array $artist, string $slug, array $cate
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e($category['name']) ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
 
@@ -602,12 +584,6 @@ function renderAdminLteCheAmoIndexPage(array $artist, string $slug, array $visib
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Che Amo') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
                 <?php if ($visibleModules): ?>
@@ -683,12 +659,6 @@ function renderAdminLteFanFavoriteListPage(array $artist, string $slug, array $f
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e($cfg['label']) ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
                 <?php if ($favorites): ?>
@@ -926,12 +896,6 @@ function renderAdminLteViaggiListPage(array $artist, string $slug, array $monthG
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Viaggi (' . $totalCount . ')') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if ($monthGroups): ?>
@@ -1126,12 +1090,6 @@ function renderAdminLteBraniListPage(array $artist, string $slug, array $tracks)
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Brani che amo') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if (!$tracks): ?>
@@ -1307,12 +1265,6 @@ function renderAdminLteTrackLyricsPage(array $artist, string $slug, array $track
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Testo e ascolto') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <div class="card mb-3">
@@ -1393,12 +1345,6 @@ function renderAdminLteTrackReviewPage(array $artist, string $slug, array $track
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Vota il brano') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <div class="card mb-3">
@@ -1486,12 +1432,6 @@ function renderAdminLteSpotifyPage(array $artist, string $slug, array $albums, a
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Spotify') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
 
@@ -1608,12 +1548,6 @@ function renderAdminLtePodcastPage(array $artist, string $slug, array $episodes,
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e($artist['spotify_show_name'] ?: 'Podcast') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if ($episodes): ?>
@@ -1698,12 +1632,6 @@ function renderAdminLteYoutubePage(array $artist, string $slug, array $videos): 
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('YouTube') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if ($videos): ?>
@@ -2010,12 +1938,6 @@ function renderAdminLteMenuPage(array $artist, string $slug, array $categories, 
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Menù') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if ($categories): ?>
@@ -2268,12 +2190,6 @@ function renderAdminLteOfferteListPage(array $artist, string $slug, array $offer
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Offerte') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if (!$offers): ?>
@@ -2354,12 +2270,6 @@ function renderAdminLteOffertaDetailPage(array $artist, string $slug, array $off
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Offerta') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if (($isOwner || $isPreview) && (!(int) $offer['is_active'] || !$isCurrentlyValid)): ?>
@@ -2641,12 +2551,6 @@ function renderAdminLteServiziListPage(array $artist, string $slug, array $servi
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Servizi') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if (!$services): ?>
@@ -2728,12 +2632,6 @@ function renderAdminLteServizioDetailPage(array $artist, string $slug, array $se
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Servizio') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <?php if (($isOwner || $isPreview) && (!(int) $service['is_public'] || $isScheduledFuture)): ?>
@@ -2836,10 +2734,6 @@ function renderAdminLteEventiListPage(array $artist, string $slug, array $events
                   <?php if ($extraQuery !== ''): ?>
                   <a href="/<?= e($slug) ?>/eventi" class="btn btn-tool" title="Togli il filtro"><i class="bi bi-x-lg"></i></a>
                   <?php endif; ?>
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
                 </div>
               </div>
               <div class="card-body">
@@ -2969,12 +2863,6 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Evento') ?></h3>
-                <div class="card-tools">
-                  <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Comprimi/espandi">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                  </button>
-                </div>
               </div>
               <div class="card-body">
             <div class="card mb-3">
