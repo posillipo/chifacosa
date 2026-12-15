@@ -391,7 +391,7 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
         $stmt = getDB()->prepare("SELECT b.id, b.title, b.slug, b.cover_path, b.published_at FROM blog_posts b
             WHERE b.user_id = ? AND b.id <> ? AND b.published_at <= NOW()
               AND EXISTS (SELECT 1 FROM blog_post_categories pc WHERE pc.post_id = b.id AND pc.category_id IN ($ph))
-            ORDER BY b.published_at DESC LIMIT 8");
+            ORDER BY b.published_at DESC LIMIT 4");
         $stmt->execute(array_merge([(int) $post['user_id'], (int) $post['id']], $catIds));
         $relatedTiles = [];
         foreach ($stmt->fetchAll() as $rp) {
