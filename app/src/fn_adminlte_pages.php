@@ -3091,18 +3091,40 @@ function renderAdminLteContattiPage(array $artist, string $slug, bool $formSent,
               <?= embedClientSideConversionEvent('Contact', $conversionEventId, $artist) ?>
             <?php else: ?>
               <?php if ($formError): ?><div class="alert alert-danger"><?= e($formError) ?></div><?php endif; ?>
-              <div class="card">
-                <div class="card-body">
-                  <form method="post">
-                    <?= csrfField() ?>
-                    <div class="mb-2"><label class="form-label">Nome</label><input type="text" name="sender_name" class="form-control" required></div>
-                    <div class="mb-2"><label class="form-label">Email</label><input type="email" name="sender_email" class="form-control" required></div>
-                    <div class="mb-3"><label class="form-label">Messaggio</label><textarea name="message" rows="4" class="form-control" required></textarea></div>
-                    <?= renderTurnstileWidget() ?>
-                    <button type="submit" class="btn btn-primary">Invia messaggio</button>
-                  </form>
+              <form method="post" class="needs-validation" novalidate>
+                <?= csrfField() ?>
+                <div class="mb-3">
+                  <label for="contact-name" class="form-label">Nome</label>
+                  <input type="text" id="contact-name" name="sender_name" class="form-control" required maxlength="120" autocomplete="name">
+                  <div class="valid-feedback">Perfetto.</div>
+                  <div class="invalid-feedback">Inserisci il tuo nome.</div>
                 </div>
-              </div>
+                <div class="mb-3">
+                  <label for="contact-email" class="form-label">Email</label>
+                  <input type="email" id="contact-email" name="sender_email" class="form-control" required maxlength="190" autocomplete="email">
+                  <div class="valid-feedback">Perfetto.</div>
+                  <div class="invalid-feedback">Inserisci un indirizzo email valido.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="contact-message" class="form-label">Messaggio</label>
+                  <textarea id="contact-message" name="message" rows="5" class="form-control" required maxlength="5000"></textarea>
+                  <div class="valid-feedback">Perfetto.</div>
+                  <div class="invalid-feedback">Scrivi il tuo messaggio.</div>
+                </div>
+                <?= renderTurnstileWidget() ?>
+                <button type="submit" class="btn btn-primary">Invia messaggio</button>
+              </form>
+              <script>
+              (function () {
+                // Validazione Bootstrap (come nell'esempio AdminLTE): blocca l'invio se mancano campi o sono errati, poi mostra il feedback.
+                document.querySelectorAll('.needs-validation').forEach(function (form) {
+                  form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) { event.preventDefault(); event.stopPropagation(); }
+                    form.classList.add('was-validated');
+                  }, false);
+                });
+              })();
+              </script>
             <?php endif; ?>
             </div>
             </div>
