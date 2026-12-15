@@ -3085,14 +3085,16 @@ function renderAdminLteContattiPage(array $artist, string $slug, bool $formSent,
                   </button>
                 </div>
               </div>
-              <div class="card-body">
             <?php if ($formSent): ?>
+              <div class="card-body">
               <div class="alert alert-success">Messaggio inviato! Grazie, verrai ricontattato al più presto.</div>
               <?= embedClientSideConversionEvent('Contact', $conversionEventId, $artist) ?>
+              </div>
             <?php else: ?>
               <?php if ($formError): ?><div class="alert alert-danger"><?= e($formError) ?></div><?php endif; ?>
               <form method="post" class="needs-validation" novalidate>
                 <?= csrfField() ?>
+                <div class="card-body">
                 <div class="mb-3">
                   <label for="contact-name" class="form-label">Nome</label>
                   <input type="text" id="contact-name" name="sender_name" class="form-control" required maxlength="120" autocomplete="name">
@@ -3112,7 +3114,10 @@ function renderAdminLteContattiPage(array $artist, string $slug, bool $formSent,
                   <div class="invalid-feedback">Scrivi il tuo messaggio.</div>
                 </div>
                 <?= renderTurnstileWidget() ?>
-                <button type="submit" class="btn btn-primary">Invia messaggio</button>
+                </div>
+                <div class="card-footer bg-body-tertiary">
+                  <button type="submit" class="btn btn-primary">Invia messaggio</button>
+                </div>
               </form>
               <script>
               (function () {
@@ -3126,7 +3131,6 @@ function renderAdminLteContattiPage(array $artist, string $slug, bool $formSent,
               })();
               </script>
             <?php endif; ?>
-            </div>
             </div>
           </div>
         </div>
