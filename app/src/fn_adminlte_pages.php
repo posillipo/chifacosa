@@ -2888,14 +2888,14 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
                 <h3 class="card-title"><?= e('Evento') ?></h3>
               </div>
               <div class="card-body">
-            <div class="card mb-3">
+            <div class="mb-3">
               <?php if ($event['cover_path']): ?>
                 <div class="position-relative d-md-none">
                   <img src="/<?= e($event['cover_path']) ?>" alt="<?= e($event['title']) ?>" class="card-img-top" style="max-height:400px;object-fit:cover;">
                   <?php if ($scheduleLabel): ?><span class="badge text-bg-primary position-absolute top-0 start-0 m-2"><i class="bi bi-arrow-repeat me-1"></i><?= e($scheduleLabel) ?></span><?php endif; ?>
                 </div>
               <?php endif; ?>
-              <div class="card-body text-center">
+              <div class="text-center">
                 <h1 class="h4 mb-1"><?= e($event['title']) ?></h1>
                 <p class="text-secondary mb-1"><?= e(formatLocalDateTime($event['event_date'], $artist)) ?></p>
                 <?php if ($locationLine): ?><p class="text-secondary"><?= e($locationLine) ?></p><?php endif; ?>
@@ -2909,9 +2909,8 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
             <?php if ($resMsg): ?><div class="alert <?= $resErr ? 'alert-danger' : 'alert-success' ?>"><?= e($resMsg) ?></div><?php endif; ?>
 
             <?php if ((int) $event['accepts_reservations'] === 1): ?>
-            <div class="card mb-3">
-              <div class="card-header"><h3 class="card-title">Prenota</h3></div>
-              <div class="card-body">
+            <div class="mb-3">
+              <h3 class="h5 mb-2">Prenota</h3>
                 <form method="post" action="/reserve_table.php">
                   <?= csrfField() ?>
                   <input type="hidden" name="slug" value="<?= e($slug) ?>">
@@ -2928,7 +2927,6 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
                   <?= renderTurnstileWidget() ?>
                   <button type="submit" class="btn btn-primary">Prenota</button>
                 </form>
-              </div>
             </div>
             <?php endif; ?>
 
