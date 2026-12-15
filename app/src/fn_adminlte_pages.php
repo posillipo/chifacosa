@@ -363,7 +363,7 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
     if (!academicSkinActive() && ($post['cover_path'] || !empty($post['cover_video_path']))) {
         ob_start();
         ?>
-        <div class="card mb-3 d-none d-md-block">
+        <div class="card mb-3 d-none d-md-block adminlte-blog-cover-side">
           <?php if (!empty($post['cover_video_path'])): ?>
             <video src="/<?= e($post['cover_video_path']) ?>" <?= $post['cover_path'] ? 'poster="/' . e($post['cover_path']) . '"' : '' ?> controls playsinline preload="metadata" class="card-img-top" style="width:100%;height:auto;display:block;background:#000;"></video>
           <?php else: ?>
