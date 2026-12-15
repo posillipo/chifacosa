@@ -81,6 +81,12 @@ if (($artist['page_theme'] ?? 'colorful') === 'resume') {
     exit;
 }
 
+// Tema "Modern Business" (layout Start Bootstrap, MIT): stesso principio "a scena", solo per la Home.
+if (($artist['page_theme'] ?? 'colorful') === 'modern-business') {
+    echo renderModernBusinessHome($artist, $slug);
+    exit;
+}
+
 // Tema "Academic" (ispirato ad Academic Pages): stesso principio "a scena", solo per la Home.
 if (($artist['page_theme'] ?? 'colorful') === 'academic') {
     echo renderAcademicProfileTheme($artist, $slug);
