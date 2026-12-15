@@ -2834,7 +2834,7 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
         if ($otherProvinciaEvents) {
             ob_start();
             ?>
-            <div class="card mb-3">
+            <div class="card mb-3 card-success card-outline">
               <div class="card-header"><h3 class="card-title">Altri eventi a <?= e($event['provincia']) ?></h3></div>
               <div class="card-body">
                 <?= renderAdminLteEventiRows($otherProvinciaEvents, $slug, $artist) ?>
@@ -2883,7 +2883,7 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
           <?= renderAdminLteProfileSidebar($artist, $slug) ?>
           <?= renderAdminLteProfileExtras($artist, $slug, $eventCoverSidebarHtml, true, $event['provincia'] ?? null) ?>
           <div class="col-lg-6 order-1 order-lg-2 adminlte-main-col">
-            <div class="card">
+            <div class="card card-primary card-outline">
               <div class="card-header">
                 <h3 class="card-title"><?= e('Evento') ?></h3>
               </div>
@@ -2930,10 +2930,9 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
             </div>
             <?php endif; ?>
 
+            </div>
+            </div>
             <?= $otherProvinciaEventsHtml ?>
-
-            </div>
-            </div>
           </div>
         </div>
       </div>
