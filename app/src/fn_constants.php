@@ -57,6 +57,8 @@ const PAGE_THEMES = [
     'pa-italia-myband' => ['label' => 'PA Italia · MyBand', 'description' => 'Stessa struttura del tema PA Italia con i colori del logo MyBand: nero antracite, rosso e arancio.'],
     // body_class = 'colorful-page' per le pagine che non hanno la veste «Academic» (le pagine «Che Amo»), come per AdminLTE e PA Italia.
     'academic' => ['label' => 'Academic', 'description' => 'Pagina bianca e sobria ispirata ad Academic Pages (portfolio accademico): barra in alto con il tuo nome e le sezioni, profilo con foto, luogo e link a sinistra, «Chi sono» e ultimi aggiornamenti a destra, tema chiaro/scuro. Vale per la Home e per tutte le pagine del sito (Timeline, Blog, Eventi, Foto, Video, Servizi, Offerte, Menù, Contatti, Contest, Spotify, Podcast, YouTube); le pagine «Che Amo» restano nel tema Colorful.', 'body_class' => 'colorful-page'],
+    // Layout a colonna fissa del template Start Bootstrap - Resume (MIT, vedi assets/themes/resume/LICENSE.txt): solo la Home.
+    'resume' => ['label' => 'Resume', 'description' => 'Layout a colonna fissa: profilo e menu di sezione a sinistra, Chi sono, Primo piano, Eventi, Link e Articoli a destra. Solo la Home.'],
 ];
 
 
