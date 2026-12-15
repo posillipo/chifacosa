@@ -1374,6 +1374,10 @@ done
 
 File: `database/migrations/2026_12_15_timeline_youtube.sql`. Aggiunge a `timeline_posts` le colonne `youtube_video_id`, `youtube_title`, `youtube_thumb` e aggiorna il testo di aiuto del composer Timeline. Applicare su tutti i database con lo stesso schema usato per le altre migrazioni.
 
+## Video che amo (migrazione 2026_12_15_fan_favorite_videos)
+
+File: `database/migrations/2026_12_15_fan_favorite_videos.sql`. Crea la tabella `fan_favorite_videos` (video YouTube scelti dall'artista) e il testo di aiuto della pagina Studio "Video che amo". Va applicata su tutti i database.
+
 ## Come aggiungere una nuova voce
 
 Quando una futura modifica tocca lo schema, aggiungi qui una nuova sezione numerata con il

@@ -73,6 +73,18 @@ const FAN_FAVORITE_KINDS = [
         'external_url' => 'https://open.spotify.com/playlist/',
         'image_shape' => 'square', // copertina quadrata, come su Spotify
     ],
+    'video' => [
+        'table' => 'fan_favorite_videos',
+        'external_id_col' => 'youtube_video_id',
+        'name_col' => 'video_title',
+        'image_col' => 'video_thumb',
+        'label' => 'Video che amo',
+        'nav_key' => 'videocheamo',
+        'list_url_segment' => 'video-che-amo',
+        'external_label' => 'Guarda su YouTube',
+        'external_url' => 'https://www.youtube.com/watch?v=',
+        'image_shape' => 'square',
+    ],
     'album' => [
         'table' => 'fan_favorite_albums',
         'external_id_col' => 'spotify_album_id',
@@ -257,7 +269,7 @@ if (($artist['page_theme'] ?? 'colorful') === 'adminlte-profile') {
 
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     $links = (!empty($cfg['external_label']) && $externalUrl) ? [[$cfg['external_label'], $externalUrl]] : [];
-    echo renderPaItaliaItemPage($artist, $slug, ['id' => $itemId, 'title' => $name, 'back_label' => $cfg['label'], 'back_url' => '/' . $slug . '/' . $cfg['list_url_segment'], 'image' => $image, 'subtitle' => $kind === 'album' ? (string) ($item['album_artist_name'] ?? '') : '', 'date' => publishedAtLabel($item['publish_at'], $item['created_at'], $artist), 'note' => $note, 'links' => $links, 'canonical' => '/' . $slug . '/' . $cfg['list_url_segment'] . '/' . $itemId, 'description' => $note !== '' ? $note : $name]);
+    echo renderPaItaliaItemPage($artist, $slug, ['id' => $itemId, 'title' => $name, 'back_label' => $cfg['label'], 'back_url' => '/' . $slug . '/' . $cfg['list_url_segment'], 'youtube_video_id' => $item['youtube_video_id'] ?? null, 'image' => $image, 'subtitle' => $kind === 'album' ? (string) ($item['album_artist_name'] ?? '') : '', 'date' => publishedAtLabel($item['publish_at'], $item['created_at'], $artist), 'note' => $note, 'links' => $links, 'canonical' => '/' . $slug . '/' . $cfg['list_url_segment'] . '/' . $itemId, 'description' => $note !== '' ? $note : $name]);
     exit;
 }
 

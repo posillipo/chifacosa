@@ -83,6 +83,7 @@ const ADMINLTE_CHE_AMO_ICONS = [
     'playlistcheamo' => 'bi-music-note-list', 'albumcheamo' => 'bi-disc', 'ricettecheamo' => 'bi-egg-fried',
     'squadrecheamo' => 'bi-shield-fill', 'calciatoricheamo' => 'bi-person-badge-fill', 'partitecheamo' => 'bi-calendar-event-fill',
     'pubblicazionicheamo' => 'bi-journal-medical',
+    'videocheamo' => 'bi-camera-video',
 ];
 
 
@@ -96,6 +97,7 @@ const ADMINLTE_FAN_FAVORITE_KINDS = [
     'movie' => ['table' => 'fan_favorite_movies', 'external_id_col' => 'tmdb_movie_id', 'name_col' => 'movie_title', 'image_col' => 'movie_image', 'label' => 'Film che amo', 'nav_key' => 'filmcheamo', 'list_url_segment' => 'film-che-amo', 'external_label' => 'Vedi su TMDb', 'external_url' => 'https://www.themoviedb.org/movie/', 'image_shape' => 'circle'],
     'book' => ['table' => 'fan_favorite_books', 'external_id_col' => 'google_books_id', 'name_col' => 'book_title', 'image_col' => 'book_image', 'label' => 'Libri che amo', 'nav_key' => 'libricheamo', 'list_url_segment' => 'libri-che-amo', 'external_label' => 'Vedi su Google Books', 'external_url' => 'https://books.google.com/books?id=', 'image_shape' => 'book'],
     'playlist' => ['table' => 'fan_favorite_playlists', 'external_id_col' => 'spotify_playlist_id', 'name_col' => 'playlist_name', 'image_col' => 'playlist_image', 'label' => 'Playlist che amo', 'nav_key' => 'playlistcheamo', 'list_url_segment' => 'playlist-che-amo', 'external_label' => 'Ascolta su Spotify', 'external_url' => 'https://open.spotify.com/playlist/', 'image_shape' => 'square'],
+    'video' => ['table' => 'fan_favorite_videos', 'external_id_col' => 'youtube_video_id', 'name_col' => 'video_title', 'image_col' => 'video_thumb', 'label' => 'Video che amo', 'nav_key' => 'videocheamo', 'list_url_segment' => 'video-che-amo', 'external_label' => 'Guarda su YouTube', 'external_url' => 'https://www.youtube.com/watch?v=', 'image_shape' => 'square'],
     'album' => ['table' => 'fan_favorite_albums', 'external_id_col' => 'spotify_album_id', 'name_col' => 'album_name', 'image_col' => 'album_image', 'label' => 'Album che amo', 'nav_key' => 'albumcheamo', 'list_url_segment' => 'album-che-amo', 'external_label' => 'Ascolta su Spotify', 'external_url' => 'https://open.spotify.com/album/', 'image_shape' => 'square'],
     'recipe' => ['table' => 'fan_favorite_recipes', 'external_id_col' => 'spoonacular_recipe_id', 'name_col' => 'recipe_title', 'image_col' => 'recipe_image', 'label' => 'Ricette che amo', 'nav_key' => 'ricettecheamo', 'list_url_segment' => 'ricette-che-amo', 'external_label' => 'Vedi ricetta completa', 'external_url' => 'https://spoonacular.com/recipes/-', 'image_shape' => 'square'],
     'team' => ['table' => 'fan_favorite_teams', 'external_id_col' => 'thesportsdb_team_id', 'name_col' => 'team_name', 'image_col' => 'team_badge', 'label' => 'Squadre che amo', 'nav_key' => 'squadrecheamo', 'list_url_segment' => 'squadre-che-amo', 'external_label' => 'Vedi su TheSportsDB', 'external_url' => 'https://www.thesportsdb.com/team/', 'image_shape' => 'square'],
@@ -168,6 +170,7 @@ const CHE_AMO_MODULES = [
     'viaggi' => ['label' => 'Viaggi', 'icon' => 'fas fa-plane', 'check' => 'hasFanFavoriteTrips', 'segment' => 'viaggi', 'table' => 'fan_favorite_trips'],
     'brani' => ['label' => 'Brani che amo', 'icon' => 'fas fa-music', 'check' => null, 'segment' => 'brani', 'table' => 'favorite_tracks'],
     'playlistcheamo' => ['label' => 'Playlist che amo', 'icon' => 'fas fa-list-ul', 'check' => 'hasFanFavoritePlaylists', 'segment' => 'playlist-che-amo', 'table' => 'fan_favorite_playlists'],
+    'videocheamo' => ['label' => 'Video che amo', 'icon' => 'fab fa-youtube', 'check' => 'hasFanFavoriteVideos', 'segment' => 'video-che-amo', 'table' => 'fan_favorite_videos'],
     'albumcheamo' => ['label' => 'Album che amo', 'icon' => 'fas fa-compact-disc', 'check' => 'hasFanFavoriteAlbums', 'segment' => 'album-che-amo', 'table' => 'fan_favorite_albums'],
     'ricettecheamo' => ['label' => 'Ricette che amo', 'icon' => 'fas fa-bowl-food', 'check' => 'hasFanFavoriteRecipes', 'segment' => 'ricette-che-amo', 'table' => 'fan_favorite_recipes'],
     'squadrecheamo' => ['label' => 'Squadre che amo', 'icon' => 'fas fa-futbol', 'check' => 'hasFanFavoriteTeams', 'segment' => 'squadre-che-amo', 'table' => 'fan_favorite_teams'],
