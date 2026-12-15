@@ -722,6 +722,7 @@ function renderAdminLteFanFavoriteDetailPage(array $artist, string $slug, string
     $name = $item[$cfg['name_col']];
     $image = $item['image_path'] ?: ($item[$cfg['image_col']] ?? null);
     $imageUrl = $image ? (str_starts_with($image, 'http') ? $image : siteUrl($image)) : null;
+    $ytEmbed = !empty($item['youtube_video_id']) ? renderTimelineYoutubeEmbed(['youtube_video_id' => $item['youtube_video_id'], 'youtube_title' => $name]) : '';
     $note = trim($item['note'] ?? '');
     // Le ricette non hanno una pagina Spoonacular canonica raggiungibile solo dall'id: il link
     // migliore è quello del sito originale della ricetta (sourceUrl, dai dettagli live
@@ -779,7 +780,7 @@ function renderAdminLteFanFavoriteDetailPage(array $artist, string $slug, string
             <?php endif; ?>
             <div class="card mb-3">
               <div class="card-body text-center">
-                <?php if ($imageUrl): ?><img src="<?= e($imageUrl) ?>" alt="<?= e($name) ?>" class="mb-3" style="<?= $shapeStyle ?>object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,0.18);"><?php endif; ?>
+                <?php if ($ytEmbed): ?><?= $ytEmbed ?><?php elseif ($imageUrl): ?><img src="<?= e($imageUrl) ?>" alt="<?= e($name) ?>" class="mb-3" style="<?= $shapeStyle ?>object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,0.18);"><?php endif; ?>
                 <h1 class="h4 mb-1"><?= e($name) ?></h1>
                 <p class="text-secondary">
                   <?= e($cfg['label']) ?> di <?= e($artist['display_name']) ?>

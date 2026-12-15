@@ -1561,6 +1561,8 @@ function renderPaItaliaItemPage(array $artist, string $slug, array $o): string {
       <div class="col-lg-7">
         <?php if (count($photos) > 1): ?>
           <?= renderPhotoCarousel($photos, (int) ($o['id'] ?? 0)) ?>
+        <?php elseif (!empty($o['youtube_video_id'])): ?>
+          <?= renderTimelineYoutubeEmbed(['youtube_video_id' => $o['youtube_video_id'], 'youtube_title' => $title]) ?>
         <?php elseif ($photos || !empty($o['image'])): ?>
           <img class="w-100 h-auto rounded" src="<?= e(paItaliaSrc((string) ($photos[0] ?? $o['image']))) ?>" alt="<?= e($title) ?>">
         <?php endif; ?>

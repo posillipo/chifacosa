@@ -305,6 +305,12 @@ function hasFanFavoritePlaylists(int $userId): bool {
 }
 
 
+function hasFanFavoriteVideos(int $userId): bool {
+    $stmt = getDB()->prepare("SELECT COUNT(*) c FROM fan_favorite_videos WHERE user_id = ? AND is_public = 1 AND (publish_at IS NULL OR publish_at <= NOW())");
+    $stmt->execute([$userId]);
+    return (int) $stmt->fetch()['c'] > 0;
+}
+
 function hasFanFavoriteAlbums(int $userId): bool {
     $stmt = getDB()->prepare("SELECT COUNT(*) c FROM fan_favorite_albums WHERE user_id = ? AND is_public = 1 AND (publish_at IS NULL OR publish_at <= NOW())");
     $stmt->execute([$userId]);
