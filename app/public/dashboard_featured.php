@@ -2,6 +2,10 @@
 session_start();
 require_once __DIR__ . '/../src/functions.php';
 $user = requireLogin();
+if (!siteToolEnabled('primopiano')) {
+    http_response_code(404);
+    exit('Questa funzione non è attiva su questo sito.');
+}
 // Riguarda tutti i tipi di contenuto del profilo, non solo Timeline/Brani che amo: riservato al
 // solo owner, come le altre pagine che toccano l'identità/vetrina del profilo nel suo insieme.
 $profile = getActingProfile($user); requireFullOwnerAccess($user, $profile);
