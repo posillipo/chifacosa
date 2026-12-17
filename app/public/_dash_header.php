@@ -83,7 +83,7 @@ $dashTabs['timeline'] = ['label' => 'Timeline', 'url' => '/dashboard_post.php', 
 $dashTabs['link'] = ['label' => 'Link in Bio', 'url' => '/dashboard_links.php', 'active' => 'links', 'visible' => $navVisibility['Link'] ?? 1];
 // Non corrisponde a nessuna voce del "Menu di Navigazione" pubblico (non è una sezione del sito,
 // è uno strumento di gestione): sempre visibile, non gated su $navVisibility come le altre.
-$dashTabs['featured'] = ['label' => 'Primo Piano', 'url' => '/dashboard_featured.php', 'active' => 'featured', 'visible' => true];
+$dashTabs['featured'] = ['label' => 'Primo Piano', 'url' => '/dashboard_featured.php', 'active' => 'featured', 'visible' => siteToolEnabled('primopiano')];
 $dashTabs['cheamo'] = ['label' => 'Che Amo', 'url' => '/dashboard_che_amo.php', 'active' => 'che_amo', 'visible' => $hasVisibleCheAmoModule];
 $dashTabs['blog'] = ['label' => 'Blog', 'url' => '/dashboard_blog.php', 'active' => 'blog', 'visible' => $navVisibility['Blog'] ?? 1];
 $dashTabs['menu'] = ['label' => 'Menù', 'url' => '/dashboard_menu.php', 'active' => 'menu', 'visible' => $navVisibility['Menù'] ?? 1];

@@ -25,6 +25,7 @@ $dashboardTools = [
     'cinema'   => 'Cinema (film in programmazione, feed e API)',
     'prodotti' => 'Catalogo prodotti (importazione da feed e API)',
     'programmati' => 'Programmati e Calendario (contenuti con pubblicazione programmata)',
+    'primopiano' => 'Primo Piano (scheda della dashboard con i contenuti in evidenza)',
 ];
 $toggleableKeys = array_merge(array_values($mainSections), array_keys(CHE_AMO_MODULES), array_keys($dashboardTools));
 
