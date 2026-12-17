@@ -699,6 +699,7 @@ function renderAdminLteFanFavoriteListPage(array $artist, string $slug, array $f
       </div>
     </div>
   </main>
+  <?= spotifyAttributionHtml(in_array($kind, ['band', 'album', 'playlist'], true)) ?>
   <?= adminLteFooterBlock($artist) ?>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
@@ -1131,6 +1132,7 @@ function renderAdminLteBraniListPage(array $artist, string $slug, array $tracks)
       </div>
     </div>
   </main>
+  <?= spotifyAttributionHtml(true) ?>
   <?= adminLteFooterBlock($artist) ?>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>

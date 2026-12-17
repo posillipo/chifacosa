@@ -1540,6 +1540,7 @@ function renderPaItaliaFanFavoritePage(array $artist, string $slug, array $favor
     <?php else: ?>
       <p class="text-secondary">Nessun elemento aggiunto ancora.</p>
     <?php endif; ?>
+    <?= spotifyAttributionHtml(in_array($kind, ['band', 'album', 'playlist'], true)) ?>
   </div>
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
@@ -1557,7 +1558,7 @@ function renderPaItaliaItemPage(array $artist, string $slug, array $o): string {
     ob_start(); ?>
   <div class="container p-3 p-md-4">
     <?= paItaliaBreadcrumb($slug, ['Che Amo' => '/' . $slug . '/che-amo', (string) ($o['back_label'] ?? '') => (string) ($o['back_url'] ?? '/' . $slug . '/che-amo')], $title) ?>
-    <div class="row g-4 mt-1">
+    <div class="row g-4 mt-1 align-items-start">
       <div class="col-lg-7">
         <?php if (count($photos) > 1): ?>
           <?= renderPhotoCarousel($photos, (int) ($o['id'] ?? 0)) ?>
@@ -1633,6 +1634,7 @@ function renderPaItaliaBraniList(array $artist, string $slug, array $tracks): st
     <?php else: ?>
       <p class="text-secondary">Nessun brano ancora.</p>
     <?php endif; ?>
+    <?= spotifyAttributionHtml(true) ?>
   </div>
 <?php
     return $html . ob_get_clean() . paItaliaBlogFoot($artist, $slug);
