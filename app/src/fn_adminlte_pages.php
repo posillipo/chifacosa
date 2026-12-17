@@ -698,8 +698,8 @@ function renderAdminLteFanFavoriteListPage(array $artist, string $slug, array $f
         </div>
       </div>
     </div>
+    <?= spotifyAttributionHtml(in_array($kind, ['band', 'album', 'playlist'], true)) ?>
   </main>
-  <?= spotifyAttributionHtml(in_array($kind, ['band', 'album', 'playlist'], true)) ?>
   <?= adminLteFooterBlock($artist) ?>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
@@ -1131,8 +1131,8 @@ function renderAdminLteBraniListPage(array $artist, string $slug, array $tracks)
         </div>
       </div>
     </div>
+    <?= spotifyAttributionHtml(true) ?>
   </main>
-  <?= spotifyAttributionHtml(true) ?>
   <?= adminLteFooterBlock($artist) ?>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
@@ -1207,7 +1207,7 @@ function renderAdminLteFavoriteTrackDetailPage(array $artist, string $slug, arra
                   <div class="card text-start mt-3"><div class="card-body"><strong>Perché <?= e($artist['display_name']) ?> lo ama</strong><p class="mb-0 mt-1"><?= nl2br(e($note)) ?></p></div></div>
                 <?php endif; ?>
                 <div class="d-flex gap-2 justify-content-center flex-wrap mt-3">
-                  <?php if ($track['spotify_url']): ?><a href="<?= e($track['spotify_url']) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Ascolta su Spotify</a><?php endif; ?>
+                  <?php if ($track['spotify_url']): ?><a href="<?= e($track['spotify_url']) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2"><?= spotifyLogoSvg(16) ?><span>Ascolta su Spotify</span></a><?php endif; ?>
                   <?php if (!empty($track['lyrics'])): ?><a href="/<?= e($slug) ?>/brani/<?= (int) $track['id'] ?>/testo" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-text me-1"></i>Testo</a><?php endif; ?>
                   <a href="/<?= e($slug) ?>/brani/<?= (int) $track['id'] ?>/votazioni" class="btn btn-sm btn-outline-primary"><i class="bi bi-star-fill me-1"></i>Vota</a>
                 </div>

@@ -1890,9 +1890,10 @@ function renderAdminLteBraniRows(array $tracks, string $slug, array $artist): st
                       <small class="text-secondary"><?= e(publishedAtLabel($t['publish_at'], $t['created_at'], $artist)) ?></small>
                     </div>
                   </a>
-                  <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                  <div class="d-flex flex-column align-items-center gap-1 flex-shrink-0">
                     <?php if (!empty($t['lyrics'])): ?><a href="/<?= e($slug) ?>/brani/<?= (int) $t['id'] ?>/testo" title="Testo e ascolto" class="text-decoration-none"><i class="bi bi-file-text fs-5"></i></a><?php endif; ?>
                     <a href="/<?= e($slug) ?>/brani/<?= (int) $t['id'] ?>/votazioni" title="Vota questo brano" class="text-decoration-none text-warning"><i class="bi bi-star-fill fs-5"></i></a>
+                    <?php if (!empty($t['spotify_url'])): ?><a href="/<?= e($slug) ?>/brani/<?= (int) $t['id'] ?>/scheda" title="Ascolta su Spotify" class="text-decoration-none d-inline-flex"><?= spotifyLogoSvg(20) ?></a><?php endif; ?>
                   </div>
                 </div>
               </div>
