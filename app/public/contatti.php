@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Tema "Proof": pagina Contatti (il form è gestito sopra, vedi fn_proof_pages.php).
-if (($artist['page_theme'] ?? '') === 'proof') {
+if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
     echo renderProofContatti($artist, $userSlug, $formSent, $formError, $conversionEventId ?? null);
     exit;
 }

@@ -84,7 +84,7 @@ function proofCardGrid(array $cards): string {
 // ---------------------------------------------------------------------------
 // Blog: elenco con ricerca e filtro per argomento o tag
 // ---------------------------------------------------------------------------
-function renderProofBlogIndex(array $artist, string $slug, array $posts, array $filter = ['q' => '', 'cats' => [], 'tag' => '']): string {
+function proofCoreBlogIndex(array $artist, string $slug, array $posts, array $filter = ['q' => '', 'cats' => [], 'tag' => '']): string {
     $name = (string) $artist['display_name'];
     $q = (string) ($filter['q'] ?? '');
     $tag = (string) ($filter['tag'] ?? '');
@@ -143,7 +143,7 @@ function renderProofBlogIndex(array $artist, string $slug, array $posts, array $
 // ---------------------------------------------------------------------------
 // Blog: singolo articolo
 // ---------------------------------------------------------------------------
-function renderProofBlogPost(array $post, array $artist, string $slug): string {
+function proofCoreBlogPost(array $post, array $artist, string $slug): string {
     $permalink = siteUrl(blogPostUrl($slug, $post));
     $ogImage = $post['cover_path'] ? siteUrl('/' . ltrim($post['cover_path'], '/')) : '';
     $description = $post['excerpt'] ?: paItaliaExcerpt($post['content'], 160);
@@ -176,7 +176,7 @@ function renderProofBlogPost(array $post, array $artist, string $slug): string {
 // ---------------------------------------------------------------------------
 // Argomenti del blog (categorie con numero di articoli)
 // ---------------------------------------------------------------------------
-function renderProofArgomentiPage(array $artist, string $slug): string {
+function proofCoreArgomentiPage(array $artist, string $slug): string {
     $uid = (int) $artist['id'];
     $q = getDB()->prepare("SELECT c.id, c.name, COUNT(DISTINCT b.id) AS n
         FROM blog_categories c
@@ -216,7 +216,7 @@ function renderProofArgomentiPage(array $artist, string $slug): string {
 // ---------------------------------------------------------------------------
 // Timeline: elenco con ricerca, filtro per tipo e "carica altri"
 // ---------------------------------------------------------------------------
-function renderProofTimelinePage(array $artist, string $slug): string {
+function proofCoreTimelinePage(array $artist, string $slug): string {
     $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80);
     $tipo = (string) ($_GET['tipo'] ?? '');
     $tipo = array_key_exists($tipo, PA_TIMELINE_GROUPS) ? $tipo : '';
@@ -294,7 +294,7 @@ function renderProofTimelinePage(array $artist, string $slug): string {
 // ---------------------------------------------------------------------------
 // Timeline: singolo aggiornamento (pensiero, immagine, video)
 // ---------------------------------------------------------------------------
-function renderProofTimelinePostPage(array $post, array $artist, string $slug, array $photos, array $sameDayPosts, bool $isOwner = false, bool $isScheduledFuture = false, bool $isPreview = false): string {
+function proofCoreTimelinePostPage(array $post, array $artist, string $slug, array $photos, array $sameDayPosts, bool $isOwner = false, bool $isScheduledFuture = false, bool $isPreview = false): string {
     $pageUrl = siteUrl('/' . $slug . '/timeline/' . (int) $post['id']);
     if ($post['visibility'] === 'private' || $isScheduledFuture) {
         $pageUrl = withPreviewToken($pageUrl, 'pensiero', (int) $post['id']);
@@ -335,7 +335,7 @@ function renderProofTimelinePostPage(array $post, array $artist, string $slug, a
 // ---------------------------------------------------------------------------
 // Contatti: modulo di contatto (l'invio è gestito da contatti.php)
 // ---------------------------------------------------------------------------
-function renderProofContatti(array $artist, string $slug, bool $formSent, ?string $formError, ?string $conversionEventId = null): string {
+function proofCoreContatti(array $artist, string $slug, bool $formSent, ?string $formError, ?string $conversionEventId = null): string {
     $name = (string) $artist['display_name'];
     $html = proofPageHead($artist, $slug, 'Contatti di ' . $name, 'Scrivi a ' . $name . ' su ' . siteName() . '.', siteUrl('/' . $slug . '/contatti'));
     ob_start(); ?>

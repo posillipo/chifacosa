@@ -54,7 +54,7 @@ $ogImage = !empty($video['thumb_path']) ? siteUrl('/' . $video['thumb_path']) : 
 $ogDescription = $video['description'] ? textExcerpt($video['description'], 160) : ($video['display_name'] . ' — guarda il video su ' . siteName());
 
 // Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
-if (($artist['page_theme'] ?? '') === 'proof') {
+if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
     echo renderProofVideoDetailPage($artist, $slug, $video);
     exit;
 }

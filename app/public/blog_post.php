@@ -55,7 +55,7 @@ $artist = [
 ];
 
 // Tema "Proof": singolo articolo (vedi fn_proof_pages.php).
-if (($artist['page_theme'] ?? '') === 'proof') {
+if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
     echo renderProofBlogPost($post, $artist, $userSlug);
     exit;
 }
