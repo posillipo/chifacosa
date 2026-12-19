@@ -267,6 +267,13 @@ if (($artist['page_theme'] ?? 'colorful') === 'adminlte-profile') {
     exit;
 }
 
+// Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
+if (($artist['page_theme'] ?? '') === 'proof') {
+    $links = (!empty($cfg['external_label']) && $externalUrl) ? [[$cfg['external_label'], $externalUrl]] : [];
+    echo renderProofItemPage($artist, $slug, ['id' => $itemId, 'title' => $name, 'back_label' => $cfg['label'], 'back_url' => '/' . $slug . '/' . $cfg['list_url_segment'], 'youtube_video_id' => $item['youtube_video_id'] ?? null, 'image' => $image, 'subtitle' => $kind === 'album' ? (string) ($item['album_artist_name'] ?? '') : '', 'date' => publishedAtLabel($item['publish_at'], $item['created_at'], $artist), 'note' => $note, 'links' => $links, 'canonical' => '/' . $slug . '/' . $cfg['list_url_segment'] . '/' . $itemId, 'description' => $note !== '' ? $note : $name]);
+    exit;
+}
+
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     $links = (!empty($cfg['external_label']) && $externalUrl) ? [[$cfg['external_label'], $externalUrl]] : [];
     echo renderPaItaliaItemPage($artist, $slug, ['id' => $itemId, 'title' => $name, 'back_label' => $cfg['label'], 'back_url' => '/' . $slug . '/' . $cfg['list_url_segment'], 'youtube_video_id' => $item['youtube_video_id'] ?? null, 'image' => $image, 'subtitle' => $kind === 'album' ? (string) ($item['album_artist_name'] ?? '') : '', 'date' => publishedAtLabel($item['publish_at'], $item['created_at'], $artist), 'note' => $note, 'links' => $links, 'canonical' => '/' . $slug . '/' . $cfg['list_url_segment'] . '/' . $itemId, 'description' => $note !== '' ? $note : $name]);
