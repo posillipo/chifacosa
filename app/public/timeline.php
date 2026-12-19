@@ -17,6 +17,12 @@ if (!$artist) {
     exit('Pagina non trovata.');
 }
 
+// Tema "Proof": pagina Timeline (vedi fn_proof_pages.php).
+if (($artist['page_theme'] ?? '') === 'proof') {
+    echo renderProofTimelinePage($artist, $slug);
+    exit;
+}
+
 // Tema "PA Italia": pagina Timeline con la veste istituzionale (vedi fn_pa_italia.php).
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaTimelinePage($artist, $slug);
