@@ -41,6 +41,12 @@ $resErr = ($_GET['res_err'] ?? '0') === '1';
 $scheduleLabel = eventScheduleLabel($event['recurrence'] ?? 'none', (bool) ($event['is_perpetual'] ?? false));
 
 // Tema "PA Italia": dettaglio evento con la veste istituzionale (vedi fn_pa_italia.php).
+// Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
+if (($artist['page_theme'] ?? '') === 'proof' && empty($_GET['classic'])) {
+    echo renderProofEventDetail($artist, $slug, $event, $scheduleLabel);
+    exit;
+}
+
 if (isPaItalia($artist['page_theme'] ?? 'colorful') && empty($_GET['classic'])) {
     echo renderPaItaliaEventDetail($artist, $slug, $event, $scheduleLabel);
     exit;

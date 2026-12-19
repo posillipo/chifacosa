@@ -53,6 +53,12 @@ $videoUrl = siteUrl('/' . $video['video_path']);
 $ogImage = !empty($video['thumb_path']) ? siteUrl('/' . $video['thumb_path']) : ($video['avatar_path'] ? siteUrl($video['avatar_path']) : null);
 $ogDescription = $video['description'] ? textExcerpt($video['description'], 160) : ($video['display_name'] . ' — guarda il video su ' . siteName());
 
+// Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
+if (($artist['page_theme'] ?? '') === 'proof') {
+    echo renderProofVideoDetailPage($artist, $slug, $video);
+    exit;
+}
+
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaVideoDetailPage($artist, $slug, $video);
     exit;

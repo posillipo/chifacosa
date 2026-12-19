@@ -193,3 +193,25 @@ body.proof-home :focus-visible { outline: 2px solid var(--proof-accent); outline
   .proof-top .proof-wrap { flex-wrap: nowrap; }
   .proof-nav { order: 0; width: auto; overflow: visible; flex-wrap: wrap; white-space: normal; justify-content: flex-end; }
 }
+
+/* ---- Sottopagine: scheda con media e testo, azioni ---------------------- */
+.proof-item { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 900px) { .proof-item { grid-template-columns: 1.4fr 1fr; gap: 40px; } }
+.proof-item-media { min-width: 0; }
+.proof-item-media img,
+.proof-item-media video { width: 100%; height: auto; display: block; border: 1px solid var(--proof-line); }
+.proof-item-text { min-width: 0; }
+.proof-item-text .proof-meta { margin-bottom: 8px; }
+.proof-item-map { margin-top: 32px; }
+.proof-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+.proof-btn-outline {
+  font-family: var(--proof-f-mono); font-size: 14px; padding: 10px 18px; text-decoration: none;
+  background: transparent; color: var(--proof-ink); border: 1px solid var(--proof-ink);
+}
+.proof-btn-outline:hover { border-color: var(--proof-accent); color: var(--proof-accent-text); }
+.proof-actions a.proof-btn { text-decoration: none; }
+/* Pulsanti come link: il colore del testo deve restare quello del pulsante */
+body.proof-home a.proof-btn { color: var(--proof-canvas); text-decoration: none; }
+body.proof-home a.proof-btn:hover { color: var(--proof-on-accent); }
+body.proof-home a.proof-btn-outline { color: var(--proof-ink); text-decoration: none; }
+body.proof-home a.proof-btn-outline:hover { color: var(--proof-accent-text); }

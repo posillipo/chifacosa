@@ -61,6 +61,12 @@ $ogImage = $album['cover_path']
     : ($album['avatar_path'] ? siteUrl($album['avatar_path']) : null);
 $ogDescription = $album['description'] ? textExcerpt($album['description'], 160) : ($album['display_name'] . ' — scopri l\'album su ' . siteName());
 
+// Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
+if (($artist['page_theme'] ?? '') === 'proof') {
+    echo renderProofItemPage($artist, $slug, ['id' => $albumId, 'title' => (string) $album['title'], 'back_label' => 'Album', 'back_url' => '/' . $slug . '/album', 'photos' => $photos, 'note' => (string) ($album['description'] ?? ''), 'canonical' => '/' . $slug . '/album/' . $albumId, 'description' => (string) ($album['description'] ?? $album['title'])]);
+    exit;
+}
+
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaItemPage($artist, $slug, ['id' => $albumId, 'title' => (string) $album['title'], 'back_label' => 'Album', 'back_url' => '/' . $slug . '/album', 'photos' => $photos, 'note' => (string) ($album['description'] ?? ''), 'canonical' => '/' . $slug . '/album/' . $albumId, 'description' => (string) ($album['description'] ?? $album['title'])]);
     exit;
