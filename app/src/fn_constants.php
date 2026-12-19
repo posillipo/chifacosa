@@ -61,6 +61,8 @@ const PAGE_THEMES = [
     'resume' => ['label' => 'Resume', 'description' => 'Layout a colonna fissa: profilo e menu di sezione a sinistra, Chi sono, Primo piano, Eventi, Link e Articoli a destra. Solo la Home.'],
     // Layout del template Start Bootstrap - Modern Business (MIT, vedi assets/themes/modern-business/LICENSE.txt): solo la Home.
     'modern-business' => ['label' => 'Modern Business', 'description' => 'Barra scura in alto, testata con nome e bio, poi sezioni a card: Primo piano, Eventi, Link e Articoli. Solo la Home.'],
+    // Stile del template Boutique Hotel di 8B (MIT + font OFL, vedi assets/themes/ostro/LICENSE.txt): solo la Home.
+    'ostro' => ['label' => 'Ostro', 'description' => 'Stile elegante e sobrio: apertura a tutta pagina con nome e bio, poi Primo piano, Eventi, Link e Articoli. Font locali, tema chiaro e scuro. Solo la Home.'],
     // Stile del kit PROOF di Template Foundation (MIT + font OFL, vedi assets/themes/proof/LICENSE.txt): solo la Home.
     'proof' => ['label' => 'Proof', 'description' => 'Stile editoriale: testata con nome e bio, poi Primo piano, Eventi, Link e Articoli. Font locali, tema chiaro e scuro. Solo la Home.'],
 ];

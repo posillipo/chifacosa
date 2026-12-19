@@ -87,6 +87,12 @@ if (($artist['page_theme'] ?? 'colorful') === 'modern-business') {
     exit;
 }
 
+// Tema "Ostro" (stile del template Boutique Hotel di 8B, MIT): solo per la Home.
+if (($artist['page_theme'] ?? 'colorful') === 'ostro') {
+    echo renderOstroHome($artist, $slug);
+    exit;
+}
+
 // Tema "Proof" (stile del kit PROOF di Template Foundation, MIT): stesso principio "a scena", solo per la Home.
 if (($artist['page_theme'] ?? 'colorful') === 'proof') {
     echo renderProofHome($artist, $slug);
