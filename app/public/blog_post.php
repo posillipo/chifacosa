@@ -54,6 +54,12 @@ $artist = [
     'dashboard_theme' => $post['dashboard_theme'] ?? null,
 ];
 
+// Tema "Proof": singolo articolo (vedi fn_proof_pages.php).
+if (($artist['page_theme'] ?? '') === 'proof') {
+    echo renderProofBlogPost($post, $artist, $userSlug);
+    exit;
+}
+
 // Tema "PA Italia": singolo articolo con la veste istituzionale (vedi fn_pa_italia.php).
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaBlogPost($post, $artist, $userSlug);

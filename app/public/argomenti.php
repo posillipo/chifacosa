@@ -17,9 +17,9 @@ if (!$artist) {
     exit('Pagina non trovata.');
 }
 
-if (!isPaItalia($artist['page_theme'] ?? 'colorful')) {
+if (!isPaItalia($artist['page_theme'] ?? 'colorful') && ($artist['page_theme'] ?? '') !== 'proof') {
     header('Location: /' . $slug . '/blog', true, 302);
     exit;
 }
 
-echo renderPaItaliaArgomentiPage($artist, $slug);
+echo ($artist['page_theme'] ?? '') === 'proof' ? renderProofArgomentiPage($artist, $slug) : renderPaItaliaArgomentiPage($artist, $slug);

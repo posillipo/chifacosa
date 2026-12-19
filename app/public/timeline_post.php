@@ -54,6 +54,11 @@ $photos = array_values(array_filter(array_merge([$post['image_path']], getTimeli
 // sfogliarla per conto proprio.
 $sameDayPosts = getSameDayTimelinePosts((int) $post['user_id'], $post['publish_at'], $post['created_at'], $postId);
 
+if (($artist['page_theme'] ?? '') === 'proof') {
+    echo renderProofTimelinePostPage($post, $artist, $slug, $photos, $sameDayPosts, $isOwner, $isScheduledFuture, $isPreview);
+    exit;
+}
+
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaTimelinePostPage($post, $artist, $slug, $photos, $sameDayPosts, $isOwner, $isScheduledFuture, $isPreview);
     exit;

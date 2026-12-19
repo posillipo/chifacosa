@@ -49,6 +49,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Tema "Proof": pagina Contatti (il form è gestito sopra, vedi fn_proof_pages.php).
+if (($artist['page_theme'] ?? '') === 'proof') {
+    echo renderProofContatti($artist, $userSlug, $formSent, $formError, $conversionEventId ?? null);
+    exit;
+}
+
 // Tema "PA Italia": pagina Contatti con la veste istituzionale (il form è gestito sopra).
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
     echo renderPaItaliaContatti($artist, $userSlug, $formSent, $formError, $conversionEventId ?? null);

@@ -20,9 +20,10 @@ if (!$artist) {
 $isAdminLte = adminLteFamilyTheme($artist);
 // Filtro di ricerca (parola chiave + categorie): solo tema AdminLTE, validato su questo artista.
 $isPaItalia = isPaItalia($artist['page_theme'] ?? 'colorful');
-$filter = ($isAdminLte || $isPaItalia) ? blogFilterFromRequest((int) $artist['id'], $_GET) : ['q' => '', 'cats' => [], 'tag' => ''];
+$isProof = ($artist['page_theme'] ?? '') === 'proof';
+$filter = ($isAdminLte || $isPaItalia || $isProof) ? blogFilterFromRequest((int) $artist['id'], $_GET) : ['q' => '', 'cats' => [], 'tag' => ''];
 [$filterSql, $filterParams] = blogFilterSql($filter);
-$stmt = getDB()->prepare('SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql . ' ORDER BY published_at DESC' . ($isAdminLte ? ' LIMIT 20' : ($isPaItalia ? ' LIMIT 12' : '')));
+$stmt = getDB()->prepare('SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql . ' ORDER BY published_at DESC' . ($isAdminLte ? ' LIMIT 20' : ($isPaItalia ? ' LIMIT 12' : ($isProof ? ' LIMIT 24' : ''))));
 $stmt->execute(array_merge([$artist['id']], $filterParams));
 $posts = $stmt->fetchAll();
 $totalFound = null;
@@ -30,6 +31,12 @@ if ($isAdminLte && ($filter['q'] !== '' || $filter['cats'] || $filter['tag'] !==
     $stmt = getDB()->prepare('SELECT COUNT(*) FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql);
     $stmt->execute(array_merge([$artist['id']], $filterParams));
     $totalFound = (int) $stmt->fetchColumn();
+}
+
+// Tema "Proof": elenco del Blog con ricerca e filtri (vedi fn_proof_pages.php).
+if ($isProof) {
+    echo renderProofBlogIndex($artist, $userSlug, $posts, $filter);
+    exit;
 }
 
 // Tema "PA Italia": elenco del Blog con card istituzionali (vedi fn_pa_italia.php).

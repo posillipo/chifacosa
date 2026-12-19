@@ -16,6 +16,7 @@ require_once __DIR__ . '/fn_pa_italia.php';
 require_once __DIR__ . '/fn_resume_theme.php';
 require_once __DIR__ . '/fn_modern_business_theme.php';
 require_once __DIR__ . '/fn_proof_theme.php';
+require_once __DIR__ . '/fn_proof_pages.php';
 require_once __DIR__ . '/fn_academic_theme.php';
 require_once __DIR__ . '/fn_social.php';
 require_once __DIR__ . '/fn_media.php';
