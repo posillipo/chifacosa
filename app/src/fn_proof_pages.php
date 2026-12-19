@@ -30,12 +30,7 @@ function proofPageHead(array $artist, string $slug, string $title, string $descr
 <header class="proof-top">
     <div class="proof-wrap">
         <a class="proof-brand" href="<?= e('/' . $slug) ?>"><?= e($name) ?></a>
-        <nav class="proof-nav" aria-label="Sezioni">
-            <a href="<?= e('/' . $slug . '/timeline') ?>">Timeline</a>
-            <a href="<?= e('/' . $slug . '/blog') ?>">Blog</a>
-            <a href="<?= e('/' . $slug . '/argomenti') ?>">Argomenti</a>
-            <a href="<?= e('/' . $slug . '/contatti') ?>">Contatti</a>
-        </nav>
+        <?= proofNavHtml($artist, $slug) ?>
     </div>
 </header>
 <main>

@@ -173,3 +173,23 @@ body.proof-home :focus-visible { outline: 2px solid var(--proof-accent); outline
 .proof-author-name { margin: 0; font-family: var(--proof-f-display); font-size: 20px; }
 .proof-author-name a { color: var(--proof-ink); text-decoration: none; }
 .proof-article h2.proof-label { margin-top: 24px; }
+
+/* ---- Menu in alto: voci complete, scorrimento orizzontale su telefono ---- */
+.proof-top .proof-wrap { flex-wrap: nowrap; }
+.proof-nav { min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; white-space: nowrap; width: 100%; }
+.proof-nav::-webkit-scrollbar { display: none; }
+.proof-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.proof-nav-media { display: inline-flex; gap: 16px; padding-left: 16px; margin-left: 4px; border-left: 1px solid var(--proof-line); }
+@media (min-width: 900px) {
+  .proof-top .proof-wrap { flex-wrap: wrap; }
+  .proof-nav { width: auto; overflow: visible; flex-wrap: wrap; white-space: normal; justify-content: flex-end; }
+}
+
+/* Telefono: marchio sopra, menu sotto a tutta larghezza, scorribile in orizzontale */
+.proof-top .proof-wrap { flex-wrap: wrap; row-gap: 8px; }
+.proof-brand { min-width: 0; overflow-wrap: anywhere; }
+.proof-nav { order: 2; width: 100%; padding-bottom: 4px; }
+@media (min-width: 900px) {
+  .proof-top .proof-wrap { flex-wrap: nowrap; }
+  .proof-nav { order: 0; width: auto; overflow: visible; flex-wrap: wrap; white-space: normal; justify-content: flex-end; }
+}

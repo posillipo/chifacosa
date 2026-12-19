@@ -47,13 +47,7 @@ function renderProofHome(array $artist, string $slug): string {
 <header class="proof-top">
     <div class="proof-wrap">
         <a class="proof-brand" href="<?= e('/' . $slug) ?>"><?= e($name) ?></a>
-        <nav class="proof-nav" aria-label="Sezioni">
-            <?php if ($pinned): ?><a href="#primo-piano">Primo piano</a><?php endif; ?>
-            <?php if ($events): ?><a href="#eventi">Eventi</a><?php endif; ?>
-            <?php if ($actions): ?><a href="#link">Link</a><?php endif; ?>
-            <?php if ($posts): ?><a href="#articoli">Articoli</a><?php endif; ?>
-            <a href="<?= e('/' . $slug . '/contatti') ?>">Contatti</a>
-        </nav>
+        <?= proofNavHtml($artist, $slug) ?>
     </div>
 </header>
 
@@ -166,4 +160,32 @@ function renderProofHome(array $artist, string $slug): string {
 </html>
 <?php
     return ob_get_clean();
+}
+
+// Menu in alto del tema Proof: le stesse voci degli altri temi (Home, sezioni attive del profilo,
+// Contatti) e a destra il gruppo Spotify, Podcast e YouTube. $active evidenzia la voce della pagina.
+function proofNavHtml(array $artist, string $slug, string $active = ''): string {
+    $nav = paItaliaNavItems($artist, $slug);
+    $link = function (string $key, array $it) use ($active): string {
+        $cur = $key === $active ? ' aria-current="page"' : '';
+        return '<a href="' . e($it['url']) . '"' . $cur . '>' . e($it['label']) . '</a>';
+    };
+    $html = '<nav class="proof-nav" aria-label="Menu principale">';
+    foreach ($nav['main'] as $key => $it) {
+        if ($key === 'home') {
+            continue;
+        }
+        $html .= $link($key, $it);
+        if ($key === 'blog') {
+            $html .= $link('argomenti', ['label' => 'Argomenti', 'url' => '/' . $slug . '/argomenti']);
+        }
+    }
+    if ($nav['media']) {
+        $html .= '<span class="proof-nav-media">';
+        foreach ($nav['media'] as $key => $it) {
+            $html .= $link($key, $it);
+        }
+        $html .= '</span>';
+    }
+    return $html . '</nav>';
 }
