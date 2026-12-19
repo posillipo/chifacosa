@@ -87,6 +87,12 @@ if (($artist['page_theme'] ?? 'colorful') === 'modern-business') {
     exit;
 }
 
+// Tema "Proof" (stile del kit PROOF di Template Foundation, MIT): stesso principio "a scena", solo per la Home.
+if (($artist['page_theme'] ?? 'colorful') === 'proof') {
+    echo renderProofHome($artist, $slug);
+    exit;
+}
+
 // Tema "Academic" (ispirato ad Academic Pages): stesso principio "a scena", solo per la Home.
 if (($artist['page_theme'] ?? 'colorful') === 'academic') {
     echo renderAcademicProfileTheme($artist, $slug);
