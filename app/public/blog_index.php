@@ -20,7 +20,7 @@ if (!$artist) {
 $isAdminLte = adminLteFamilyTheme($artist);
 // Filtro di ricerca (parola chiave + categorie): solo tema AdminLTE, validato su questo artista.
 $isPaItalia = isPaItalia($artist['page_theme'] ?? 'colorful');
-$isProof = ($artist['page_theme'] ?? '') === 'proof';
+$isProof = in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true);
 $filter = ($isAdminLte || $isPaItalia || $isProof) ? blogFilterFromRequest((int) $artist['id'], $_GET) : ['q' => '', 'cats' => [], 'tag' => ''];
 [$filterSql, $filterParams] = blogFilterSql($filter);
 $stmt = getDB()->prepare('SELECT * FROM blog_posts WHERE user_id=? AND published_at <= NOW()' . $filterSql . ' ORDER BY published_at DESC' . ($isAdminLte ? ' LIMIT 20' : ($isPaItalia ? ' LIMIT 12' : ($isProof ? ' LIMIT 24' : ''))));

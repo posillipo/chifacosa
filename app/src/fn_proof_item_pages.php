@@ -4,7 +4,7 @@
 // cambia solo la presentazione. Usa la testa e il piè di pagina di fn_proof_pages.php.
 
 // Scheda generica: stessa lista di opzioni di renderPaItaliaItemPage().
-function renderProofItemPage(array $artist, string $slug, array $o): string {
+function proofCoreItemPage(array $artist, string $slug, array $o): string {
     $title = (string) ($o['title'] ?? '');
     $pageUrl = siteUrl($o['canonical'] ?? ('/' . $slug));
     $desc = (string) ($o['description'] ?? ($o['note'] ?? $title));
@@ -52,7 +52,7 @@ function renderProofItemPage(array $artist, string $slug, array $o): string {
 }
 
 // Video: player nativo e descrizione.
-function renderProofVideoDetailPage(array $artist, string $slug, array $video): string {
+function proofCoreVideoDetailPage(array $artist, string $slug, array $video): string {
     $title = (string) $video['title'];
     $pageUrl = siteUrl('/' . $slug . '/video/' . (int) $video['id']);
     $image = !empty($video['thumb_path']) ? paItaliaSrc((string) $video['thumb_path'], true) : '';
@@ -82,7 +82,7 @@ function renderProofVideoDetailPage(array $artist, string $slug, array $video): 
 }
 
 // Evento: data, luogo, locandina, biglietti e aggiunta al calendario.
-function renderProofEventDetail(array $artist, string $slug, array $event, ?string $scheduleLabel): string {
+function proofCoreEventDetail(array $artist, string $slug, array $event, ?string $scheduleLabel): string {
     $pageUrl = siteUrl('/' . $slug . '/eventi/' . (int) $event['id']);
     $ogImage = $event['cover_path'] ? siteUrl('/' . ltrim($event['cover_path'], '/')) : '';
     $place = trim(($event['venue'] ?: '') . ($event['venue'] && $event['city'] ? ', ' : '') . ($event['city'] ?: ''));

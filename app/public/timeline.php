@@ -18,7 +18,7 @@ if (!$artist) {
 }
 
 // Tema "Proof": pagina Timeline (vedi fn_proof_pages.php).
-if (($artist['page_theme'] ?? '') === 'proof') {
+if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
     echo renderProofTimelinePage($artist, $slug);
     exit;
 }

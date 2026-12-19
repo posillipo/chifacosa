@@ -42,7 +42,7 @@ $scheduleLabel = eventScheduleLabel($event['recurrence'] ?? 'none', (bool) ($eve
 
 // Tema "PA Italia": dettaglio evento con la veste istituzionale (vedi fn_pa_italia.php).
 // Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
-if (($artist['page_theme'] ?? '') === 'proof' && empty($_GET['classic'])) {
+if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true) && empty($_GET['classic'])) {
     echo renderProofEventDetail($artist, $slug, $event, $scheduleLabel);
     exit;
 }

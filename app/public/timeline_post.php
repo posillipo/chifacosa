@@ -54,7 +54,7 @@ $photos = array_values(array_filter(array_merge([$post['image_path']], getTimeli
 // sfogliarla per conto proprio.
 $sameDayPosts = getSameDayTimelinePosts((int) $post['user_id'], $post['publish_at'], $post['created_at'], $postId);
 
-if (($artist['page_theme'] ?? '') === 'proof') {
+if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
     echo renderProofTimelinePostPage($post, $artist, $slug, $photos, $sameDayPosts, $isOwner, $isScheduledFuture, $isPreview);
     exit;
 }

@@ -17,9 +17,9 @@ if (!$artist) {
     exit('Pagina non trovata.');
 }
 
-if (!isPaItalia($artist['page_theme'] ?? 'colorful') && ($artist['page_theme'] ?? '') !== 'proof') {
+if (!isPaItalia($artist['page_theme'] ?? 'colorful') && !in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
     header('Location: /' . $slug . '/blog', true, 302);
     exit;
 }
 
-echo ($artist['page_theme'] ?? '') === 'proof' ? renderProofArgomentiPage($artist, $slug) : renderPaItaliaArgomentiPage($artist, $slug);
+echo in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true) ? renderProofArgomentiPage($artist, $slug) : renderPaItaliaArgomentiPage($artist, $slug);

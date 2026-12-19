@@ -54,7 +54,7 @@ $imageUrl = $image ? (str_starts_with($image, 'http') ? $image : siteUrl($image)
 $sameDayItems = getSameDayFavorites('favorite_tracks', $artist['id'], $track['publish_at'], $track['created_at'], $trackId);
 
 // Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
-if (($artist['page_theme'] ?? '') === 'proof') {
+if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
     echo renderProofItemPage($artist, $slug, ['id' => (int) $track['id'], 'title' => (string) $track['track_name'], 'back_label' => 'Brani', 'back_url' => '/' . $slug . '/brani', 'image' => $track['track_image'] ?: ($track['image_path'] ?: null), 'subtitle' => (string) ($track['artist_name'] ?? ''), 'note' => (string) ($track['note'] ?? ''), 'lyrics' => (string) ($track['lyrics'] ?? ''), 'links' => !empty($track['spotify_url']) ? [['Ascolta su Spotify', $track['spotify_url']]] : [], 'canonical' => '/' . $slug . '/brani/' . (int) $track['id'], 'description' => (string) ($track['note'] ?? $track['track_name'])]);
     exit;
 }
