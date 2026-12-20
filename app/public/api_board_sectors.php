@@ -23,7 +23,7 @@ function apiBoardSectorOwned(int $sectorId, int $userId): bool {
 }
 
 function apiBoardSectorsSerialize(int $userId, int $onlyId = 0): array {
-    $sql = 'SELECT id, name, description, marketing_project_id, created_at FROM board_sectors WHERE user_id = ?' . ($onlyId ? ' AND id = ?' : '') . ' ORDER BY name';
+    $sql = 'SELECT id, name, description, created_at FROM board_sectors WHERE user_id = ?' . ($onlyId ? ' AND id = ?' : '') . ' ORDER BY name';
     $stmt = getDB()->prepare($sql);
     $stmt->execute($onlyId ? [$userId, $onlyId] : [$userId]);
     $sectors = $stmt->fetchAll();
@@ -37,7 +37,11 @@ function apiBoardSectorsSerialize(int $userId, int $onlyId = 0): array {
             'id' => (int) $s['id'],
             'name' => $s['name'],
             'description' => $s['description'],
-            'marketing_project_id' => $s['marketing_project_id'] !== null ? (int) $s['marketing_project_id'] : null,
+            'marketing_projects' => (function () use ($s) {
+                $pst = getDB()->prepare('SELECT mp.id, mp.title, mp.status FROM board_sector_projects bsp JOIN marketing_projects mp ON mp.id = bsp.marketing_project_id WHERE bsp.sector_id = ? ORDER BY mp.title');
+                $pst->execute([$s['id']]);
+                return array_map(fn($x) => ['id' => (int) $x['id'], 'title' => $x['title'], 'status' => $x['status']], $pst->fetchAll());
+            })(),
             'head' => $heads[0]['actor'] ?? null,
             'members' => $members,
             'created_at' => apiFormatDateTimeRome($s['created_at']),
@@ -83,15 +87,20 @@ if ($path === 'delete') {
 }
 
 if ($path === 'project') {
-    $pid = (int) ($data['marketing_project_id'] ?? 0) ?: null;
-    if ($pid !== null) {
-        $chkP = getDB()->prepare('SELECT id FROM marketing_projects WHERE id = ? AND user_id = ?');
+    $pid = (int) ($data['marketing_project_id'] ?? 0);
+    if ($pid <= 0) {
+        apiError(422, '"marketing_project_id" è obbligatorio.', $auth['token_id'], $auth['user_id']);
+    }
+    if (!empty($data['remove'])) {
+        getDB()->prepare('DELETE FROM board_sector_projects WHERE sector_id = ? AND marketing_project_id = ?')->execute([$sectorId, $pid]);
+    } else {
+        $chkP = getDB()->prepare("SELECT id FROM marketing_projects WHERE id = ? AND user_id = ? AND status <> 'archived'");
         $chkP->execute([$pid, $auth['user_id']]);
         if (!$chkP->fetchColumn()) {
-            apiError(422, '"marketing_project_id" non corrisponde a nessun progetto di questo profilo.', $auth['token_id'], $auth['user_id']);
+            apiError(422, '"marketing_project_id" non corrisponde a un progetto attivo di questo profilo.', $auth['token_id'], $auth['user_id']);
         }
+        getDB()->prepare('INSERT IGNORE INTO board_sector_projects (sector_id, marketing_project_id) VALUES (?, ?)')->execute([$sectorId, $pid]);
     }
-    getDB()->prepare('UPDATE board_sectors SET marketing_project_id = ? WHERE id = ? AND user_id = ?')->execute([$pid, $sectorId, $auth['user_id']]);
     apiRespond(200, ['success' => true, 'sector' => apiBoardSectorsSerialize($auth['user_id'], $sectorId)[0] ?? null], $auth['token_id'], $auth['user_id']);
 }
 

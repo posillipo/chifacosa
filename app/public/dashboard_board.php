@@ -18,6 +18,7 @@ $error = null;
 // requireFullOwnerAccess), più forte di qualunque firma — niente firma da inserire, niente scelta
 // di "author", per costruzione non è impersonabile. Scrive direttamente sulla tabella, non passa
 // dall'endpoint pubblico (quello resta per i chiamanti esterni col solo token API).
+$flash = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
     $action = $_POST['action'] ?? '';
@@ -42,16 +43,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             getDB()->prepare('INSERT IGNORE INTO board_sectors (user_id, name, description) VALUES (?, ?, ?)')->execute([$profile['id'], $name, $desc]);
         }
     }
-    if ($action === 'update_sector_project') {
+    if ($action === 'add_sector_project' || $action === 'remove_sector_project') {
         $sid = (int) ($_POST['sector_id'] ?? 0);
-        $pid = (int) ($_POST['marketing_project_id'] ?? 0) ?: null;
-        if ($pid !== null) {
-            $chkP = getDB()->prepare('SELECT id FROM marketing_projects WHERE id = ? AND user_id = ?');
-            $chkP->execute([$pid, $profile['id']]);
-            if (!$chkP->fetchColumn()) { $pid = null; $error = 'Il progetto scelto non esiste.'; }
-        }
-        if ($error === null) {
-            getDB()->prepare('UPDATE board_sectors SET marketing_project_id = ? WHERE id = ? AND user_id = ?')->execute([$pid, $sid, $profile['id']]);
+        $pid = (int) ($_POST['marketing_project_id'] ?? 0);
+        $own = getDB()->prepare('SELECT id FROM board_sectors WHERE id = ? AND user_id = ?');
+        $own->execute([$sid, $profile['id']]);
+        if ($own->fetchColumn() && $pid > 0) {
+            if ($action === 'add_sector_project') {
+                $chkP = getDB()->prepare('SELECT id FROM marketing_projects WHERE id = ? AND user_id = ? AND status <> ?');
+                $chkP->execute([$pid, $profile['id'], 'archived']);
+                if ($chkP->fetchColumn()) {
+                    getDB()->prepare('INSERT IGNORE INTO board_sector_projects (sector_id, marketing_project_id) VALUES (?, ?)')->execute([$sid, $pid]);
+                    $flash = 'Progetto associato al settore.';
+                } else {
+                    $error = 'Il progetto scelto non esiste o è archiviato.';
+                }
+            } else {
+                getDB()->prepare('DELETE FROM board_sector_projects WHERE sector_id = ? AND marketing_project_id = ?')->execute([$sid, $pid]);
+                $flash = 'Progetto rimosso dal settore.';
+            }
+        } else {
+            $error = 'Scegli un settore e un progetto validi.';
         }
     }
     if ($action === 'update_sector_description') {
@@ -126,11 +138,17 @@ $rows = $stmt->fetchAll();
 
 // Settori con capo ufficio e membri. Il filtro ?settore=ID mostra solo le attività di quel settore.
 $sectorStmt = getDB()->prepare('SELECT id, name, description, marketing_project_id FROM board_sectors WHERE user_id = ? ORDER BY name');
-$projStmt = getDB()->prepare("SELECT id, title FROM marketing_projects WHERE user_id = ? AND status = 'active' ORDER BY title");
+$projStmt = getDB()->prepare("SELECT id, title, status FROM marketing_projects WHERE user_id = ? AND status <> 'archived' ORDER BY title");
 $projStmt->execute([$profile['id']]);
 $marketingProjects = $projStmt->fetchAll();
 $projectTitles = [];
 foreach ($marketingProjects as $mp) { $projectTitles[(int) $mp['id']] = $mp['title']; }
+// Progetti associati a ciascun settore (un settore può averne più d'uno).
+$sectorProjects = [];
+$spStmt = getDB()->prepare('SELECT bsp.sector_id, mp.id, mp.title, mp.status FROM board_sector_projects bsp JOIN marketing_projects mp ON mp.id = bsp.marketing_project_id JOIN board_sectors bs ON bs.id = bsp.sector_id WHERE bs.user_id = ? ORDER BY mp.title');
+$spStmt->execute([$profile['id']]);
+foreach ($spStmt->fetchAll() as $row) { $sectorProjects[(int) $row['sector_id']][] = $row; }
+$vista = ($_GET['vista'] ?? '') === 'progetti' ? 'progetti' : 'attivita';
 $sectorStmt->execute([$profile['id']]);
 $sectors = $sectorStmt->fetchAll();
 $membersBySector = [];
@@ -184,6 +202,7 @@ function bdGiorno(string $created, ?array $profile): string {
 }
 
 
+
 // ── Dati per l'interfaccia ───────────────────────────────────────────────────────────────────
 $tipoLabel = ['brief' => 'Brief', 'delivery' => 'Consegna', 'review' => 'Revisione', 'note' => 'Nota'];
 $tipoCls = ['brief' => 'brief', 'delivery' => 'consegna', 'review' => 'revisione', 'note' => 'nota'];
@@ -196,7 +215,6 @@ $statoCls = [
     'approved' => 'ok', 'rework' => 'rivedere', 'closed' => 'chiuso',
 ];
 
-// Conteggi per la colonna dei settori (su tutte le attività, non solo sul filtro).
 $allStmt = getDB()->prepare('SELECT sector_id, status FROM board_messages WHERE user_id = ?');
 $allStmt->execute([$profile['id']]);
 $countBySector = [];
@@ -207,19 +225,14 @@ foreach ($allStmt->fetchAll() as $r) {
     if ($r['status'] === 'awaiting_approval') { $countAttention++; }
 }
 
-// Ultime attività raggruppate per giorno (le più recenti in alto).
 $groups = [];
 foreach ($rows as $r) {
-    $g = bdGiorno($r['created_at'], $profile);
-    $groups[$g][] = $r;
+    $groups[bdGiorno($r['created_at'], $profile)][] = $r;
 }
 
-$regolaTesto = null; $progId = null;
+$regolaTesto = null;
 foreach ($sectors as $sec) {
-    if ((int) $sec['id'] === $sectorFilter) {
-        $regolaTesto = $sec['description'];
-        $progId = $sec['marketing_project_id'] !== null ? (int) $sec['marketing_project_id'] : null;
-    }
+    if ((int) $sec['id'] === $sectorFilter) { $regolaTesto = $sec['description']; }
 }
 
 function bdTitolo(array $m): string {
@@ -227,6 +240,10 @@ function bdTitolo(array $m): string {
     if ($t !== '') { return $t; }
     $prima = trim(strtok(trim((string) $m['body']), "\n"));
     return $prima !== '' ? mb_substr($prima, 0, 140) : '(senza testo)';
+}
+
+function bdStatoProgetto(string $st): string {
+    return ['active' => 'Attivo', 'completed' => 'Completato'][$st] ?? $st;
 }
 
 include __DIR__ . '/_dash_header.php';
@@ -238,10 +255,10 @@ include __DIR__ . '/_dash_header.php';
       <div>
         <h1>Bacheca</h1>
         <p class="bd3-sub">Attività tra direttore, settori e intelligenze artificiali.
-          <?php if ($countAttention): ?><strong><?= (int) $countAttention ?> da approvare</strong><?php endif; ?></p>
+          <?php if ($countAttention): ?><span class="bd3-pill warn"><?= (int) $countAttention ?> da approvare</span><?php endif; ?></p>
       </div>
       <details class="bd3-new">
-        <summary class="bd3-btn">+ Nuova attività</summary>
+        <summary class="bd3-btn primary">+ Nuova attività</summary>
         <form method="post" class="bd3-form">
           <?= csrfField() ?>
           <input type="hidden" name="action" value="post">
@@ -267,23 +284,25 @@ include __DIR__ . '/_dash_header.php';
                 <option value="awaiting_approval">Da approvare</option>
               </select></label>
           </div>
-          <button type="submit" class="bd3-btn">Pubblica</button>
+          <button type="submit" class="bd3-btn primary">Pubblica</button>
         </form>
       </details>
     </header>
 
-    <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
+    <?php if ($flash): ?><div class="bd3-flash ok"><?= e($flash) ?></div><?php endif; ?>
+    <?php if ($error): ?><div class="bd3-flash err"><?= e($error) ?></div><?php endif; ?>
 
     <div class="bd3-layout">
       <aside class="bd3-side" aria-label="Settori">
         <h2>Settori</h2>
         <a class="bd3-sec<?= $sectorFilter === 0 ? ' on' : '' ?>" href="?">
           <span>Tutti</span><span class="bd3-n"><?= (int) array_sum($countBySector) ?></span></a>
-        <?php foreach ($sectors as $sec): $sid = (int) $sec['id']; $mem = $membersBySector[$sid] ?? []; $head = null; foreach ($mem as $m) { if ($m['is_head']) { $head = $m['actor']; } } ?>
+        <?php foreach ($sectors as $sec): $sid = (int) $sec['id']; $mem = $membersBySector[$sid] ?? []; $head = null; foreach ($mem as $m) { if ($m['is_head']) { $head = $m['actor']; } } $projs = $sectorProjects[$sid] ?? []; ?>
           <a class="bd3-sec<?= $sectorFilter === $sid ? ' on' : '' ?>" href="?settore=<?= $sid ?>">
             <span><?= e($sec['name']) ?></span>
             <span class="bd3-n"><?= (int) ($countBySector[$sid] ?? 0) ?></span>
-            <small><?= $head ? 'Capo: ' . e($head) : 'Nessun capo' ?> · <?= count($mem) ?> dipendenti<?= ($sec['marketing_project_id'] !== null && isset($projectTitles[(int) $sec['marketing_project_id']])) ? ' · ' . e($projectTitles[(int) $sec['marketing_project_id']]) : '' ?></small>
+            <small><?= $head ? 'Capo: ' . e($head) : 'Nessun capo' ?> · <?= count($mem) ?> dipendenti</small>
+            <?php if ($projs): ?><small class="bd3-projline">▸ <?= count($projs) ?> progett<?= count($projs) === 1 ? 'o' : 'i' ?></small><?php endif; ?>
           </a>
         <?php endforeach; ?>
 
@@ -293,7 +312,7 @@ include __DIR__ . '/_dash_header.php';
             <?= csrfField() ?><input type="hidden" name="action" value="create_sector">
             <input type="text" name="name" maxlength="80" placeholder="Nome del settore" required>
             <textarea name="description" rows="2" maxlength="2000" placeholder="Regola generale del settore"></textarea>
-            <button class="bd3-btn" type="submit">Crea settore</button>
+            <button class="bd3-btn primary" type="submit">Crea settore</button>
           </form>
           <?php if ($sectors): ?>
           <form method="post" class="bd3-form">
@@ -306,27 +325,11 @@ include __DIR__ . '/_dash_header.php';
           <?php foreach ($sectors as $sec): ?>
             <div class="bd3-sector-edit">
               <h3><?= e($sec['name']) ?></h3>
-              <p class="bd3-members">
-                <?php foreach (($membersBySector[(int) $sec['id']] ?? []) as $m): ?>
-                  <span class="bd3-chip-m<?= $m['is_head'] ? ' head' : '' ?>"><?= e($m['actor']) ?><?= $m['is_head'] ? ' · capo' : '' ?></span>
-                <?php endforeach; ?>
-              </p>
               <form method="post" class="bd3-form">
                 <?= csrfField() ?><input type="hidden" name="action" value="update_sector_description">
                 <input type="hidden" name="sector_id" value="<?= (int) $sec['id'] ?>">
                 <textarea name="description" rows="2" maxlength="2000"><?= e($sec['description'] ?? '') ?></textarea>
                 <button class="bd3-btn" type="submit">Salva regola</button>
-              </form>
-              <form method="post" class="bd3-form">
-                <?= csrfField() ?><input type="hidden" name="action" value="update_sector_project">
-                <input type="hidden" name="sector_id" value="<?= (int) $sec['id'] ?>">
-                <select name="marketing_project_id">
-                  <option value="0">Nessun progetto</option>
-                  <?php foreach ($marketingProjects as $mp): ?>
-                    <option value="<?= (int) $mp['id'] ?>" <?= (int) $sec['marketing_project_id'] === (int) $mp['id'] ? 'selected' : '' ?>><?= e($mp['title']) ?></option>
-                  <?php endforeach; ?>
-                </select>
-                <button class="bd3-btn" type="submit">Associa progetto</button>
               </form>
             </div>
           <?php endforeach; ?>
@@ -335,18 +338,56 @@ include __DIR__ . '/_dash_header.php';
       </aside>
 
       <main class="bd3-main">
-        <?php if ($sectorFilter > 0 && isset($sectorNames[$sectorFilter])): ?>
+        <?php if ($sectorFilter > 0 && isset($sectorNames[$sectorFilter])): $projs = $sectorProjects[$sectorFilter] ?? []; $mem = $membersBySector[$sectorFilter] ?? []; ?>
           <section class="bd3-rule">
             <h2><?= e($sectorNames[$sectorFilter]) ?></h2>
             <p class="bd3-rule-text"><strong>Regola:</strong> <?= $regolaTesto ? nl2br(e($regolaTesto)) : '<span class="muted">non impostata</span>' ?></p>
-            <p><strong>Progetto marketing:</strong> <?= $progId && isset($projectTitles[$progId]) ? e($projectTitles[$progId]) : '<span class="muted">nessuno</span>' ?></p>
             <p><strong>Dipendenti:</strong>
-              <?php $mem = $membersBySector[$sectorFilter] ?? []; ?>
               <?php if (!$mem): ?><span class="muted">nessuno</span><?php endif; ?>
-              <?php foreach ($mem as $m): ?><span class="bd3-chip-m<?= $m['is_head'] ? ' head' : '' ?>"><?= e($m['actor']) ?><?= $m['is_head'] ? ' · capo' : '' ?></span><?php endforeach; ?>
-            </p>
+              <?php foreach ($mem as $m): ?><span class="bd3-chip-m<?= $m['is_head'] ? ' head' : '' ?>"><?= e($m['actor']) ?><?= $m['is_head'] ? ' · capo' : '' ?></span><?php endforeach; ?></p>
+            <p><strong>Progetti marketing:</strong>
+              <?php if (!$projs): ?><span class="muted">nessuno</span><?php endif; ?>
+              <?php foreach ($projs as $pr): ?><span class="bd3-chip-p"><?= e($pr['title']) ?></span><?php endforeach; ?></p>
+            <nav class="bd3-tabs" aria-label="Vista del settore">
+              <a class="<?= $vista === 'attivita' ? 'on' : '' ?>" href="?settore=<?= $sectorFilter ?>">Attività <span class="bd3-n"><?= (int) ($countBySector[$sectorFilter] ?? 0) ?></span></a>
+              <a class="<?= $vista === 'progetti' ? 'on' : '' ?>" href="?settore=<?= $sectorFilter ?>&amp;vista=progetti">Progetti <span class="bd3-n"><?= count($projs) ?></span></a>
+            </nav>
           </section>
         <?php endif; ?>
+
+        <?php if ($sectorFilter > 0 && $vista === 'progetti'): $projs = $sectorProjects[$sectorFilter] ?? []; $assoc = array_map(fn($x) => (int) $x['id'], $projs); ?>
+          <section class="bd3-projects">
+            <?php if (!$projs): ?><p class="bd3-empty">Nessun progetto associato a questo settore.</p><?php endif; ?>
+            <?php foreach ($projs as $pr): ?>
+              <article class="bd3-proj">
+                <div>
+                  <strong><?= e($pr['title']) ?></strong>
+                  <span class="bd3-stato s-<?= $pr['status'] === 'completed' ? 'ok' : 'aperto' ?>"><?= e(bdStatoProgetto($pr['status'])) ?></span>
+                </div>
+                <div class="bd3-actions">
+                  <a class="bd3-btn" href="<?= e(assetUrl('/dashboard_marketing.php')) ?>">Apri nel marketing</a>
+                  <form method="post">
+                    <?= csrfField() ?><input type="hidden" name="action" value="remove_sector_project">
+                    <input type="hidden" name="sector_id" value="<?= $sectorFilter ?>">
+                    <input type="hidden" name="marketing_project_id" value="<?= (int) $pr['id'] ?>">
+                    <button class="bd3-btn danger" type="submit">Rimuovi dal settore</button>
+                  </form>
+                </div>
+              </article>
+            <?php endforeach; ?>
+            <?php $disp = array_filter($marketingProjects, fn($mp) => !in_array((int) $mp['id'], $assoc, true)); ?>
+            <form method="post" class="bd3-form bd3-add-proj">
+              <?= csrfField() ?><input type="hidden" name="action" value="add_sector_project">
+              <input type="hidden" name="sector_id" value="<?= $sectorFilter ?>">
+              <label>Associa un progetto marketing
+                <select name="marketing_project_id" <?= $disp ? '' : 'disabled' ?>>
+                  <?php if (!$disp): ?><option value="0">Nessun progetto disponibile</option><?php endif; ?>
+                  <?php foreach ($disp as $mp): ?><option value="<?= (int) $mp['id'] ?>"><?= e($mp['title']) ?> (<?= e(bdStatoProgetto($mp['status'])) ?>)</option><?php endforeach; ?>
+                </select></label>
+              <button class="bd3-btn primary" type="submit" <?= $disp ? '' : 'disabled' ?>>Associa al settore</button>
+            </form>
+          </section>
+        <?php else: ?>
 
         <div class="bd3-filters" role="group" aria-label="Filtra per tipo">
           <button class="bd3-chip" type="button" data-filter="all" aria-pressed="true">Tutti</button>
@@ -358,9 +399,7 @@ include __DIR__ . '/_dash_header.php';
           <span class="bd3-count"></span>
         </div>
 
-        <?php if (!$groups): ?>
-          <p class="bd3-empty">Nessuna attività in questo settore.</p>
-        <?php endif; ?>
+        <?php if (!$groups): ?><p class="bd3-empty">Nessuna attività in questo settore.</p><?php endif; ?>
 
         <?php foreach ($groups as $giorno => $items): ?>
           <section class="bd3-day">
@@ -371,9 +410,9 @@ include __DIR__ . '/_dash_header.php';
               $titolo = bdTitolo($m);
               $consegneN = $consegne[$m['thread_id'] !== null ? (int) $m['thread_id'] : (int) $m['id']] ?? 0;
             ?>
-            <details class="bd3-item" data-type="<?= e($tipoCls[$tipo] ?? 'nota') ?>" data-search="<?= e(mb_strtolower($titolo . ' ' . $m['body'] . ' ' . $m['author'] . ' ' . $m['recipient'])) ?>">
+            <details class="bd3-item t-<?= e($tipoCls[$tipo] ?? 'nota') ?>" data-type="<?= e($tipoCls[$tipo] ?? 'nota') ?>" data-search="<?= e(mb_strtolower($titolo . ' ' . $m['body'] . ' ' . $m['author'] . ' ' . $m['recipient'])) ?>">
               <summary>
-                <span class="bd3-tipo t-<?= e($tipoCls[$tipo] ?? 'nota') ?>"><?= e($tipoLabel[$tipo] ?? $tipo) ?></span>
+                <span class="bd3-tipo"><?= e($tipoLabel[$tipo] ?? $tipo) ?></span>
                 <span class="bd3-title"><?= e($titolo) ?></span>
                 <span class="bd3-stato s-<?= e($statoCls[$st] ?? 'aperto') ?>"><?= e($statoLabel[$st] ?? $st) ?></span>
                 <span class="bd3-meta">#<?= (int) $m['id'] ?> · <?= e($m['author']) ?> → <?= e($m['recipient']) ?> · <?= e(formatLocalDateTime($m['created_at'], $profile, 'H:i')) ?></span>
@@ -395,7 +434,7 @@ include __DIR__ . '/_dash_header.php';
                   <form method="post">
                     <?= csrfField() ?><input type="hidden" name="action" value="set_status">
                     <input type="hidden" name="id" value="<?= (int) $m['id'] ?>"><input type="hidden" name="status" value="rework">
-                    <button class="bd3-btn" type="submit">Da rivedere</button>
+                    <button class="bd3-btn warn" type="submit">Da rivedere</button>
                   </form>
                   <?php endif; ?>
                   <?php if ($st !== 'closed'): ?>
@@ -416,9 +455,9 @@ include __DIR__ . '/_dash_header.php';
                 <form method="post" class="bd3-reply">
                   <?= csrfField() ?><input type="hidden" name="action" value="reply">
                   <input type="hidden" name="reply_to_id" value="<?= (int) $m['id'] ?>">
-                  <textarea name="body" rows="2" required placeholder="Rispondi…"></textarea>
                   <input type="hidden" name="recipient" value="<?= e($m['author']) ?>">
                   <input type="hidden" name="type" value="note"><input type="hidden" name="status" value="open">
+                  <textarea name="body" rows="2" required placeholder="Rispondi…"></textarea>
                   <button class="bd3-btn" type="submit">Rispondi</button>
                 </form>
               </div>
@@ -427,6 +466,7 @@ include __DIR__ . '/_dash_header.php';
           </section>
         <?php endforeach; ?>
         <p class="bd3-empty bd3-nomatch" hidden>Nessuna attività corrisponde al filtro.</p>
+        <?php endif; ?>
       </main>
     </div>
   </div>
