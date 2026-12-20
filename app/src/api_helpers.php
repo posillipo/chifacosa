@@ -132,8 +132,30 @@ function apiReadJsonBody(): array {
 // dominio: un whitelist fisso su un solo CDN si aggira/rompe facilmente (basta un redirect o un
 // cambio di infrastruttura lato Canva), mentre il controllo SSRF blocca la vera minaccia — che il
 // server richieda un indirizzo interno/privato — qualunque sia il dominio di partenza.
+// Se l'URL è un file caricato su questo stesso sito (/uploads/...), restituisce il percorso locale:
+// così l'immagine si legge dal disco e non dipende dalla rete (il dominio pubblico dal server può non
+// risolvere in un indirizzo ammesso, e il download fallisce). Altrimenti null.
+function localUploadPathFromUrl(string $url): ?string {
+    $p = parse_url($url);
+    if (!$p || empty($p['host']) || empty($p['path'])) {
+        return null;
+    }
+    $own = (string) parse_url(siteUrl('/'), PHP_URL_HOST);
+    $norm = fn(string $h): string => strtolower(preg_replace('/^www\./i', '', $h));
+    if ($own === '' || $norm($p['host']) !== $norm($own)) {
+        return null;
+    }
+    $path = $p['path'];
+    if (strpos($path, '/uploads/') !== 0 || strpos($path, '..') !== false) {
+        return null;
+    }
+    $file = '/var/www/html' . $path;
+    return is_file($file) ? $file : null;
+}
+
 function downloadImageFromUrlAsCover(string $url, string $slug): ?array {
-    $data = cinemaHttpGet($url, 20);
+    $local = localUploadPathFromUrl($url);
+    $data = $local !== null ? @file_get_contents($local) : cinemaHttpGet($url, 20);
     if ($data === null || strlen($data) < 100 || strlen($data) > 15 * 1024 * 1024) {
         return null;
     }
