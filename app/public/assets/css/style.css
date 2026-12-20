@@ -3576,3 +3576,25 @@ body.hardrock-page {
 .board-detail-title { font-size: 22px; }
 .board-facts { font-size: 15px; }
 .board-thread { font-size: 15px; }
+
+/* ---- Bacheca nello stile della pagina Marketing: schede, linea del tempo, testo compresso ---- */
+.mkt-ptabs { display: flex; gap: 4px; border-bottom: 2px solid rgba(255,255,255,0.12); margin: 14px 0 18px; overflow-x: auto; }
+.mkt-ptabs a { padding: 9px 16px; text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 14.5px; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
+.mkt-ptabs a.on { color: var(--accent); border-bottom-color: var(--accent); }
+.mkt-ptabs small { font-weight: 400; margin-left: 4px; }
+.mkt-h { font-size: 14px; font-weight: 700; margin: 22px 0 12px; }
+.mkt-tag { font-size: 12.5px; color: var(--text-muted); }
+.mkt-timeline { border-left: 3px solid rgba(255,255,255,0.12); margin-left: 6px; }
+.mkt-ev { position: relative; padding: 0 0 18px 20px; }
+.mkt-ev::before { content: ''; position: absolute; left: -8px; top: 3px; width: 13px; height: 13px; border-radius: 50%; background: #888; border: 2px solid var(--bg, #15171c); }
+.mkt-ev.s-open::before, .mkt-ev.s-in_progress::before { background: #8aa4ff; }
+.mkt-ev.s-rework::before { background: #ff8a8a; }
+.mkt-ev.s-delivered::before, .mkt-ev.s-awaiting_approval::before { background: #f0c419; }
+.mkt-ev.s-approved::before { background: #5cb85c; }
+.mkt-ev.s-closed::before { background: #888; }
+.mkt-ev .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.mkt-ev .what { font-weight: 700; font-size: 14.5px; }
+.mkt-ev time { font-size: 12.5px; color: var(--text-muted); margin-left: auto; }
+.mkt-ev .body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.55; margin-top: 6px; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 8px 10px; }
+.mkt-ev details.more summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 4px; }
+.mkt-ev details.more .body { margin-top: 6px; }
