@@ -185,7 +185,9 @@ include __DIR__ . '/_dash_header.php';
       </p>
 
       <h3 class="board-section-label">Testo</h3>
-      <p class="board-body"><?= nl2br(e($sel['body'])) ?></p>
+      <?php foreach (preg_split('/\n\s*\n/', trim((string) $sel['body'])) as $par): if (trim($par) === '') continue; ?>
+        <p class="board-body"><?= nl2br(e(trim($par))) ?></p>
+      <?php endforeach; ?>
 
       <dl class="board-facts">
         <dt>ID</dt><dd>#<?= (int) $sel['id'] ?></dd>
