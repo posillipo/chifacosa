@@ -91,6 +91,7 @@ RewriteRule ^api/v1/board/sectors/([0-9]+)/members/?$ api_board_sectors.php?id=$
 RewriteRule ^api/v1/board/sectors/([0-9]+)/members/remove/?$ api_board_sectors.php?id=$1&op=remove [L,QSA]
 RewriteRule ^api/v1/board/sectors/([0-9]+)/delete/?$ api_board_sectors.php?id=$1&op=delete [L,QSA]
 RewriteRule ^api/v1/board/sectors/([0-9]+)/description/?$ api_board_sectors.php?id=$1&op=description [L,QSA]
+RewriteRule ^api/v1/board/sectors/([0-9]+)/project/?$ api_board_sectors.php?id=$1&op=project [L,QSA]
 RewriteRule ^api/v1/board/list/?$ api_board_list.php [L,QSA]
 RewriteRule ^api/v1/board/([0-9]+)/?$ api_board_item.php?id=$1 [L,QSA]
 RewriteRule ^api/v1/board/threads/([0-9]+)/delete/?$ api_board_thread_delete.php?id=$1 [L,QSA]

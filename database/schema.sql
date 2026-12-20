@@ -763,6 +763,7 @@ CREATE TABLE IF NOT EXISTS board_sectors (
     user_id INT NOT NULL,
     name VARCHAR(80) NOT NULL,
     description TEXT NULL,
+    marketing_project_id INT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE KEY uniq_board_sector (user_id, name)
