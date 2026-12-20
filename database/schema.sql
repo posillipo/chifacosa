@@ -744,13 +744,35 @@ CREATE TABLE IF NOT EXISTS board_messages (
     body TEXT NOT NULL,
     ref_type ENUM('blog_post','social_post','event') DEFAULT NULL,
     ref_id INT DEFAULT NULL,
+    sector_id INT NULL,
+    title VARCHAR(160) NULL,
+    recurrence ENUM('none','daily','weekly','monthly') NOT NULL DEFAULT 'none',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (reply_to_id) REFERENCES board_messages(id) ON DELETE SET NULL,
+    FOREIGN KEY (sector_id) REFERENCES board_sectors(id) ON DELETE SET NULL,
     INDEX idx_board_user_status (user_id, status),
     INDEX idx_board_user_recipient (user_id, recipient),
     INDEX idx_board_thread (thread_id)
+) ENGINE=InnoDB;
+
+-- Settori della bacheca: ogni settore ha un capo ufficio e più membri (molti a molti).
+CREATE TABLE IF NOT EXISTS board_sectors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE KEY uniq_board_sector (user_id, name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS board_sector_members (
+    sector_id INT NOT NULL,
+    actor VARCHAR(30) NOT NULL,
+    is_head TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (sector_id, actor),
+    FOREIGN KEY (sector_id) REFERENCES board_sectors(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Firma per-attore della bacheca: un segreto assegnato a ciascuna etichetta (claude, grok, manus,

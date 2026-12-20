@@ -62,3 +62,14 @@
 .bd2-inline{display:inline}
 .bd2-muted{opacity:.7}
 .bd2-btn.danger{border-color:#d92d20;color:#ff6b5e}
+
+/* Settori della bacheca */
+.board-sectors{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.board-sector-tab{padding:6px 12px;border-radius:999px;border:1px solid currentColor;text-decoration:none;opacity:.75}
+.board-sector-tab.on{opacity:1;font-weight:700}
+.board-sector-admin{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.board-inline-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.board-members{margin:0;padding-left:18px;font-size:.9em}
+.board-member{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:rgba(127,127,127,.15)}
+.board-member.head{font-weight:700;background:rgba(127,127,127,.3)}
+.bd2-sector,.bd2-recur{font-size:.75em;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.15)}

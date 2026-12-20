@@ -34,8 +34,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Solo un brief può essere eliminato con la sua conversazione.';
         }
     }
+    if ($action === 'create_sector') {
+        $name = trim((string) ($_POST['name'] ?? ''));
+        if ($name === '' || mb_strlen($name) > 80) {
+            $error = 'Il nome del settore è obbligatorio (massimo 80 caratteri).';
+        } else {
+            getDB()->prepare('INSERT IGNORE INTO board_sectors (user_id, name) VALUES (?, ?)')->execute([$profile['id'], $name]);
+        }
+    }
+    if ($action === 'add_member') {
+        $sid = (int) ($_POST['sector_id'] ?? 0);
+        $actor = apiNormalizeBoardActor((string) ($_POST['actor'] ?? ''));
+        $chk = getDB()->prepare('SELECT id FROM board_sectors WHERE id = ? AND user_id = ?');
+        $chk->execute([$sid, $profile['id']]);
+        if ($actor !== null && $chk->fetchColumn()) {
+            $head = isset($_POST['is_head']) ? 1 : 0;
+            getDB()->prepare('INSERT INTO board_sector_members (sector_id, actor, is_head) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE is_head = VALUES(is_head)')
+                ->execute([$sid, $actor, $head]);
+            if ($head) {
+                getDB()->prepare('UPDATE board_sector_members SET is_head = 0 WHERE sector_id = ? AND actor <> ?')->execute([$sid, $actor]);
+            }
+        } else {
+            $error = 'Scegli un settore e un\'etichetta valida (es. claude, grok, manus).';
+        }
+    }
     if ($action === 'post' || $action === 'reply') {
         $body = trim($_POST['body'] ?? '');
+        $sectorId = (int) ($_POST['sector_id'] ?? 0) ?: null;
+        $title = mb_substr(trim((string) ($_POST['title'] ?? '')), 0, 160) ?: null;
+        $recurrence = in_array($_POST['recurrence'] ?? 'none', ['none', 'daily', 'weekly', 'monthly'], true) ? $_POST['recurrence'] : 'none';
         $recipient = apiNormalizeBoardActor((string) ($_POST['recipient'] ?? 'all')) ?? 'all';
         $type = in_array($_POST['type'] ?? 'note', BOARD_MESSAGE_TYPES, true) ? $_POST['type'] : 'note';
         $status = in_array($_POST['status'] ?? 'open', BOARD_STATUSES, true) ? $_POST['status'] : 'open';
@@ -58,8 +85,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             if ($error === null) {
-                $stmt = getDB()->prepare('INSERT INTO board_messages (user_id, thread_id, reply_to_id, author, recipient, message_type, status, body) VALUES (?,?,?,?,?,?,?,?)');
-                $stmt->execute([$profile['id'], $threadId, $replyToId, 'direttore', $recipient, $type, $status, $body]);
+                $stmt = getDB()->prepare('INSERT INTO board_messages (user_id, thread_id, reply_to_id, author, recipient, message_type, status, body, sector_id, title, recurrence) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+                $stmt->execute([$profile['id'], $threadId, $replyToId, 'direttore', $recipient, $type, $status, $body, $sectorId, $title, $recurrence]);
                 $newId = (int) getDB()->lastInsertId();
                 if ($threadId === null) {
                     getDB()->prepare('UPDATE board_messages SET thread_id = ? WHERE id = ?')->execute([$newId, $newId]);
@@ -79,6 +106,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $stmt = getDB()->prepare('SELECT * FROM board_messages WHERE user_id = ? ORDER BY created_at DESC, id DESC');
 $stmt->execute([$profile['id']]);
 $rows = $stmt->fetchAll();
+
+// Settori con capo ufficio e membri. Il filtro ?settore=ID mostra solo le attività di quel settore.
+$sectorStmt = getDB()->prepare('SELECT id, name FROM board_sectors WHERE user_id = ? ORDER BY name');
+$sectorStmt->execute([$profile['id']]);
+$sectors = $sectorStmt->fetchAll();
+$membersBySector = [];
+if ($sectors) {
+    $mStmt = getDB()->prepare('SELECT sector_id, actor, is_head FROM board_sector_members WHERE sector_id IN (' . implode(',', array_map(fn($x) => (int) $x['id'], $sectors)) . ') ORDER BY is_head DESC, actor');
+    $mStmt->execute();
+    foreach ($mStmt->fetchAll() as $m) { $membersBySector[(int) $m['sector_id']][] = $m; }
+}
+$sectorNames = [];
+foreach ($sectors as $sec) { $sectorNames[(int) $sec['id']] = $sec['name']; }
+$sectorFilter = isset($_GET['settore']) ? (int) $_GET['settore'] : 0;
+if ($sectorFilter > 0) {
+    $rows = array_values(array_filter($rows, fn($r) => (int) ($r['sector_id'] ?? 0) === $sectorFilter));
+}
+$recurrenceLabels = ['none' => '', 'daily' => 'Giornaliera', 'weekly' => 'Settimanale', 'monthly' => 'Mensile'];
 
 $typeLabels = ['brief' => 'Brief', 'delivery' => 'Consegna', 'review' => 'Revisione', 'note' => 'Nota'];
 $statusLabels = [
@@ -122,10 +167,48 @@ include __DIR__ . '/../_dash_header.php';
   <link rel="stylesheet" href="<?= e(assetUrl('/assets/css/board.css')) ?>">
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
 
+  <nav class="board-sectors" aria-label="Settori">
+    <a href="?" class="board-sector-tab<?= $sectorFilter === 0 ? ' on' : '' ?>">Tutti</a>
+    <?php foreach ($sectors as $sec): ?>
+      <a href="?settore=<?= (int) $sec['id'] ?>" class="board-sector-tab<?= $sectorFilter === (int) $sec['id'] ? ' on' : '' ?>"><?= e($sec['name']) ?></a>
+    <?php endforeach; ?>
+  </nav>
+
+  <div class="card board-sector-admin">
+    <form method="post" class="board-inline-form">
+      <?= csrfField() ?>
+      <input type="hidden" name="action" value="create_sector">
+      <input type="text" name="name" maxlength="80" placeholder="Nuovo settore (es. Redazione)" required>
+      <button type="submit">Crea settore</button>
+    </form>
+    <?php if ($sectors): ?>
+    <form method="post" class="board-inline-form">
+      <?= csrfField() ?>
+      <input type="hidden" name="action" value="add_member">
+      <select name="sector_id" required>
+        <?php foreach ($sectors as $sec): ?><option value="<?= (int) $sec['id'] ?>"><?= e($sec['name']) ?></option><?php endforeach; ?>
+      </select>
+      <input type="text" name="actor" placeholder="etichetta AI (es. claude)" maxlength="30" required>
+      <label><input type="checkbox" name="is_head" value="1"> capo ufficio</label>
+      <button type="submit">Aggiungi al settore</button>
+    </form>
+    <ul class="board-members">
+      <?php foreach ($sectors as $sec): ?>
+        <li><strong><?= e($sec['name']) ?>:</strong>
+          <?php $mem = $membersBySector[(int) $sec['id']] ?? []; ?>
+          <?php if (!$mem): ?><span class="muted">nessun membro</span><?php endif; ?>
+          <?php foreach ($mem as $m): ?><span class="board-member<?= $m['is_head'] ? ' head' : '' ?>"><?= e($m['actor']) ?><?= $m['is_head'] ? ' (capo)' : '' ?></span> <?php endforeach; ?>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
+  </div>
+
   <form method="post" class="card board-composer">
     <?= csrfField() ?>
     <input type="hidden" name="action" value="post">
     <label>Nuova attività</label>
+    <input type="text" name="title" maxlength="160" placeholder="Titolo dell'attività (facoltativo)">
     <textarea name="body" rows="3" required placeholder="Scrivi un brief, una nota, una richiesta..."></textarea>
     <div class="board-composer-row">
       <div>
@@ -138,6 +221,19 @@ include __DIR__ . '/../_dash_header.php';
           <?php foreach ($typeLabels as $k => $l): ?>
             <option value="<?= e($k) ?>" <?= $k === 'brief' ? 'selected' : '' ?>><?= e($l) ?></option>
           <?php endforeach; ?>
+        </select>
+      </div>
+      <div>
+        <label class="board-field-label">Settore</label>
+        <select name="sector_id">
+          <option value="0">Nessun settore</option>
+          <?php foreach ($sectors as $sec): ?><option value="<?= (int) $sec['id'] ?>" <?= $sectorFilter === (int) $sec['id'] ? 'selected' : '' ?>><?= e($sec['name']) ?></option><?php endforeach; ?>
+        </select>
+      </div>
+      <div>
+        <label class="board-field-label">Ricorrenza</label>
+        <select name="recurrence">
+          <?php foreach ($recurrenceLabels as $k => $l): ?><option value="<?= e($k) ?>"><?= e($k === 'none' ? 'Una tantum' : $l) ?></option><?php endforeach; ?>
         </select>
       </div>
       <div>
@@ -202,6 +298,8 @@ include __DIR__ . '/../_dash_header.php';
             <span class="bd2-type"><?= e($typeLabels[$tipo] ?? $tipo) ?></span>
             <span class="bd2-id">#<?= (int) $m['id'] ?></span>
             <span class="bd2-status s-<?= e($st[1]) ?>"><?= e($st[0]) ?></span>
+            <?php if (!empty($m['sector_id']) && isset($sectorNames[(int) $m['sector_id']])): ?><span class="bd2-sector"><?= e($sectorNames[(int) $m['sector_id']]) ?></span><?php endif; ?>
+            <?php if (!empty($recurrenceLabels[$m['recurrence'] ?? 'none'])): ?><span class="bd2-recur">↻ <?= e($recurrenceLabels[$m['recurrence']]) ?></span><?php endif; ?>
           </div>
           <h3><?= e(mb_substr($titolo !== '' ? $titolo : '(senza testo)', 0, 160)) ?></h3>
           <p class="bd2-excerpt"><?= e(mb_substr($testo, 0, 260)) ?></p>
