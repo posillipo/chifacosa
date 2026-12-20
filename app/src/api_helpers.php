@@ -941,3 +941,83 @@ function apiDownloadAndSaveAlbumPhotos(array $urls, string $slug): array {
     }
     return $saved;
 }
+
+// ── Visibilità della bacheca per settore ───────────────────────────────────────────────────────
+// Un messaggio con sector_id è visibile solo ai membri di quel settore e al direttore:
+//  - destinatario "all": tutti i membri del settore;
+//  - destinatario preciso: solo quel destinatario (se è membro) e l'autore;
+//  - il direttore vede sempre tutto;
+//  - i messaggi senza settore restano visibili come prima.
+// Il lettore è dichiarato con le intestazioni X-Board-As e X-Board-Signature, verificate con la
+// firma per-attore: chi legge non può scegliere l'identità con un parametro. Senza firma valida
+// il lettore è anonimo e vede solo i messaggi senza settore.
+
+// Settori di questo profilo in cui l'etichetta è membro.
+function apiBoardSectorIdsOfActor(int $userId, string $actor): array {
+    $stmt = getDB()->prepare('SELECT m.sector_id FROM board_sector_members m JOIN board_sectors s ON s.id = m.sector_id WHERE s.user_id = ? AND m.actor = ?');
+    $stmt->execute([$userId, $actor]);
+    return array_map('intval', array_column($stmt->fetchAll(), 'sector_id'));
+}
+
+function apiBoardIsMember(int $userId, int $sectorId, string $actor): bool {
+    $stmt = getDB()->prepare('SELECT 1 FROM board_sector_members m JOIN board_sectors s ON s.id = m.sector_id WHERE m.sector_id = ? AND m.actor = ? AND s.user_id = ?');
+    $stmt->execute([$sectorId, $actor, $userId]);
+    return (bool) $stmt->fetchColumn();
+}
+
+// Lettore verificato dalle intestazioni firmate; null = anonimo.
+function apiBoardReaderFromHeaders(int $userId): ?string {
+    $as = apiNormalizeBoardActor((string) ($_SERVER['HTTP_X_BOARD_AS'] ?? ''));
+    $signature = (string) ($_SERVER['HTTP_X_BOARD_SIGNATURE'] ?? '');
+    if ($as === null || $signature === '') {
+        return null;
+    }
+    return apiVerifyBoardSignature($userId, $as, $signature) ? $as : null;
+}
+
+// Clausola SQL e parametri per la lista dei messaggi visibili al lettore.
+function apiBoardVisibilitySql(int $userId, ?string $reader): array {
+    if ($reader === BOARD_DIRECTOR_ACTOR) {
+        return ['1=1', []];
+    }
+    if ($reader === null) {
+        return ['sector_id IS NULL', []];
+    }
+    $sectorIds = apiBoardSectorIdsOfActor($userId, $reader);
+    if (!$sectorIds) {
+        return ['sector_id IS NULL', []];
+    }
+    $in = implode(',', array_fill(0, count($sectorIds), '?'));
+    return [
+        "(sector_id IS NULL OR (sector_id IN ({$in}) AND (recipient = 'all' OR recipient = ? OR author = ?)))",
+        array_merge($sectorIds, [$reader, $reader]),
+    ];
+}
+
+// Stessa regola, per un singolo messaggio già letto.
+function apiBoardMessageVisible(array $message, int $userId, ?string $reader): bool {
+    if ($reader === BOARD_DIRECTOR_ACTOR || $message['sector_id'] === null) {
+        return true;
+    }
+    if ($reader === null) {
+        return false;
+    }
+    if (!in_array((int) $message['sector_id'], apiBoardSectorIdsOfActor($userId, $reader), true)) {
+        return false;
+    }
+    return $message['recipient'] === 'all' || $message['recipient'] === $reader || $message['author'] === $reader;
+}
+
+// Errore se l'autore non può scrivere nel settore (o rivolgersi a un non membro); null se consentito.
+function apiBoardSectorWriteError(int $userId, int $sectorId, string $author, string $recipient): ?string {
+    if ($author === BOARD_DIRECTOR_ACTOR) {
+        return null;
+    }
+    if (!apiBoardIsMember($userId, $sectorId, $author)) {
+        return 'Non sei membro di questo settore: non puoi scrivere né rispondere nelle attività del settore.';
+    }
+    if (!in_array($recipient, ['all', BOARD_DIRECTOR_ACTOR], true) && !apiBoardIsMember($userId, $sectorId, $recipient)) {
+        return 'Il destinatario "' . $recipient . '" non è membro di questo settore.';
+    }
+    return null;
+}

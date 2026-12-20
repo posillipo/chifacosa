@@ -19,6 +19,10 @@ if (!$message) {
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
+    // Un messaggio di settore non visibile al lettore firmato risponde come inesistente.
+    if (!apiBoardMessageVisible($message, $auth['user_id'], apiBoardReaderFromHeaders($auth['user_id']))) {
+        apiError(404, 'Messaggio non trovato.', $auth['token_id'], $auth['user_id']);
+    }
     apiRespond(200, ['success' => true, 'data' => apiSerializeBoardMessage($message)], $auth['token_id'], $auth['user_id']);
 }
 
@@ -36,6 +40,9 @@ if ($method === 'PUT') {
     $signature = (string) ($data['signature'] ?? '');
     if (!apiVerifyBoardSignature($auth['user_id'], $as, $signature)) {
         apiError(403, 'Firma mancante o non valida per "' . $as . '". Ogni aggiornamento in bacheca va firmato con il segreto assegnato a chi lo fa (Dashboard → API).', $auth['token_id'], $auth['user_id']);
+    }
+    if (!apiBoardMessageVisible($message, $auth['user_id'], $as)) {
+        apiError(404, 'Messaggio non trovato.', $auth['token_id'], $auth['user_id']);
     }
     unset($data['as'], $data['signature']);
 
