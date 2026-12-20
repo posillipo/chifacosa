@@ -73,3 +73,12 @@
 .board-member{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:rgba(127,127,127,.15)}
 .board-member.head{font-weight:700;background:rgba(127,127,127,.3)}
 .bd2-sector,.bd2-recur{font-size:.75em;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.15)}
+
+/* Leggibilità: pannelli chiusi di default, estratti brevi nelle schede */
+.board-fold{cursor:pointer;font-weight:700;padding:8px 2px;list-style:none}
+.board-fold::-webkit-details-marker{display:none}
+.board-fold::before{content:"▸ ";opacity:.7}
+details[open] > .board-fold::before{content:"▾ "}
+.board-composer-wrap,.board-sector-admin{margin-bottom:12px}
+.bd2-excerpt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bd2-card h3{font-size:1.05em;margin:6px 0}
