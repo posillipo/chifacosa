@@ -3609,3 +3609,29 @@ body.hardrock-page {
 .board-replies-label { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); margin: 14px 0 8px; }
 .board-conv .mkt-timeline { margin-left: 4px; }
 .board-conv-actions { margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px; }
+
+/* ---- Bacheca nello schema della proposta: colonne per giorno, schede colorate per tipo ---- */
+.bd-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 18px 0 12px; }
+.bd-kicker { font-size: 12.5px; color: var(--text-muted); }
+.bd-title { margin: 2px 0 0; font-size: 26px; }
+.bd-tz { font-size: 13px; color: var(--text-muted); }
+.bd-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.bd-pill { padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; color: inherit; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.03); }
+.bd-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bd-cols { display: flex; gap: 18px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; }
+.bd-col { flex: 1 0 300px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.bd-col-head { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 4px; display: flex; justify-content: space-between; }
+.bd-col-head span { font-weight: 400; }
+.bd-card { border: 1px solid rgba(255,255,255,0.10); border-left: 4px solid #9ca3af; border-radius: 12px; background: rgba(255,255,255,0.04); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bd-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 12.5px; color: var(--text-muted); }
+.bd-type { font-weight: 800; letter-spacing: .04em; }
+.bd-meta { overflow-wrap: anywhere; }
+.bd-time { margin-left: auto; white-space: nowrap; }
+.bd-ttl { font-size: 15.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.bd-body { font-size: 14px; line-height: 1.55; color: var(--text-muted); overflow-wrap: anywhere; }
+.bd-full { color: inherit; }
+.bd-card details.bd-more summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+.bd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.bd-btn { display: inline-block; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); font-size: 13px; text-decoration: none; color: inherit; }
+.bd-btn.primary { background: #1f2937; border-color: #1f2937; color: #fff; }
+@media (max-width: 899px) { .bd-cols { flex-direction: column; overflow-x: visible; } .bd-col { max-width: none; flex: none; } .bd-time { margin-left: 0; width: 100%; } }
