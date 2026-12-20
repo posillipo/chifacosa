@@ -1156,3 +1156,9 @@ body.studio-mode .blx-post > .blx-cols { grid-column: 3; grid-row: 1 / span 5; d
   body.studio-mode .blx-post .stc-actions { grid-column: 1 / -1; grid-row: auto; }
   body.studio-mode .blx-post > .blx-cols { grid-column: 1 / -1; grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: 12px 22px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--st-border); margin-top: 6px; }
 }
+
+/* Bacheca: colonna centrale a tutta larghezza (senza la colonna community) per la cronologia e il dettaglio */
+body.studio-mode.studio-p-dashboard_board .container { max-width: none; }
+body.studio-mode.studio-p-dashboard_board .dash-right { display: none !important; }
+body.studio-mode.studio-p-dashboard_board .board-split { grid-template-columns: minmax(320px, 1fr) minmax(0, 2fr); }
+@media (max-width: 899px) { body.studio-mode.studio-p-dashboard_board .board-split { grid-template-columns: minmax(0, 1fr); } }
