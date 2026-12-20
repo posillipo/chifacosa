@@ -69,24 +69,15 @@ $stmt->execute([$profile['id']]);
 $rows = $stmt->fetchAll();
 
 $typeLabels = ['brief' => 'Brief', 'delivery' => 'Consegna', 'review' => 'Revisione', 'note' => 'Nota'];
-$typeColors = ['brief' => '#f59e0b', 'delivery' => '#2563eb', 'review' => '#7c3aed', 'note' => '#9ca3af'];
 $statusLabels = [
-    'open' => ['Aperto', 'open'],
-    'in_progress' => ['In corso', 'in-progress'],
-    'delivered' => ['Consegnato', 'delivered'],
-    'awaiting_approval' => ['In attesa di approvazione', 'awaiting'],
-    'approved' => ['Approvato', 'approved'],
-    'rework' => ['Da rivedere', 'rework'],
-    'closed' => ['Chiuso', 'closed'],
+    'open' => ['Aperto', 'aperto'],
+    'in_progress' => ['In corso', 'corso'],
+    'delivered' => ['Consegnato', 'corso'],
+    'awaiting_approval' => ['In attesa di approvazione', 'attesa'],
+    'approved' => ['Approvato', 'approvata'],
+    'rework' => ['Da rivedere', 'rivedere'],
+    'closed' => ['Chiuso', 'chiuso'],
 ];
-$filtri = [
-    'tutte' => ['Tutte', null],
-    'da_fare' => ['Da fare', ['open', 'in_progress', 'rework']],
-    'in_attesa' => ['In attesa di approvazione', ['delivered', 'awaiting_approval']],
-    'chiuse' => ['Chiuse', ['approved', 'closed']],
-];
-$filtro = array_key_exists($_GET['f'] ?? '', $filtri) ? $_GET['f'] : 'tutte';
-$soloTesto = (int) ($_GET['t'] ?? 0); // conversazione scelta da "Apri brief"
 
 // Consegne collegate a ogni brief (messaggi di tipo consegna nella stessa conversazione).
 $consegne = [];
@@ -97,38 +88,26 @@ foreach ($rows as $r) {
     }
 }
 
-// Orari e giorni in ora di Roma (profilo), non nel fuso del server.
-$giorniIt = ['mesi' => ['', 'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
-             'giorni' => ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']];
-function boardEtichettaGiornoRoma(string $chiave, array $giorni): string {
-    $ts = strtotime($chiave);
-    if ($chiave === date('Y-m-d')) { return 'Oggi · ' . date('j', $ts) . ' ' . $giorni['mesi'][(int) date('n', $ts)]; }
-    if ($chiave === date('Y-m-d', strtotime('-1 day'))) { return 'Ieri · ' . date('j', $ts) . ' ' . $giorni['mesi'][(int) date('n', $ts)]; }
-    return ucfirst($giorni['giorni'][(int) date('w', $ts)]) . ' ' . date('j', $ts) . ' ' . $giorni['mesi'][(int) date('n', $ts)];
-}
-
-// Conteggi per le pillole e colonne per giorno.
-$conteggi = [];
-foreach ($filtri as $k => [$nome, $stati]) {
-    $conteggi[$k] = 0;
-    foreach ($rows as $r) {
-        if ($stati === null || in_array($r['status'], $stati, true)) { $conteggi[$k]++; }
-    }
-}
-$perGiorno = [];
+// Tre sezioni, come nel prototipo: da approvare, aperte/in corso, chiuse/approvate.
+$sezioni = ['attention' => [], 'open' => [], 'closed' => []];
 foreach ($rows as $r) {
-    $tid = $r['thread_id'] !== null ? (int) $r['thread_id'] : (int) $r['id'];
-    if ($soloTesto && $tid !== $soloTesto) { continue; }
-    $stati = $filtri[$filtro][1];
-    if ($stati !== null && !in_array($r['status'], $stati, true)) { continue; }
-    $chiave = formatLocalDateTime($r['created_at'], $profile, 'Y-m-d');
-    $perGiorno[$chiave][] = $r;
+    if ($r['status'] === 'awaiting_approval') { $sezioni['attention'][] = $r; }
+    elseif (in_array($r['status'], ['open', 'in_progress', 'rework', 'delivered'], true)) { $sezioni['open'][] = $r; }
+    else { $sezioni['closed'][] = $r; }
 }
-krsort($perGiorno);
+$n = ['attention' => count($sezioni['attention']), 'open' => count($sezioni['open']), 'closed' => count($sezioni['closed'])];
+
+function bdGiorno(string $created, ?array $profile): string {
+    $giornoMsg = formatLocalDateTime($created, $profile, 'Y-m-d');
+    if ($giornoMsg === date('Y-m-d')) { return 'Oggi'; }
+    if ($giornoMsg === date('Y-m-d', strtotime('-1 day'))) { return 'Ieri'; }
+    return formatLocalDateTime($created, $profile, 'd/m');
+}
 
 include __DIR__ . '/_dash_header.php';
 ?>
 
+  <link rel="stylesheet" href="<?= e(assetUrl('/assets/css/board.css')) ?>">
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
 
   <form method="post" class="card board-composer">
@@ -152,7 +131,7 @@ include __DIR__ . '/_dash_header.php';
       <div>
         <label class="board-field-label">Stato iniziale</label>
         <select name="status">
-          <?php foreach ($statusLabels as $k => [$l, $c]): ?>
+          <?php foreach (['open' => 'Aperto', 'in_progress' => 'In corso', 'awaiting_approval' => 'In attesa di approvazione'] as $k => $l): ?>
             <option value="<?= e($k) ?>" <?= $k === 'open' ? 'selected' : '' ?>><?= e($l) ?></option>
           <?php endforeach; ?>
         </select>
@@ -161,62 +140,83 @@ include __DIR__ . '/_dash_header.php';
     <button type="submit" class="btn">Pubblica</button>
   </form>
 
-  <div class="bd-head">
-    <div>
-      <div class="bd-kicker">Bacheca del profilo <?= e($profile['slug'] ?? '') ?></div>
-      <h1 class="bd-title">Bacheca</h1>
+  <div class="bd2" id="bd2">
+    <div class="bd2-counters">
+      <a class="bd2-counter alert" href="#sec-attention"><span class="num"><?= (int) $n['attention'] ?></span><span><b>In attesa di approvazione</b><br><small>Consegne da approvare o rifiutare</small></span></a>
+      <a class="bd2-counter" href="#sec-open"><span class="num"><?= (int) $n['open'] ?></span><span><b>Aperte e in corso</b><br><small>Brief e note da seguire</small></span></a>
+      <a class="bd2-counter" href="#sec-closed"><span class="num"><?= (int) $n['closed'] ?></span><span><b>Chiuse</b><br><small>Completate e approvate</small></span></a>
     </div>
-    <div class="bd-tz">Orari in ora di Roma</div>
-  </div>
 
-  <nav class="bd-pills" aria-label="Filtra le attività">
-    <?php foreach ($filtri as $k => [$nome, $stati]): ?>
-      <a href="?f=<?= e($k) ?>" class="bd-pill<?= $filtro === $k ? ' on' : '' ?>"><?= e($nome) ?> · <?= (int) $conteggi[$k] ?></a>
-    <?php endforeach; ?>
-    <?php if ($soloTesto): ?><a href="?f=<?= e($filtro) ?>" class="bd-pill">Mostra tutte le conversazioni ✕</a><?php endif; ?>
-  </nav>
+    <div class="bd2-filters" role="group" aria-label="Filtra per tipo">
+      <button class="bd2-chip" type="button" data-filter="all" aria-pressed="true">Tutti</button>
+      <button class="bd2-chip" type="button" data-filter="brief" aria-pressed="false">Brief</button>
+      <button class="bd2-chip" type="button" data-filter="consegna" aria-pressed="false">Consegne</button>
+      <button class="bd2-chip" type="button" data-filter="revisione" aria-pressed="false">Revisioni</button>
+      <button class="bd2-chip" type="button" data-filter="nota" aria-pressed="false">Note</button>
+      <input class="bd2-search" type="search" placeholder="Cerca in bacheca…" aria-label="Cerca in bacheca">
+      <span class="bd2-count"></span>
+    </div>
 
-  <?php if (!$perGiorno): ?>
-    <div class="card" style="color:var(--text-muted);">Nessuna attività in questa sezione.</div>
-  <?php endif; ?>
-
-  <?php $totVecchi = 0; $idx = 0; foreach ($perGiorno as $k2 => $d2) { if ($idx++ >= 2) { $totVecchi += count($d2); } } ?>
-  <div class="bd-cols">
-    <?php $idx = 0; foreach ($perGiorno as $chiave => $dayRows): ?>
-      <?php if ($idx === 2): ?></div><details class="bd-older"><summary>Giorni precedenti · <?= (int) $totVecchi ?> attività</summary><div class="bd-cols"><?php endif; $idx++; ?>
-      <section class="bd-col">
-        <h2 class="bd-col-head"><?= e(boardEtichettaGiornoRoma($chiave, $giorniIt)) ?> <span><?= count($dayRows) ?></span></h2>
-        <?php foreach ($dayRows as $m):
+    <?php
+    $titoli = [
+        'attention' => ['Richiede la tua attenzione', 'Consegne da approvare o da rifare: parti da qui.', 'bd2-attention'],
+        'open' => ['Aperte e in corso', 'Brief e note ancora da seguire.', ''],
+        'closed' => ['Chiuse recenti', 'Completate o approvate, in ordine di orario.', ''],
+    ];
+    foreach ($titoli as $sec => [$titolo, $hint, $extra]):
+      $cls = $sec === 'closed' ? 'grid' : '';
+    ?>
+    <section class="bd2-section <?= e($extra) ?>" id="sec-<?= e($sec) ?>">
+      <div class="bd2-section-head">
+        <h2><?= e($titolo) ?></h2>
+        <span class="n"><?= (int) $n[$sec] ?></span>
+        <span class="hint"><?= e($hint) ?></span>
+      </div>
+      <?php if (!$sezioni[$sec]): ?>
+        <div class="card bd2-muted">Nessuna attività in questa sezione.</div>
+      <?php endif; ?>
+      <div class="bd2-cards <?= e($cls) ?>">
+        <?php foreach ($sezioni[$sec] as $m):
           $tid = $m['thread_id'] !== null ? (int) $m['thread_id'] : (int) $m['id'];
           $tipo = $m['message_type'];
-          $colore = $typeColors[$tipo] ?? '#9ca3af';
-          $st = $statusLabels[$m['status']] ?? [$m['status'], 'open'];
+          $st = $statusLabels[$m['status']] ?? [$m['status'], 'aperto'];
           $testo = trim((string) $m['body']);
           $titolo = trim(preg_replace('/^[#*\s_-]+|[*_#]+/u', '', strtok($testo, "\n") ?: ''));
-          $corto = mb_strlen($testo) > 240;
+          $tipoCls = ['brief' => 'brief', 'delivery' => 'consegna', 'review' => 'revisione', 'note' => 'nota'][$tipo] ?? 'nota';
+          $dataSearch = mb_strtolower($titolo . ' ' . $testo . ' ' . $m['author'] . ' ' . $m['recipient'] . ' #' . $m['id']);
         ?>
-        <article class="bd-card" style="border-left-color:<?= e($colore) ?>;">
-          <div class="bd-top">
-            <span class="bd-type" style="color:<?= e($colore) ?>;"><?= e(strtoupper($typeLabels[$tipo] ?? $tipo)) ?></span>
-            <span class="bd-meta">#<?= (int) $m['id'] ?> · <?= e($m['author']) ?> → <?= e($m['recipient']) ?></span>
-            <span class="bd-time"><?= e(formatLocalDateTime($m['created_at'], $profile, 'H:i')) ?> · <?= e($st[0]) ?></span>
+        <article class="bd2-card t-<?= e($tipoCls) ?><?= $sec === 'attention' ? ' attention' : '' ?>" data-type="<?= e($tipoCls) ?>" data-search="<?= e($dataSearch) ?>">
+          <div class="bd2-top">
+            <span class="bd2-type"><?= e($typeLabels[$tipo] ?? $tipo) ?></span>
+            <span class="bd2-id">#<?= (int) $m['id'] ?></span>
+            <span class="bd2-status s-<?= e($st[1]) ?>"><?= e($st[0]) ?></span>
           </div>
-          <div class="bd-ttl"><?= e(mb_substr($titolo !== '' ? $titolo : '(senza testo)', 0, 160)) ?></div>
-          <details class="bd-more"><summary>Testo</summary><div class="bd-body bd-full"><?= nl2br(e($testo)) ?></div></details>
-
-          <div class="bd-actions">
+          <h3><?= e(mb_substr($titolo !== '' ? $titolo : '(senza testo)', 0, 160)) ?></h3>
+          <p class="bd2-excerpt"><?= e(mb_substr($testo, 0, 260)) ?></p>
+          <?php if (mb_strlen($testo) > 260): ?>
+          <details class="bd2-full"><summary>Mostra testo completo</summary><div class="bd2-fulltext"><?= e($testo) ?></div></details>
+          <?php endif; ?>
+          <div class="bd2-meta">
+            <span><?= e($m['author']) ?></span> → <span><?= e($m['recipient']) ?></span>
+            <span>· <?= e(bdGiorno($m['created_at'], $profile)) ?> alle <?= e(formatLocalDateTime($m['created_at'], $profile, 'H:i')) ?></span>
+          </div>
+          <div class="bd2-actions">
+            <?php if ($m['status'] === 'awaiting_approval'): ?>
+              <form method="post" class="bd2-inline">
+                <?= csrfField() ?>
+                <input type="hidden" name="action" value="set_status">
+                <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
+                <input type="hidden" name="status" value="approved">
+                <button class="bd2-btn approve" type="submit">Approva</button>
+              </form>
+            <?php endif; ?>
             <?php if ($tipo === 'brief'): ?>
-              <a class="bd-btn primary" href="?t=<?= (int) $tid ?>&amp;f=tutte">Apri brief</a>
-              <span class="bd-btn">Consegne collegate: <?= (int) ($consegne[$tid] ?? 0) ?></span>
-            <?php endif; ?>
-            <?php if ($tipo !== 'brief' && (int) $m['id'] !== $tid): ?>
-              <a class="bd-btn" href="?t=<?= (int) $tid ?>&amp;f=tutte">Apri conversazione</a>
+              <span class="bd2-linked">Consegne collegate: <?= (int) ($consegne[$tid] ?? 0) ?></span>
             <?php endif; ?>
           </div>
-
-          <details class="bd-more">
+          <details class="bd2-more">
             <summary>Rispondi o cambia stato</summary>
-            <form method="post" class="board-action-form">
+            <form method="post">
               <?= csrfField() ?>
               <input type="hidden" name="action" value="reply">
               <input type="hidden" name="reply_to_id" value="<?= (int) $m['id'] ?>">
@@ -224,9 +224,9 @@ include __DIR__ . '/_dash_header.php';
               <input type="hidden" name="type" value="review">
               <input type="hidden" name="status" value="open">
               <input type="text" name="body" placeholder="Rispondi in questa conversazione..." required>
-              <button type="submit" class="btn small">Rispondi</button>
+              <button type="submit" class="bd2-btn">Rispondi</button>
             </form>
-            <form method="post" class="board-action-form">
+            <form method="post">
               <?= csrfField() ?>
               <input type="hidden" name="action" value="set_status">
               <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
@@ -235,12 +235,16 @@ include __DIR__ . '/_dash_header.php';
                   <option value="<?= e($k) ?>" <?= $k === $m['status'] ? 'selected' : '' ?>><?= e($l) ?></option>
                 <?php endforeach; ?>
               </select>
-              <button type="submit" class="btn small">Aggiorna stato</button>
+              <button type="submit" class="bd2-btn">Aggiorna stato</button>
             </form>
           </details>
         </article>
         <?php endforeach; ?>
-      </section>
+      </div>
+    </section>
     <?php endforeach; ?>
-    <?php if ($idx > 2): ?></div></details><?php else: ?></div><?php endif; ?>
+
+    <div class="bd2-empty">Nessuna attività corrisponde al filtro. Prova con «Tutti».</div>
+  </div>
+  <script src="<?= e(assetUrl('/assets/js/board.js')) ?>" defer></script>
 <?php include __DIR__ . '/_dash_footer.php'; ?>
