@@ -40,14 +40,14 @@ studioBlogHead('hub', $blogCounts);
     <?php if (!$recent): ?>
       <div class="tlx-empty"><i class="fa-regular fa-newspaper"></i><b>Il tuo blog è ancora vuoto</b><span>Scrivi il primo articolo: comparirà qui e nel Feed.</span><a class="blx-new" href="/dashboard_blog_new.php"><i class="fa-solid fa-plus"></i> Scrivi un articolo</a></div>
     <?php endif; ?>
-    <?php foreach ($recent as $r): $sc = strtotime($r['published_at']) > time(); ?>
+    <?php foreach ($recent as $r): $rd = empty($r['published_at']); $sc = !$rd && strtotime($r['published_at']) > time(); ?>
       <article class="stc stc-list">
         <a class="stc-thumb" href="/dashboard_blog_edit.php?id=<?= (int) $r['id'] ?>"><?php if ($r['cover_path']): ?><img src="/<?= e($r['cover_path']) ?>" alt="" loading="lazy"><?php else: ?><span class="stc-ph"><?= e(mb_strtoupper(mb_substr($r['title'], 0, 1))) ?></span><?php endif; ?></a>
         <div class="stc-body">
           <div class="stc-meta1"><span class="stc-type stc-violet">Articolo</span>
-            <?php if ($sc): ?><span class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato · <?= e(formatLocalDateTime($r['published_at'], $profile)) ?></span><?php else: ?><span class="stc-status stc-s-ok"><i class="fa-solid fa-circle-check"></i> Pubblicato</span><?php endif; ?></div>
+            <?php if ($rd): ?><span class="stc-status"><i class="fa-regular fa-note-sticky"></i> Bozza</span><?php elseif ($sc): ?><span class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato · <?= e(formatLocalDateTime($r['published_at'], $profile)) ?></span><?php else: ?><span class="stc-status stc-s-ok"><i class="fa-solid fa-circle-check"></i> Pubblicato</span><?php endif; ?></div>
           <h3 class="stc-title"><a href="/dashboard_blog_edit.php?id=<?= (int) $r['id'] ?>"><?= e($r['title']) ?></a></h3>
-          <div class="stc-meta2"><?= e(formatLocalDateTime($r['published_at'], $profile)) ?></div>
+          <div class="stc-meta2"><?= $rd ? '' : e(formatLocalDateTime($r['published_at'], $profile)) ?></div>
         </div>
       </article>
     <?php endforeach; ?>

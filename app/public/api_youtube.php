@@ -74,7 +74,7 @@ if ($action === 'timeline') {
     $d = apiReadJsonBody();
     $v = ytApiVideoFromBody($d, $tid, $uid);
     $testo = trim((string) ($d['testo'] ?? ''));
-    $visibility = (($d['visibility'] ?? 'public') === 'private') ? 'private' : 'public';
+    $visibility = in_array(($d['visibility'] ?? 'public'), ['public', 'private', 'draft'], true) ? $d['visibility'] : 'public';
     getDB()->prepare('INSERT INTO timeline_posts (user_id, testo, visibility, in_feed, youtube_video_id, youtube_title, youtube_thumb, source)
         VALUES (?, ?, ?, 1, ?, ?, ?, ?)')
         ->execute([$uid, $testo !== '' ? $testo : null, $visibility, $v['video_id'], mb_substr($v['title'], 0, 200), $v['thumbnail'] ?: null, 'api']);

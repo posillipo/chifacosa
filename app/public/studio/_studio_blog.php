@@ -77,14 +77,19 @@ function studioBlogForm(string $mode, array $d): void {
       <section class="blx-box">
         <h3>Pubblicazione</h3>
         <?php if ($edit): ?>
-          <?php if ($sched): ?><p class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato</p><?php else: ?><p class="stc-status stc-s-ok"><i class="fa-solid fa-circle-check"></i> Pubblicato</p><?php endif; ?>
+          <?php if (empty($post['published_at'])): ?><p class="stc-status"><i class="fa-regular fa-note-sticky"></i> Bozza</p><?php elseif ($sched): ?><p class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato</p><?php else: ?><p class="stc-status stc-s-ok"><i class="fa-solid fa-circle-check"></i> Pubblicato</p><?php endif; ?>
+          <div class="tlx-seg" role="radiogroup" aria-label="Stato">
+            <label><input type="radio" name="status" value="publish" <?= empty($post['published_at']) ? '' : 'checked' ?>><span><i class="fa-solid fa-bolt"></i> Pubblicato / programmato</span></label>
+            <label><input type="radio" name="status" value="draft" <?= empty($post['published_at']) ? 'checked' : '' ?>><span><i class="fa-regular fa-note-sticky"></i> Bozza</span></label>
+          </div>
           <label for="blx-when">Data di pubblicazione</label>
-          <input type="datetime-local" name="published_at" id="blx-when" value="<?= e(localDateTimeInputValue($post['published_at'], $profile)) ?>">
+          <input type="datetime-local" name="published_at" id="blx-when" value="<?= e($post['published_at'] ? localDateTimeInputValue($post['published_at'], $profile) : '') ?>">
           <p class="tlx-hint">Mettila nel futuro per (ri)programmare l'articolo.</p>
         <?php else: ?>
           <div class="tlx-seg" role="radiogroup">
             <label><input type="radio" name="when" value="now" checked><span><i class="fa-solid fa-bolt"></i> Subito</span></label>
             <label><input type="radio" name="when" value="later"><span><i class="fa-regular fa-clock"></i> Programma</span></label>
+            <label><input type="radio" name="when" value="draft"><span><i class="fa-regular fa-note-sticky"></i> Bozza</span></label>
           </div>
           <div class="tlx-when" id="blx-whenbox" hidden>
             <label for="blx-when">Data e ora</label>

@@ -32,7 +32,7 @@
       if (e.target.name !== 'when') return;
       var later = e.target.value === 'later';
       box.hidden = !later; when.disabled = !later;
-      btn.textContent = later ? 'Programma' : 'Pubblica';
+      btn.textContent = later ? 'Programma' : (e.target.value === 'draft' ? 'Salva bozza' : 'Pubblica');
       if (later && !when.value) {
         var d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0);
         when.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);

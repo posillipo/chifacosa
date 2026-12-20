@@ -32,8 +32,14 @@ if (!$post) {
 // proprietario e chi ha un link di anteprima valido (vedi previewToken()) continuano a vederlo.
 $isOwner = !empty($_SESSION['user_id']) && (int) $_SESSION['user_id'] === (int) $post['user_id'];
 $isScheduledFuture = $post['published_at'] && strtotime($post['published_at']) > time();
+// Bozza (published_at NULL): visibile solo al proprietario, che viene rimandato alla modifica.
+$isDraft = empty($post['published_at']);
+if ($isDraft && $isOwner) {
+    header('Location: /dashboard_blog_edit.php?id=' . (int) $post['id']);
+    exit;
+}
 $isPreview = !$isOwner && previewTokenValid('blog', (int) $post['id'], $_GET['preview'] ?? null);
-if (!$isOwner && !$isPreview && $isScheduledFuture) {
+if ($isDraft || (!$isOwner && !$isPreview && $isScheduledFuture)) {
     http_response_code(404);
     exit('Articolo non trovato.');
 }

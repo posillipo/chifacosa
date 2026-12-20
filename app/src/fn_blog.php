@@ -149,3 +149,37 @@ function getBlogTagCounts(int $userId): array {
     ksort($counts, SORT_NATURAL | SORT_FLAG_CASE);
     return $counts;
 }
+
+
+// Effetti della pubblicazione di un articolo (notifica ai follower, Telegram, coda social).
+// Usata alla creazione e quando una bozza viene pubblicata. Per gli articoli programmati
+// accoda solo ai social, con la data di pubblicazione.
+function blogPublishSideEffects(array $profile, int $postId, string $title, string $content, ?string $coverPath, string $slug, string $publishedAt): void {
+    $postUrl = siteUrl(blogPostUrl($profile['slug'], ['published_at' => $publishedAt, 'slug' => $slug]));
+    require_once __DIR__ . '/metricool_queue.php';
+    if (strtotime($publishedAt) <= time()) {
+        notifyFollowersNewContent((int) $profile['id'], $profile['display_name'], $profile['slug'], 'blog', $title, $postUrl);
+        require_once __DIR__ . '/telegram.php';
+        telegramAutoPublishIfEnabled((int) $profile['id'], 'blog', [
+            'title' => $title,
+            'body' => $content,
+            'image_url' => $coverPath,
+            'public_url' => $postUrl,
+        ]);
+        socialQueueEnqueueIfEnabled((int) $profile['id'], 'blog', [
+            'content_id' => $postId,
+            'title'      => $title,
+            'body'       => $content,
+            'image_url'  => $coverPath ? siteUrl($coverPath) : null,
+            'public_url' => $postUrl,
+        ]);
+    } else {
+        socialQueueEnqueueIfEnabled((int) $profile['id'], 'blog', [
+            'content_id' => $postId,
+            'title'      => $title,
+            'body'       => $content,
+            'image_url'  => $coverPath ? siteUrl($coverPath) : null,
+            'public_url' => $postUrl,
+        ], $publishedAt);
+    }
+}

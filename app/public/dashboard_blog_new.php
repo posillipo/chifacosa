@@ -20,6 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Stesso pattern di dashboard_albums.php: interpretata nel fuso orario reale di chi sta
     // scrivendo in questo momento (offset del browser), campo vuoto = pubblica subito.
     $publishedAt = parseLocalDateTime($_POST['published_at'] ?? '', $profile, browserTzOffsetFromRequest()) ?: date('Y-m-d H:i:s');
+    // Bozza: nessuna data di pubblicazione (published_at NULL). Nessuna notifica e nessun social finché non viene pubblicata.
+    $isDraft = ($_POST['status'] ?? '') === 'draft' || ($_POST['when'] ?? '') === 'draft';
+    $publishedAtDb = $isDraft ? null : $publishedAt;
 
     if ($title === '' || $content === '') {
         $error = 'Titolo e contenuto sono obbligatori.';
@@ -58,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$error) {
         $slug = generateUniquePostSlug((int) $profile['id'], $title);
         $stmt = getDB()->prepare('INSERT INTO blog_posts (user_id, title, slug, excerpt, content, cover_path, cover_video_path, album_id, tags, published_at, in_feed, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-        $stmt->execute([$profile['id'], $title, $slug, $excerpt, $content, $coverPath, $coverVideoPath, $albumId, $tags, $publishedAt, $inFeed, 'Dashboard · ' . mb_substr((string) ($user['display_name'] ?: $user['slug']), 0, 100)]);
+        $stmt->execute([$profile['id'], $title, $slug, $excerpt, $content, $coverPath, $coverVideoPath, $albumId, $tags, $publishedAtDb, $inFeed, 'Dashboard · ' . mb_substr((string) ($user['display_name'] ?: $user['slug']), 0, 100)]);
         $newId = (int) getDB()->lastInsertId();
         if ($categoryIds) {
             $insCat = getDB()->prepare('INSERT INTO blog_post_categories (post_id, category_id) VALUES (?,?)');
@@ -66,37 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $insCat->execute([$newId, $cid]);
             }
         }
-        if (strtotime($publishedAt) <= time()) {
-            $postUrl = siteUrl(blogPostUrl($profile['slug'], ['published_at' => $publishedAt, 'slug' => $slug]));
-            notifyFollowersNewContent((int) $profile['id'], $profile['display_name'], $profile['slug'], 'blog', $title, $postUrl);
-
-            require_once __DIR__ . '/../src/telegram.php';
-            telegramAutoPublishIfEnabled((int) $profile['id'], 'blog', [
-                'title' => $title,
-                'body' => $content,
-                'image_url' => $coverPath,
-                'public_url' => $postUrl,
-            ]);
-
-            require_once __DIR__ . '/../src/metricool_queue.php';
-            socialQueueEnqueueIfEnabled((int) $profile['id'], 'blog', [
-                'content_id' => $newId,
-                'title'      => $title,
-                'body'       => $content,
-                'image_url'  => $coverPath ? siteUrl($coverPath) : null,
-                'public_url' => $postUrl,
-            ]);
-        } else {
-            // Articolo programmato: si accoda subito con la data di pubblicazione.
-            $postUrl = siteUrl(blogPostUrl($profile['slug'], ['published_at' => $publishedAt, 'slug' => $slug]));
-            require_once __DIR__ . '/../src/metricool_queue.php';
-            socialQueueEnqueueIfEnabled((int) $profile['id'], 'blog', [
-                'content_id' => $newId,
-                'title'      => $title,
-                'body'       => $content,
-                'image_url'  => $coverPath ? siteUrl($coverPath) : null,
-                'public_url' => $postUrl,
-            ], $publishedAt);
+        if (!$isDraft) {
+            blogPublishSideEffects($profile, $newId, $title, $content, $coverPath, $slug, $publishedAt);
         }
         header('Location: /dashboard_blog_posts.php');
         exit;
@@ -192,6 +166,11 @@ include __DIR__ . '/_dash_header.php';
       <input type="checkbox" name="in_feed" value="1" checked style="width:auto;"> Includi nel Feed
     </label>
 
+    <label>Stato</label>
+    <select name="status">
+      <option value="publish">Pubblica</option>
+      <option value="draft">Salva come bozza (non pubblicata)</option>
+    </select>
     <label>Pubblica sui social (opzionale)</label>
     <input type="datetime-local" name="published_at">
     <p style="color:var(--text-muted);font-size:12.5px;margin-top:-8px;">Lascia vuoto per pubblicare subito.</p>
@@ -206,7 +185,7 @@ include __DIR__ . '/_dash_header.php';
       <div class="card" style="color:var(--text-muted);">Non hai ancora scritto nessun articolo.</div>
     <?php endif; ?>
     <?php foreach ($recentPosts as $rp): ?>
-      <?php $rpScheduled = strtotime($rp['published_at']) > time(); ?>
+      <?php $rpDraft = empty($rp['published_at']); $rpScheduled = !$rpDraft && strtotime($rp['published_at']) > time(); ?>
       <div class="blog-item" style="display:flex;gap:12px;align-items:flex-start;">
         <?php if ($rp['cover_path']): ?>
           <img src="/<?= e($rp['cover_path']) ?>" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;">
@@ -215,7 +194,7 @@ include __DIR__ . '/_dash_header.php';
           <?php if ($rpScheduled): ?>
             <div style="color:#f0ad4e;font-size:12.5px;font-weight:700;"><i class="fa-solid fa-clock"></i> Programmato per il <?= e(formatLocalDateTime($rp['published_at'], $profile)) ?></div>
           <?php else: ?>
-            <div class="date"><?= e(formatLocalDateTime($rp['published_at'], $profile)) ?></div>
+            <div class="date"><?= $rpDraft ? 'Bozza' : e(formatLocalDateTime($rp['published_at'], $profile)) ?></div>
           <?php endif; ?>
           <strong><?= e($rp['title']) ?></strong>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">

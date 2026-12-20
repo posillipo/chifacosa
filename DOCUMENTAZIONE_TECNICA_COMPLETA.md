@@ -499,3 +499,8 @@ Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_o
 - Configurazione nei kind `video` di `ADMINLTE_FAN_FAVORITE_KINDS` (fn_constants.php) e `FAN_FAVORITE_KINDS` (fan_favorite_item.php), e voce `videocheamo` in `CHE_AMO_MODULES`.
 - Nessun token API per ora: il modulo non è esposto nell'API pubblica dei preferiti.
 
+
+
+### Bozze (Blog e Timeline) e API
+- `blog_posts.published_at` NULL = bozza; `timeline_posts.visibility = 'draft'` = bozza. Le API blog accettano `status: "draft" | "published"` in creazione e modifica; `/youtube/timeline` accetta `visibility: "draft"`. Vedi migrazione `2026_12_20_bozze_bacheca.sql`.
+- Bacheca: attività raggruppate per giorno, con ID, autore, destinatario, tipo, stato, data e ora (`dashboard_board.php`).
