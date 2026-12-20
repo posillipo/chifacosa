@@ -261,6 +261,13 @@ include __DIR__ . '/../_dash_header.php';
       <button class="bd2-chip" type="button" data-filter="consegna" aria-pressed="false">Consegne</button>
       <button class="bd2-chip" type="button" data-filter="revisione" aria-pressed="false">Revisioni</button>
       <button class="bd2-chip" type="button" data-filter="nota" aria-pressed="false">Note</button>
+      <?php if ($sectors): ?>
+      <select class="bd2-sector-filter" id="bd2-sector-filter" aria-label="Filtra per settore">
+        <option value="all" <?= $sectorFilter === 0 ? 'selected' : '' ?>>Tutti i settori</option>
+        <option value="0">Senza settore</option>
+        <?php foreach ($sectors as $sec): ?><option value="<?= (int) $sec['id'] ?>" <?= $sectorFilter === (int) $sec['id'] ? 'selected' : '' ?>><?= e($sec['name']) ?></option><?php endforeach; ?>
+      </select>
+      <?php endif; ?>
       <input class="bd2-search" type="search" placeholder="Cerca in bacheca…" aria-label="Cerca in bacheca">
       <span class="bd2-count"></span>
     </div>
@@ -293,7 +300,7 @@ include __DIR__ . '/../_dash_header.php';
           $tipoCls = ['brief' => 'brief', 'delivery' => 'consegna', 'review' => 'revisione', 'note' => 'nota'][$tipo] ?? 'nota';
           $dataSearch = mb_strtolower($titolo . ' ' . $testo . ' ' . $m['author'] . ' ' . $m['recipient'] . ' #' . $m['id']);
         ?>
-        <article class="bd2-card t-<?= e($tipoCls) ?><?= $sec === 'attention' ? ' attention' : '' ?>" data-type="<?= e($tipoCls) ?>" data-search="<?= e($dataSearch) ?>">
+        <article class="bd2-card t-<?= e($tipoCls) ?><?= $sec === 'attention' ? ' attention' : '' ?>" data-type="<?= e($tipoCls) ?>" data-sector="<?= (int) ($m['sector_id'] ?? 0) ?>" data-search="<?= e($dataSearch) ?>">
           <div class="bd2-top">
             <span class="bd2-type"><?= e($typeLabels[$tipo] ?? $tipo) ?></span>
             <span class="bd2-id">#<?= (int) $m['id'] ?></span>
