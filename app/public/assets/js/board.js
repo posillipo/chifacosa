@@ -1,4 +1,4 @@
-// Bacheca: filtro per tipo, ricerca e contatori delle sezioni (nessun dato inviato al server).
+// Bacheca: filtro per tipo, settore, ricerca e contatori delle sezioni (nessun dato inviato al server).
 (function () {
   var root = document.getElementById('bd2');
   if (!root) return;
@@ -7,6 +7,8 @@
   var count = root.querySelector('.bd2-count');
   var empty = root.querySelector('.bd2-empty');
   var filter = 'all';
+  var sectorSel = document.getElementById('bd2-sector-filter');
+  var sector = 'all';
 
   function apply() {
     var q = search ? search.value.trim().toLowerCase() : '';
@@ -15,6 +17,7 @@
       var visible = 0;
       sec.querySelectorAll('.bd2-card').forEach(function (card) {
         var ok = (filter === 'all' || card.getAttribute('data-type') === filter) &&
+                 (sector === 'all' || card.getAttribute('data-sector') === sector) &&
                  (!q || (card.getAttribute('data-search') || '').indexOf(q) !== -1);
         card.style.display = ok ? '' : 'none';
         if (ok) visible++;
@@ -36,5 +39,9 @@
     });
   });
   if (search) search.addEventListener('input', apply);
+  if (sectorSel) {
+    sector = sectorSel.value;
+    sectorSel.addEventListener('change', function () { sector = sectorSel.value; apply(); });
+  }
   apply();
 })();
