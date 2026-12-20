@@ -23,7 +23,7 @@ function apiBoardSectorOwned(int $sectorId, int $userId): bool {
 }
 
 function apiBoardSectorsSerialize(int $userId, int $onlyId = 0): array {
-    $sql = 'SELECT id, name, created_at FROM board_sectors WHERE user_id = ?' . ($onlyId ? ' AND id = ?' : '') . ' ORDER BY name';
+    $sql = 'SELECT id, name, description, created_at FROM board_sectors WHERE user_id = ?' . ($onlyId ? ' AND id = ?' : '') . ' ORDER BY name';
     $stmt = getDB()->prepare($sql);
     $stmt->execute($onlyId ? [$userId, $onlyId] : [$userId]);
     $sectors = $stmt->fetchAll();
@@ -36,6 +36,7 @@ function apiBoardSectorsSerialize(int $userId, int $onlyId = 0): array {
         $out[] = [
             'id' => (int) $s['id'],
             'name' => $s['name'],
+            'description' => $s['description'],
             'head' => $heads[0]['actor'] ?? null,
             'members' => $members,
             'created_at' => apiFormatDateTimeRome($s['created_at']),
@@ -59,7 +60,8 @@ if ($sectorId === 0) {
     if ($name === '' || mb_strlen($name) > 80) {
         apiError(422, 'Il campo "name" è obbligatorio (massimo 80 caratteri).', $auth['token_id'], $auth['user_id']);
     }
-    getDB()->prepare('INSERT IGNORE INTO board_sectors (user_id, name) VALUES (?, ?)')->execute([$auth['user_id'], $name]);
+    $desc = isset($data['description']) ? (mb_substr(trim((string) $data['description']), 0, 2000) ?: null) : null;
+    getDB()->prepare('INSERT IGNORE INTO board_sectors (user_id, name, description) VALUES (?, ?, ?)')->execute([$auth['user_id'], $name, $desc]);
     $id = (int) getDB()->lastInsertId();
     if ($id === 0) {
         $sel = getDB()->prepare('SELECT id FROM board_sectors WHERE user_id = ? AND name = ?');
@@ -77,6 +79,12 @@ $path = $_GET['op'] ?? 'add';
 if ($path === 'delete') {
     getDB()->prepare('DELETE FROM board_sectors WHERE id = ? AND user_id = ?')->execute([$sectorId, $auth['user_id']]);
     apiRespond(200, ['success' => true, 'deleted_sector_id' => $sectorId], $auth['token_id'], $auth['user_id']);
+}
+
+if ($path === 'description') {
+    $desc = mb_substr(trim((string) ($data['description'] ?? '')), 0, 2000) ?: null;
+    getDB()->prepare('UPDATE board_sectors SET description = ? WHERE id = ? AND user_id = ?')->execute([$desc, $sectorId, $auth['user_id']]);
+    apiRespond(200, ['success' => true, 'sector' => apiBoardSectorsSerialize($auth['user_id'], $sectorId)[0] ?? null], $auth['token_id'], $auth['user_id']);
 }
 
 $actor = apiNormalizeBoardActor((string) ($data['actor'] ?? ''));
