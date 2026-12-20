@@ -42,6 +42,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             getDB()->prepare('INSERT IGNORE INTO board_sectors (user_id, name, description) VALUES (?, ?, ?)')->execute([$profile['id'], $name, $desc]);
         }
     }
+    if ($action === 'update_sector_project') {
+        $sid = (int) ($_POST['sector_id'] ?? 0);
+        $pid = (int) ($_POST['marketing_project_id'] ?? 0) ?: null;
+        if ($pid !== null) {
+            $chkP = getDB()->prepare('SELECT id FROM marketing_projects WHERE id = ? AND user_id = ?');
+            $chkP->execute([$pid, $profile['id']]);
+            if (!$chkP->fetchColumn()) { $pid = null; $error = 'Il progetto scelto non esiste.'; }
+        }
+        if ($error === null) {
+            getDB()->prepare('UPDATE board_sectors SET marketing_project_id = ? WHERE id = ? AND user_id = ?')->execute([$pid, $sid, $profile['id']]);
+        }
+    }
     if ($action === 'update_sector_description') {
         $sid = (int) ($_POST['sector_id'] ?? 0);
         $desc = mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 2000) ?: null;
@@ -113,7 +125,12 @@ $stmt->execute([$profile['id']]);
 $rows = $stmt->fetchAll();
 
 // Settori con capo ufficio e membri. Il filtro ?settore=ID mostra solo le attività di quel settore.
-$sectorStmt = getDB()->prepare('SELECT id, name, description FROM board_sectors WHERE user_id = ? ORDER BY name');
+$sectorStmt = getDB()->prepare('SELECT id, name, description, marketing_project_id FROM board_sectors WHERE user_id = ? ORDER BY name');
+$projStmt = getDB()->prepare("SELECT id, title FROM marketing_projects WHERE user_id = ? AND status = 'active' ORDER BY title");
+$projStmt->execute([$profile['id']]);
+$marketingProjects = $projStmt->fetchAll();
+$projectTitles = [];
+foreach ($marketingProjects as $mp) { $projectTitles[(int) $mp['id']] = $mp['title']; }
 $sectorStmt->execute([$profile['id']]);
 $sectors = $sectorStmt->fetchAll();
 $membersBySector = [];
@@ -183,6 +200,8 @@ include __DIR__ . '/_dash_header.php';
     <div class="card board-rule">
       <strong>Regola del settore: <?= e($sectorNames[$sectorFilter]) ?></strong>
       <p><?= $regola ? nl2br(e($regola)) : '<span class="muted">Nessuna regola impostata.</span>' ?></p>
+      <?php $progId = null; foreach ($sectors as $sec) { if ((int) $sec['id'] === $sectorFilter) { $progId = $sec['marketing_project_id'] !== null ? (int) $sec['marketing_project_id'] : null; } } ?>
+      <p><strong>Progetto marketing:</strong> <?= $progId && isset($projectTitles[$progId]) ? e($projectTitles[$progId]) : '<span class="muted">nessun progetto associato</span>' ?></p>
       <div class="board-rule-members">
         <strong>Dipendenti del settore:</strong>
         <?php $mem = $membersBySector[$sectorFilter] ?? []; ?>
@@ -223,6 +242,21 @@ include __DIR__ . '/_dash_header.php';
         </li>
       <?php endforeach; ?>
     </ul>
+    <?php foreach ($sectors as $sec): ?>
+      <form method="post" class="board-inline-form">
+        <?= csrfField() ?>
+        <input type="hidden" name="action" value="update_sector_project">
+        <input type="hidden" name="sector_id" value="<?= (int) $sec['id'] ?>">
+        <label><strong><?= e($sec['name']) ?></strong> — progetto marketing</label>
+        <select name="marketing_project_id">
+          <option value="0">Nessuno</option>
+          <?php foreach ($marketingProjects as $mp): ?>
+            <option value="<?= (int) $mp['id'] ?>" <?= (int) $sec['marketing_project_id'] === (int) $mp['id'] ? 'selected' : '' ?>><?= e($mp['title']) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <button type="submit">Associa progetto</button>
+      </form>
+    <?php endforeach; ?>
     <?php foreach ($sectors as $sec): ?>
       <form method="post" class="board-inline-form">
         <?= csrfField() ?>

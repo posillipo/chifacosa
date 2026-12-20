@@ -23,7 +23,7 @@ function apiBoardSectorOwned(int $sectorId, int $userId): bool {
 }
 
 function apiBoardSectorsSerialize(int $userId, int $onlyId = 0): array {
-    $sql = 'SELECT id, name, description, created_at FROM board_sectors WHERE user_id = ?' . ($onlyId ? ' AND id = ?' : '') . ' ORDER BY name';
+    $sql = 'SELECT id, name, description, marketing_project_id, created_at FROM board_sectors WHERE user_id = ?' . ($onlyId ? ' AND id = ?' : '') . ' ORDER BY name';
     $stmt = getDB()->prepare($sql);
     $stmt->execute($onlyId ? [$userId, $onlyId] : [$userId]);
     $sectors = $stmt->fetchAll();
@@ -37,6 +37,7 @@ function apiBoardSectorsSerialize(int $userId, int $onlyId = 0): array {
             'id' => (int) $s['id'],
             'name' => $s['name'],
             'description' => $s['description'],
+            'marketing_project_id' => $s['marketing_project_id'] !== null ? (int) $s['marketing_project_id'] : null,
             'head' => $heads[0]['actor'] ?? null,
             'members' => $members,
             'created_at' => apiFormatDateTimeRome($s['created_at']),
@@ -79,6 +80,19 @@ $path = $_GET['op'] ?? 'add';
 if ($path === 'delete') {
     getDB()->prepare('DELETE FROM board_sectors WHERE id = ? AND user_id = ?')->execute([$sectorId, $auth['user_id']]);
     apiRespond(200, ['success' => true, 'deleted_sector_id' => $sectorId], $auth['token_id'], $auth['user_id']);
+}
+
+if ($path === 'project') {
+    $pid = (int) ($data['marketing_project_id'] ?? 0) ?: null;
+    if ($pid !== null) {
+        $chkP = getDB()->prepare('SELECT id FROM marketing_projects WHERE id = ? AND user_id = ?');
+        $chkP->execute([$pid, $auth['user_id']]);
+        if (!$chkP->fetchColumn()) {
+            apiError(422, '"marketing_project_id" non corrisponde a nessun progetto di questo profilo.', $auth['token_id'], $auth['user_id']);
+        }
+    }
+    getDB()->prepare('UPDATE board_sectors SET marketing_project_id = ? WHERE id = ? AND user_id = ?')->execute([$pid, $sectorId, $auth['user_id']]);
+    apiRespond(200, ['success' => true, 'sector' => apiBoardSectorsSerialize($auth['user_id'], $sectorId)[0] ?? null], $auth['token_id'], $auth['user_id']);
 }
 
 if ($path === 'description') {

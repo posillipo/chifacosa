@@ -551,6 +551,16 @@ function buildMcpServer() {
         },
     }, async ({ profile, sector_id, description }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/description`, { method: 'POST', body: { description } })));
 
+    server.registerTool('set_board_sector_project', {
+        title: 'Associa un progetto marketing a un settore',
+        description: 'Collega un progetto marketing attivo al settore (l\'ufficio ne cura la gestione). Usa marketing_project_id 0 per rimuovere l\'associazione.',
+        inputSchema: {
+            ...profileField,
+            sector_id: z.number().int().describe('ID del settore'),
+            marketing_project_id: z.number().int().min(0).describe('ID del progetto marketing (0 = nessuno)'),
+        },
+    }, async ({ profile, sector_id, marketing_project_id }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/project`, { method: 'POST', body: { marketing_project_id } })));
+
     server.registerTool('set_board_sector_member', {
         title: 'Aggiungi o aggiorna un membro di un settore',
         description: 'Aggiunge un\'etichetta AI a un settore. Con is_head=true la rende capo ufficio del settore (un solo capo per settore: il precedente viene tolto).',
