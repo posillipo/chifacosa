@@ -88,6 +88,7 @@ RewriteRule ^api/v1/cinema-films/list/?$ api_cinema_films_list.php [L,QSA]
 RewriteRule ^api/v1/board/create/?$ api_board_create.php [L,QSA]
 RewriteRule ^api/v1/board/list/?$ api_board_list.php [L,QSA]
 RewriteRule ^api/v1/board/([0-9]+)/?$ api_board_item.php?id=$1 [L,QSA]
+RewriteRule ^api/v1/board/threads/([0-9]+)/delete/?$ api_board_thread_delete.php?id=$1 [L,QSA]
 
 # API pubblica /api/v1/albums/* — stesso token Bearer delle altre risorse, gestione album
 # fotografici (CRUD + accesso alle URL pubbliche di ogni foto).

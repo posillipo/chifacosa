@@ -22,6 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
     $action = $_POST['action'] ?? '';
 
+    if ($action === 'delete_thread') {
+        // Elimina un brief e tutti i messaggi della sua conversazione (solo il direttore, cioè il proprietario del profilo).
+        $tid = (int) ($_POST['thread_id'] ?? 0);
+        $chk = getDB()->prepare('SELECT id FROM board_messages WHERE id = ? AND user_id = ? AND message_type = ? AND (thread_id = id OR thread_id IS NULL)');
+        $chk->execute([$tid, $profile['id'], 'brief']);
+        if ($tid > 0 && $chk->fetchColumn()) {
+            getDB()->prepare('DELETE FROM board_messages WHERE user_id = ? AND (thread_id = ? OR id = ?)')->execute([$profile['id'], $tid, $tid]);
+        } else {
+            $error = 'Solo un brief può essere eliminato con la sua conversazione.';
+        }
+    }
     if ($action === 'post' || $action === 'reply') {
         $body = trim($_POST['body'] ?? '');
         $recipient = apiNormalizeBoardActor((string) ($_POST['recipient'] ?? 'all')) ?? 'all';
@@ -212,6 +223,12 @@ include __DIR__ . '/_dash_header.php';
             <?php endif; ?>
             <?php if ($tipo === 'brief'): ?>
               <span class="bd2-linked">Consegne collegate: <?= (int) ($consegne[$tid] ?? 0) ?></span>
+              <form method="post" class="bd2-inline" data-confirm="Eliminare il brief #<?= (int) $tid ?> e tutti i messaggi collegati? L'operazione non si può annullare.">
+                <?= csrfField() ?>
+                <input type="hidden" name="action" value="delete_thread">
+                <input type="hidden" name="thread_id" value="<?= (int) $tid ?>">
+                <button class="bd2-btn danger" type="submit">Elimina brief</button>
+              </form>
             <?php endif; ?>
           </div>
           <details class="bd2-more">

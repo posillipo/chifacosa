@@ -61,3 +61,4 @@
 @media (max-width:899px){.bd2-counters{grid-template-columns:1fr}.bd2-cards.grid{grid-template-columns:1fr}.bd2-count{margin-left:0;width:100%}}
 .bd2-inline{display:inline}
 .bd2-muted{opacity:.7}
+.bd2-btn.danger{border-color:#d92d20;color:#ff6b5e}
