@@ -84,7 +84,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tags = $tags !== '' ? $tags : null;
     $categoryIds = $selectedCategoryIds;
     $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
-    $publishedAt = parseLocalDateTime($_POST['published_at'] ?? '', $profile, browserTzOffsetFromRequest()) ?: $post['published_at'];
+    // Bozza: nessuna data di pubblicazione. Da bozza a pubblicato: data indicata, altrimenti adesso.
+    $isDraft = ($_POST['status'] ?? '') === 'draft' || ($_POST['when'] ?? '') === 'draft';
+    $wasDraft = empty($post['published_at']);
+    $publishedAt = $isDraft ? null : (parseLocalDateTime($_POST['published_at'] ?? '', $profile, browserTzOffsetFromRequest()) ?: ($post['published_at'] ?: date('Y-m-d H:i:s')));
 
     if ($title === '' || $content === '') {
         $error = 'Titolo e contenuto sono obbligatori.';
@@ -150,6 +153,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach ($categoryIds as $cid) {
                 $insCat->execute([$id, $cid]);
             }
+        }
+        if ($wasDraft && !$isDraft) {
+            blogPublishSideEffects($profile, $id, $title, $content, $coverPath, $post['slug'], $publishedAt);
         }
         header('Location: /dashboard_blog_posts.php');
         exit;
@@ -222,8 +228,13 @@ include __DIR__ . '/_dash_header.php';
       <input type="checkbox" name="in_feed" value="1" <?= (int) ($post['in_feed'] ?? 1) ? 'checked' : '' ?> style="width:auto;"> Includi nel Feed
     </label>
 
+    <label>Stato</label>
+    <select name="status">
+      <option value="publish" <?= empty($post['published_at']) ? '' : 'selected' ?>>Pubblicato / programmato</option>
+      <option value="draft" <?= empty($post['published_at']) ? 'selected' : '' ?>>Bozza (non pubblicata)</option>
+    </select>
     <label>Data di pubblicazione</label>
-    <input type="datetime-local" name="published_at" value="<?= e(localDateTimeInputValue($post['published_at'], $profile)) ?>">
+    <input type="datetime-local" name="published_at" value="<?= e(($post['published_at'] ? localDateTimeInputValue($post['published_at'], $profile) : '')) ?>">
     <p style="color:var(--text-muted);font-size:12.5px;margin-top:-8px;">Impostala nel futuro per (ri)programmare l'articolo.</p>
 
     <button type="submit" class="btn">Salva modifiche</button>

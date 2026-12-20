@@ -81,6 +81,15 @@ if ($method === 'PUT') {
         unset($v['categories']);
     }
 
+    // status: 'draft' riporta l'articolo in bozza; 'published' lo pubblica ora se era una bozza senza data.
+    if (array_key_exists('status', $v)) {
+        if ($v['status'] === 'draft') {
+            $v['published_at'] = null;
+        } elseif ($v['status'] === 'published' && empty($post['published_at']) && !array_key_exists('published_at', $v)) {
+            $v['published_at'] = date('Y-m-d H:i:s');
+        }
+        unset($v['status']);
+    }
     $columnMap = ['title', 'slug', 'excerpt', 'content', 'tags', 'published_at', 'cover_path', 'cover_video_path', 'in_feed'];
     $sets = [];
     $params = [];

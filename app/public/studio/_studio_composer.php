@@ -116,6 +116,7 @@ function studioComposer(array $profile, array $opt = []): void {
               <div class="tlx-seg" role="radiogroup">
                 <label><input type="radio" name="visibility" value="public" checked><span>Pubblico</span></label>
                 <label><input type="radio" name="visibility" value="private"><span><i class="fa-solid fa-lock"></i> Solo io</span></label>
+                <label><input type="radio" name="visibility" value="draft"><span><i class="fa-regular fa-note-sticky"></i> Bozza</span></label>
               </div>
             </div>
           </div>

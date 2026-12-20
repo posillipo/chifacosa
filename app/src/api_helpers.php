@@ -316,7 +316,11 @@ function apiValidateSocialPostPayload(array $data, bool $partial): array {
 // esiste un concetto di "draft" per il blog (stessa scelta già fatta in dashboard_blog_edit.php),
 // solo "pubblicato subito" o "programmato per il futuro".
 function apiDeriveBlogPostStatus(array $post): string {
-    if (!empty($post['published_at']) && strtotime($post['published_at']) > time()) {
+    // Bozza: nessuna data di pubblicazione (published_at NULL).
+    if (empty($post['published_at'])) {
+        return 'draft';
+    }
+    if (strtotime($post['published_at']) > time()) {
         return 'scheduled';
     }
     return 'published';
@@ -441,6 +445,18 @@ function apiValidateBlogPostPayload(array $data, bool $partial): array {
             $values['published_at'] = $dt->format('Y-m-d H:i:s');
         } catch (Exception $e) {
             return ['error' => 'Il campo "publication_date" non è una data valida (usa il formato ISO 8601, es. 2026-09-24T08:00:00+02:00).', 'values' => []];
+        }
+    }
+
+    // status: 'draft' salva come bozza (nessuna data, nessuna notifica né social); 'published' pubblica.
+    if (array_key_exists('status', $data) && trim((string) $data['status']) !== '') {
+        $st = trim((string) $data['status']);
+        if (!in_array($st, ['draft', 'published'], true)) {
+            return ['error' => 'Il campo "status" accetta solo "draft" (bozza) o "published".', 'values' => []];
+        }
+        $values['status'] = $st;
+        if ($st === 'draft') {
+            $values['published_at'] = null;
         }
     }
 

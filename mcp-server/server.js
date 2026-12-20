@@ -155,6 +155,7 @@ const postFieldsSchema = {
 // Campi comuni a create/update per un articolo blog — stessa forma esposta dall'API REST, vedi
 // app/src/api_helpers.php::apiValidateBlogPostPayload().
 const blogPostFieldsSchema = {
+    status: z.enum(['published', 'draft']).optional().describe('draft = salva come BOZZA: non pubblicata, senza notifiche né coda social, visibile solo nella dashboard. published = pubblica (ora, o alla publication_date se futura). Se ometti: resta com\'è in modifica, pubblica in creazione.'),
     title: z.string().max(200).optional().describe('Titolo dell\'articolo (max 200 caratteri)'),
     content: z.string().optional().describe('Contenuto/corpo dell\'articolo'),
     tags: z.string().max(300).optional().describe('Tag separati da virgola, es. "concerti, novità, napoli"'),
@@ -272,7 +273,7 @@ function buildMcpServer() {
         description: 'Elenca gli articoli del Blog del profilo scelto, con filtri opzionali per status e intervallo di date, e paginazione.',
         inputSchema: {
             ...profileField,
-            status: z.enum(['scheduled', 'published']).optional(),
+            status: z.enum(['scheduled', 'published', 'draft']).optional().describe('draft = solo le bozze'),
             from: z.string().optional().describe('Data minima (YYYY-MM-DD)'),
             to: z.string().optional().describe('Data massima (YYYY-MM-DD)'),
             page: z.number().int().min(1).optional(),
@@ -521,7 +522,7 @@ function buildMcpServer() {
     }, async ({ profile, ...fields }) => toolResult(await chifacosaApi(profile, '/board/create', { method: 'POST', body: fields })));
 
     server.registerTool('list_board_messages', {
-        title: 'Leggi i messaggi della bacheca',
+        title: 'Leggi i messaggi della bacheca (con ID, autore, data e ora, stato)',
         description: 'Elenca i messaggi della bacheca condivisa del profilo, dal più vecchio al più recente. Per fare il tuo giro usa recipient con il tuo nome (include anche i messaggi per "all") e status "open" o "rework"; per leggere una conversazione usa thread_id. ' + BOARD_UNTRUSTED_NOTE,
         inputSchema: {
             ...profileField,
@@ -783,7 +784,7 @@ function buildMcpServer() {
     server.registerTool('create_timeline_youtube_post', {
         title: 'Pubblica un video YouTube nella Timeline',
         description: 'Crea un post nella Timeline con un video YouTube: il post mostra la miniatura e apre la pagina con il video e il commento. Accetta link o ID del video.',
-        inputSchema: { ...profileField, youtube: z.string().describe('Link o ID del video YouTube'), testo: z.string().max(2000).optional().describe('Commento del post'), visibility: z.enum(['public', 'private']).optional().describe('Default public') },
+        inputSchema: { ...profileField, youtube: z.string().describe('Link o ID del video YouTube'), testo: z.string().max(2000).optional().describe('Commento del post'), visibility: z.enum(['public', 'private', 'draft']).optional().describe('Default public') },
     }, async ({ profile, ...fields }) => toolResult(await chifacosaApi(profile, '/youtube/timeline', { method: 'POST', body: fields })));
 
     server.registerTool('update_video', {

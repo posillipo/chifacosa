@@ -44,7 +44,8 @@ if (!empty($v['cover_video_url'])) {
 }
 
 $categoryIds = !empty($v['categories']) ? apiResolveOrCreateBlogCategories($auth['user_id'], $v['categories']) : [];
-$publishedAt = $v['published_at'] ?? date('Y-m-d H:i:s');
+$isDraft = ($v['status'] ?? '') === 'draft';
+$publishedAt = $isDraft ? null : ($v['published_at'] ?? date('Y-m-d H:i:s'));
 $excerpt = textExcerpt($v['content'], 200);
 $slug = generateUniquePostSlug($auth['user_id'], $v['title']);
 
@@ -63,7 +64,7 @@ if ($categoryIds) {
 
 // Stessa regola della dashboard (dashboard_blog_new.php): niente notifica ai follower se
 // l'articolo è programmato per il futuro.
-if (strtotime($publishedAt) <= time()) {
+if (!$isDraft && strtotime($publishedAt) <= time()) {
     $stmt = getDB()->prepare('SELECT display_name, slug FROM profiles p JOIN users u ON u.id = p.user_id WHERE p.user_id = ?');
     $stmt->execute([$auth['user_id']]);
     $profileRow = $stmt->fetch();
@@ -84,8 +85,8 @@ if (strtotime($publishedAt) <= time()) {
 $response = [
     'success' => true,
     'post_id' => $postId,
-    'message' => 'Articolo creato' . (strtotime($publishedAt) > time() ? ' e schedulato.' : '.'),
-    'scheduled_for' => strtotime($publishedAt) > time() ? apiFormatDateTimeRome($publishedAt) : null,
+    'message' => $isDraft ? 'Bozza salvata (non pubblicata).' : 'Articolo creato' . (strtotime($publishedAt) > time() ? ' e schedulato.' : '.'),
+    'scheduled_for' => (!$isDraft && strtotime($publishedAt) > time()) ? apiFormatDateTimeRome($publishedAt) : null,
 ];
 if ($imageWarning) {
     $response['warning'] = $imageWarning;

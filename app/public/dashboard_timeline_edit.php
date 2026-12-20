@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // soglia temporale — vedi dashboard_post.php), questo è fisso e vale solo per QUESTO
         // post, per sempre — vedi emitPostRedirectLink() in functions.php.
         $redirectLink = trim($_POST['redirect_link'] ?? '');
-        $visibility = ($_POST['visibility'] ?? 'public') === 'private' ? 'private' : 'public';
+        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? $_POST['visibility'] : 'public';
         $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
         // Niente più azzeramento automatico se la data è nel passato: per la visibilità pubblica
         // una publish_at passata equivale già a NULL (vedi "publish_at IS NULL OR publish_at <=
@@ -152,10 +152,13 @@ include __DIR__ . '/_dash_header.php';
     <label>Privacy</label>
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
       <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-bottom:0;">
-        <input type="radio" name="visibility" value="public" <?= ($post['visibility'] ?? 'public') === 'private' ? '' : 'checked' ?> style="width:auto;"> Pubblico
+        <input type="radio" name="visibility" value="public" <?= in_array(($post['visibility'] ?? 'public'), ['public'], true) ? 'checked' : '' ?> style="width:auto;"> Pubblico
       </label>
       <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-bottom:0;">
         <input type="radio" name="visibility" value="private" <?= ($post['visibility'] ?? 'public') === 'private' ? 'checked' : '' ?> style="width:auto;"> Solo io
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-bottom:0;">
+        <input type="radio" name="visibility" value="draft" <?= ($post['visibility'] ?? '') === 'draft' ? 'checked' : '' ?> style="width:auto;"> Bozza (non pubblicata)
       </label>
     <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-bottom:0;">
       <input type="checkbox" name="in_feed" value="1" <?= ($post['in_feed'] ?? 1) ? 'checked' : '' ?> style="width:auto;"> Includi nel Feed

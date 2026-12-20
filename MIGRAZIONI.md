@@ -1383,3 +1383,10 @@ File: `database/migrations/2026_12_15_fan_favorite_videos.sql`. Crea la tabella 
 Quando una futura modifica tocca lo schema, aggiungi qui una nuova sezione numerata con il
 comando SQL esatto, PRIMA di eseguirlo in produzione — così questo file resta sempre lo
 specchio fedele di cosa contiene il database.
+
+## Bozze per Blog e Timeline, bacheca per giorno (migrazione 2026_12_20)
+File: `database/migrations/2026_12_20_bozze_bacheca.sql`.
+- `blog_posts.published_at` diventa NULLABLE: `NULL` = bozza (non pubblicata). Le letture pubbliche filtrano già `published_at <= NOW()`, quindi le bozze restano fuori dal sito, dal feed e dalla sitemap.
+- `timeline_posts.visibility` accetta anche `'draft'`: bozza, visibile solo al proprietario. Le letture pubbliche filtrano `visibility = 'public'`.
+- Aggiorna i testi di aiuto (`page_help`) di bacheca, articoli, timeline.
+Applicare su tutti i database con lo stesso schema usato per le altre migrazioni (`chifacosa`, `cfc_new`, `lacaraffa`, `myband`).

@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        $visibility = ($_POST['visibility'] ?? 'public') === 'private' ? 'private' : 'public';
+        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? $_POST['visibility'] : 'public';
         $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
         // Interpretato nel fuso orario scelto dal profilo (Dashboard -> Profilo e anagrafica),
         // non in quello del server — vedi parseLocalDateTime() in functions.php.
@@ -188,6 +188,9 @@ include __DIR__ . '/_dash_header.php';
       <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-bottom:0;">
         <input type="radio" name="visibility" value="private" style="width:auto;"> Solo io
       </label>
+      <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-bottom:0;">
+        <input type="radio" name="visibility" value="draft" style="width:auto;"> Bozza (non pubblicata)
+      </label>
     <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-bottom:0;">
       <input type="checkbox" name="in_feed" value="1" checked style="width:auto;"> Includi nel Feed
     </label></div>
@@ -226,7 +229,7 @@ include __DIR__ . '/_dash_header.php';
   <?php foreach ($posts as $p): ?>
     <?php
       $isScheduled = $p['publish_at'] && strtotime($p['publish_at']) > time();
-      $isPrivate = $p['visibility'] === 'private';
+      $isPrivate = $p['visibility'] !== 'public';
       $stmt = getDB()->prepare('SELECT COUNT(*) c FROM timeline_post_photos WHERE post_id=?');
       $stmt->execute([$p['id']]);
       $extraPhotoCount = (int) $stmt->fetch()['c'];
@@ -242,7 +245,7 @@ include __DIR__ . '/_dash_header.php';
               ⏰ Programmato per il <?= formatLocalDateTime($p['publish_at'], $profile) ?>
             </span>
           <?php endif; ?>
-          <?php if ($isPrivate): ?>
+          <?php if (($p['visibility'] ?? '') === 'draft'): ?><span class="board-badge">Bozza</span><?php elseif ($isPrivate): ?>
             <span class="tl-badge-private" style="background:#6c757d;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">🔒 Solo io</span>
           <?php elseif (!(int) ($p['in_feed'] ?? 1)): ?>
             <span class="tl-badge-private" style="background:#6c757d;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">Non nel Feed</span>

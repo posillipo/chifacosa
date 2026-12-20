@@ -67,7 +67,7 @@ if ($categoryId > 0) {
     $sql .= ' AND EXISTS (SELECT 1 FROM blog_post_categories bpc WHERE bpc.post_id = blog_posts.id AND bpc.category_id = ?)';
     $params[] = $categoryId;
 }
-$sql .= ' ORDER BY published_at DESC';
+$sql .= ' ORDER BY (published_at IS NULL) DESC, published_at DESC';
 $stmt = getDB()->prepare($sql);
 $stmt->execute($params);
 $posts = $stmt->fetchAll();
@@ -127,7 +127,7 @@ include __DIR__ . '/_dash_header.php';
     <div class="alert error"><?= ($q !== '' || $categoryId > 0) ? 'Nessun articolo trovato per questa ricerca/filtro.' : 'Non hai ancora scritto nessun articolo.' ?></div>
   <?php endif; ?>
   <?php foreach ($posts as $p): ?>
-    <?php $isScheduled = strtotime($p['published_at']) > time(); ?>
+    <?php $isDraftP = empty($p['published_at']); $isScheduled = !$isDraftP && strtotime($p['published_at']) > time(); ?>
     <div class="blog-item" style="display:flex;gap:14px;align-items:flex-start;">
       <?php if ($p['cover_path']): ?>
         <span style="position:relative;flex-shrink:0;"><img src="/<?= e($p['cover_path']) ?>" style="width:56px;height:56px;border-radius:8px;object-fit:cover;display:block;"><?php if (!empty($p['cover_video_path'])): ?><i class="fa-solid fa-circle-play" style="position:absolute;right:3px;bottom:3px;color:#fff;text-shadow:0 0 4px #000;"></i><?php endif; ?></span>
@@ -136,7 +136,7 @@ include __DIR__ . '/_dash_header.php';
         <?php if ($isScheduled): ?>
           <div style="color:#f0ad4e;font-size:12.5px;font-weight:700;"><i class="fa-solid fa-clock"></i> Programmato per il <?= e(formatLocalDateTime($p['published_at'], $profile)) ?></div>
         <?php else: ?>
-          <div class="date"><?= e(formatLocalDateTime($p['published_at'], $profile)) ?></div>
+          <div class="date"><?= $isDraftP ? '<span class="board-badge">Bozza</span>' : e(formatLocalDateTime($p['published_at'], $profile)) ?></div>
         <?php endif; ?>
         <?php if (!(int) ($p['in_feed'] ?? 1)): ?>
           <span style="background:#6c757d;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">Non nel Feed</span>

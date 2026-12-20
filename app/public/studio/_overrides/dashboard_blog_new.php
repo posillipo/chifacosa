@@ -21,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Stesso pattern di dashboard_albums.php: interpretata nel fuso orario reale di chi sta
     // scrivendo in questo momento (offset del browser), campo vuoto = pubblica subito.
     $publishedAt = parseLocalDateTime($_POST['published_at'] ?? '', $profile, browserTzOffsetFromRequest()) ?: date('Y-m-d H:i:s');
+    // Bozza: nessuna data di pubblicazione (published_at NULL). Nessuna notifica e nessun social finché non viene pubblicata.
+    $isDraft = ($_POST['status'] ?? '') === 'draft' || ($_POST['when'] ?? '') === 'draft';
+    $publishedAtDb = $isDraft ? null : $publishedAt;
 
     if ($title === '' || $content === '') {
         $error = 'Titolo e contenuto sono obbligatori.';
@@ -59,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$error) {
         $slug = generateUniquePostSlug((int) $profile['id'], $title);
         $stmt = getDB()->prepare('INSERT INTO blog_posts (user_id, title, slug, excerpt, content, cover_path, cover_video_path, album_id, tags, published_at, in_feed, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-        $stmt->execute([$profile['id'], $title, $slug, $excerpt, $content, $coverPath, $coverVideoPath, $albumId, $tags, $publishedAt, $inFeed, 'Dashboard · ' . mb_substr((string) ($user['display_name'] ?: $user['slug']), 0, 100)]);
+        $stmt->execute([$profile['id'], $title, $slug, $excerpt, $content, $coverPath, $coverVideoPath, $albumId, $tags, $publishedAtDb, $inFeed, 'Dashboard · ' . mb_substr((string) ($user['display_name'] ?: $user['slug']), 0, 100)]);
         $newId = (int) getDB()->lastInsertId();
         if ($categoryIds) {
             $insCat = getDB()->prepare('INSERT INTO blog_post_categories (post_id, category_id) VALUES (?,?)');
@@ -67,37 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $insCat->execute([$newId, $cid]);
             }
         }
-        if (strtotime($publishedAt) <= time()) {
-            $postUrl = siteUrl(blogPostUrl($profile['slug'], ['published_at' => $publishedAt, 'slug' => $slug]));
-            notifyFollowersNewContent((int) $profile['id'], $profile['display_name'], $profile['slug'], 'blog', $title, $postUrl);
-
-            require_once __DIR__ . '/../../src/telegram.php';
-            telegramAutoPublishIfEnabled((int) $profile['id'], 'blog', [
-                'title' => $title,
-                'body' => $content,
-                'image_url' => $coverPath,
-                'public_url' => $postUrl,
-            ]);
-
-            require_once __DIR__ . '/../../src/metricool_queue.php';
-            socialQueueEnqueueIfEnabled((int) $profile['id'], 'blog', [
-                'content_id' => $newId,
-                'title'      => $title,
-                'body'       => $content,
-                'image_url'  => $coverPath ? siteUrl($coverPath) : null,
-                'public_url' => $postUrl,
-            ]);
-        } else {
-            // Articolo programmato: si accoda subito con la data di pubblicazione.
-            $postUrl = siteUrl(blogPostUrl($profile['slug'], ['published_at' => $publishedAt, 'slug' => $slug]));
-            require_once __DIR__ . '/../../src/metricool_queue.php';
-            socialQueueEnqueueIfEnabled((int) $profile['id'], 'blog', [
-                'content_id' => $newId,
-                'title'      => $title,
-                'body'       => $content,
-                'image_url'  => $coverPath ? siteUrl($coverPath) : null,
-                'public_url' => $postUrl,
-            ], $publishedAt);
+        if (!$isDraft) {
+            blogPublishSideEffects($profile, $newId, $title, $content, $coverPath, $slug, $publishedAt);
         }
         header('Location: /dashboard_blog_posts.php');
         exit;

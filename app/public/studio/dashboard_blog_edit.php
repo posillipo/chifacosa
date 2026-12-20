@@ -85,7 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tags = $tags !== '' ? $tags : null;
     $categoryIds = $selectedCategoryIds;
     $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
-    $publishedAt = parseLocalDateTime($_POST['published_at'] ?? '', $profile, browserTzOffsetFromRequest()) ?: $post['published_at'];
+    // Bozza: nessuna data di pubblicazione. Da bozza a pubblicato: data indicata, altrimenti adesso.
+    $isDraft = ($_POST['status'] ?? '') === 'draft' || ($_POST['when'] ?? '') === 'draft';
+    $wasDraft = empty($post['published_at']);
+    $publishedAt = $isDraft ? null : (parseLocalDateTime($_POST['published_at'] ?? '', $profile, browserTzOffsetFromRequest()) ?: ($post['published_at'] ?: date('Y-m-d H:i:s')));
 
     if ($title === '' || $content === '') {
         $error = 'Titolo e contenuto sono obbligatori.';
@@ -151,6 +154,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach ($categoryIds as $cid) {
                 $insCat->execute([$id, $cid]);
             }
+        }
+        if ($wasDraft && !$isDraft) {
+            blogPublishSideEffects($profile, $id, $title, $content, $coverPath, $post['slug'], $publishedAt);
         }
         header('Location: /dashboard_blog_posts.php');
         exit;

@@ -284,7 +284,8 @@ CREATE TABLE IF NOT EXISTS blog_posts (
     cover_video_path VARCHAR(255) DEFAULT NULL,
     album_id INT DEFAULT NULL,
     tags VARCHAR(300) DEFAULT NULL,
-    published_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- NULL = bozza (non pubblicata): nessun permalink pubblico, nessuna notifica né coda social.
+    published_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     -- Come per Timeline/Che Amo: un articolo può restare pubblico e visibile sul sito senza
     -- per questo comparire anche nel feed RSS (/slug/feed) letto dalle automazioni social
     -- (es. Metricool) — vedi getTimelineFeedForUsers() e dashboard_blog_new.php/_edit.php.
@@ -674,7 +675,8 @@ CREATE TABLE IF NOT EXISTS timeline_posts (
     youtube_title VARCHAR(200) NULL,
     youtube_thumb VARCHAR(300) NULL,
     source VARCHAR(20) NOT NULL DEFAULT 'dashboard',
-    visibility ENUM('public','private') NOT NULL DEFAULT 'public',
+    -- draft = bozza: non pubblicata, visibile solo al proprietario (nessuna notifica né coda social).
+    visibility ENUM('public','private','draft') NOT NULL DEFAULT 'public',
     in_feed TINYINT(1) NOT NULL DEFAULT 1,
     publish_at DATETIME DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

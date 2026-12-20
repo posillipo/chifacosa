@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // soglia temporale — vedi dashboard_post.php), questo è fisso e vale solo per QUESTO
         // post, per sempre — vedi emitPostRedirectLink() in functions.php.
         $redirectLink = trim($_POST['redirect_link'] ?? '');
-        $visibility = ($_POST['visibility'] ?? 'public') === 'private' ? 'private' : 'public';
+        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? $_POST['visibility'] : 'public';
         $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
         // Niente più azzeramento automatico se la data è nel passato: per la visibilità pubblica
         // una publish_at passata equivale già a NULL (vedi "publish_at IS NULL OR publish_at <=
@@ -135,7 +135,7 @@ $photoCount = ($post['image_path'] ? 1 : 0) + count($extraPhotos);
       <section class="blx-box">
         <h3>Pubblicazione</h3>
         <span class="tlx-lbl">Chi lo vede</span>
-        <?php studioSeg('visibility', ['public' => '<i class="fa-solid fa-earth-europe"></i> Pubblico', 'private' => '<i class="fa-solid fa-lock"></i> Solo io'], $isPrivate ? 'private' : 'public'); ?>
+        <?php studioSeg('visibility', ['public' => '<i class="fa-solid fa-earth-europe"></i> Pubblico', 'private' => '<i class="fa-solid fa-lock"></i> Solo io', 'draft' => '<i class="fa-regular fa-note-sticky"></i> Bozza'], ($post['visibility'] ?? 'public') === 'draft' ? 'draft' : ($isPrivate ? 'private' : 'public')); ?>
         <?php studioSwitch('in_feed', 'Mostra nel Feed', (bool) ($post['in_feed'] ?? 1)); ?>
         <label for="tl-when">Pubblica sui social dal</label>
         <input type="datetime-local" name="publish_at" id="tl-when" value="<?= e(localDateTimeInputValue($post['publish_at'], $profile)) ?>">

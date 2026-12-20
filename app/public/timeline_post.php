@@ -24,6 +24,11 @@ if (!$post) {
 $isOwner = !empty($_SESSION['user_id']) && (int) $_SESSION['user_id'] === (int) $post['user_id'];
 $isScheduledFuture = $post['publish_at'] && strtotime($post['publish_at']) > time();
 $isPreview = !$isOwner && previewTokenValid('pensiero', (int) $post['id'], $_GET['preview'] ?? null);
+// Bozza: mai visibile a chi non è il proprietario, nemmeno con il link di anteprima.
+if (!$isOwner && $post['visibility'] === 'draft') {
+    http_response_code(404);
+    exit('Contenuto non trovato.');
+}
 if (!$isOwner && !$isPreview && ($post['visibility'] === 'private' || $isScheduledFuture)) {
     http_response_code(404);
     exit('Contenuto non trovato.');
@@ -130,7 +135,7 @@ $anteprima = $post['testo'] ? textExcerpt($post['testo'], 150) : (!empty($post['
 <div class="container">
   <?= publicProfileHeader($artist, 'timeline') ?>
 
-  <?php if (($isOwner || $isPreview) && ($post['visibility'] === 'private' || $isScheduledFuture)): ?>
+  <?php if (($isOwner || $isPreview) && ($post['visibility'] === 'private' || $post['visibility'] === 'draft' || $isScheduledFuture)): ?>
     <div class="card" style="border:1px solid #dc3545;color:#dc3545;">Questo aggiornamento non è visibile al pubblico al momento (Solo io, o programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></div>
   <?php endif; ?>
 

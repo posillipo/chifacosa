@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        $visibility = ($_POST['visibility'] ?? 'public') === 'private' ? 'private' : 'public';
+        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? $_POST['visibility'] : 'public';
         $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
         // Interpretato nel fuso orario scelto dal profilo (Dashboard -> Profilo e anagrafica),
         // non in quello del server — vedi parseLocalDateTime() in functions.php.
@@ -200,7 +200,7 @@ $tlUrl = siteUrl('/' . $profile['slug'] . '/timeline');
         <div class="tlx-day"><span><?= e($label) ?></span></div>
         <?php foreach ($items as $p):
           $isScheduled = $p['publish_at'] && strtotime($p['publish_at']) > time();
-          $isPrivate = $p['visibility'] === 'private';
+          $isPrivate = $p['visibility'] !== 'public';
           $state = $isScheduled ? 'scheduled' : ($isPrivate ? 'private' : 'public');
           $extra = $tlExtra[(int) $p['id']] ?? 0;
           $img = $p['image_thumb_path'] ?: $p['image_path'];
@@ -213,7 +213,7 @@ $tlUrl = siteUrl('/' . $profile['slug'] . '/timeline');
           <div class="tlx-body">
             <div class="tlx-badges">
               <?php if ($isScheduled): ?><span class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato · <?= e(formatLocalDateTime($p['publish_at'], $profile)) ?></span>
-              <?php elseif ($isPrivate): ?><span class="stc-status stc-s-grey"><i class="fa-solid fa-lock"></i> Solo io</span>
+              <?php elseif (($p['visibility'] ?? '') === 'draft'): ?><span class="stc-status stc-s-grey"><i class="fa-regular fa-note-sticky"></i> Bozza</span><?php elseif ($isPrivate): ?><span class="stc-status stc-s-grey"><i class="fa-solid fa-lock"></i> Solo io</span>
               <?php else: ?><span class="stc-status stc-s-ok"><i class="fa-solid fa-circle-check"></i> Pubblicato</span><?php endif; ?>
               <?php if (!$isPrivate && !(int) ($p['in_feed'] ?? 1)): ?><span class="tlx-tag">Fuori dal Feed</span><?php endif; ?>
               <?php if (($p['source'] ?? 'dashboard') === 'api'): ?><span class="tlx-tag">API</span><?php endif; ?>

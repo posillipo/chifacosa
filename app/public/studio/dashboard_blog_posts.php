@@ -68,7 +68,7 @@ if ($categoryId > 0) {
     $sql .= ' AND EXISTS (SELECT 1 FROM blog_post_categories bpc WHERE bpc.post_id = blog_posts.id AND bpc.category_id = ?)';
     $params[] = $categoryId;
 }
-$sql .= ' ORDER BY published_at DESC';
+$sql .= ' ORDER BY (published_at IS NULL) DESC, published_at DESC';
 $stmt = getDB()->prepare($sql);
 $stmt->execute($params);
 $posts = $stmt->fetchAll();
@@ -126,7 +126,7 @@ $filtered = ($q !== '' || $categoryId > 0);
     <div class="tlx-empty"><i class="fa-regular fa-newspaper"></i><b><?= $filtered ? 'Nessun articolo trovato' : 'Non hai ancora scritto nessun articolo' ?></b><span><?= $filtered ? 'Prova con altre parole o azzera i filtri.' : 'Scrivi il primo: comparirà qui e nel Feed.' ?></span></div>
   <?php endif; ?>
   <?php foreach ($posts as $p):
-    $isScheduled = strtotime($p['published_at']) > time();
+    $isDraftP = empty($p['published_at']); $isScheduled = !$isDraftP && strtotime($p['published_at']) > time();
     $pCats = array_filter($categories, fn ($c) => in_array((int) $c['id'], $postCategoryIds[(int) $p['id']], true));
     $pubUrl = blogPostUrl($profile['slug'], $p);
     $share = json_encode(['t' => $p['title'], 'u' => siteUrl($pubUrl)], JSON_UNESCAPED_SLASHES | JSON_HEX_APOS | JSON_HEX_QUOT);
@@ -136,7 +136,7 @@ $filtered = ($q !== '' || $categoryId > 0);
       <div class="stc-body">
         <div class="stc-meta1">
           <span class="stc-type stc-violet">Articolo</span>
-          <?php if ($isScheduled): ?><span class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato · <?= e(formatLocalDateTime($p['published_at'], $profile)) ?></span>
+          <?php if ($isDraftP): ?><span class="stc-status"><i class="fa-regular fa-note-sticky"></i> Bozza</span><?php elseif ($isScheduled): ?><span class="stc-status stc-s-warn"><i class="fa-regular fa-clock"></i> Programmato · <?= e(formatLocalDateTime($p['published_at'], $profile)) ?></span>
           <?php else: ?><span class="stc-status stc-s-ok"><i class="fa-solid fa-circle-check"></i> Pubblicato</span><?php endif; ?>
         </div>
         <h3 class="stc-title"><a href="/dashboard_blog_edit.php?id=<?= (int) $p['id'] ?>"><?= e($p['title']) ?></a></h3>
@@ -163,7 +163,7 @@ $filtered = ($q !== '' || $categoryId > 0);
       </div>
       <?php $qc = isset($queueByPost[(int) $p['id']]) ? $queueByPost[(int) $p['id']] : null; $qcl = $qc ? ($queueLabels[$qc['status']] ?? [$qc['status']]) : null; ?>
       <div class="blx-cols">
-        <div class="blx-col"><span class="blx-col-l"><?= $isScheduled ? 'Programmato' : 'Pubblicato' ?></span><span class="blx-col-v"><?= e(formatLocalDateTime($p['published_at'], $profile)) ?></span></div>
+        <div class="blx-col"><span class="blx-col-l"><?= $isDraftP ? 'Bozza' : ($isScheduled ? 'Programmato' : 'Pubblicato') ?></span><span class="blx-col-v"><?= $isDraftP ? '—' : e(formatLocalDateTime($p['published_at'], $profile)) ?></span></div>
         <div class="blx-col"><span class="blx-col-l">Coda social</span><span class="blx-col-v"><?php if ($qc): ?><?= e($qcl[0]) ?><?= !empty($qc['scheduled_for']) ? ' · ' . e(formatLocalDateTime($qc['scheduled_for'], $profile)) : '' ?><?php else: ?><span class="blx-col-none">non in coda</span><?php endif; ?></span></div>
         <div class="blx-col"><span class="blx-col-l">Feed</span><span class="blx-col-v"><?= (int) ($p['in_feed'] ?? 1) ? 'Nel Feed' : '<span class="blx-col-warn">Fuori dal Feed</span>' ?></span></div>
         <div class="blx-col"><span class="blx-col-l">Autore</span><span class="blx-col-v"><?= !empty($p['created_by']) ? e($p['created_by']) : '<span class="blx-col-none">—</span>' ?></span></div>
