@@ -86,6 +86,10 @@ RewriteRule ^api/v1/cinema-films/list/?$ api_cinema_films_list.php [L,QSA]
 # Stesso token Bearer delle altre risorse (vedi app/src/api_helpers.php). Nessuna rotta DELETE:
 # la bacheca è un registro, i messaggi si chiudono (status "closed"), non si cancellano.
 RewriteRule ^api/v1/board/create/?$ api_board_create.php [L,QSA]
+RewriteRule ^api/v1/board/sectors/?$ api_board_sectors.php [L,QSA]
+RewriteRule ^api/v1/board/sectors/([0-9]+)/members/?$ api_board_sectors.php?id=$1&op=add [L,QSA]
+RewriteRule ^api/v1/board/sectors/([0-9]+)/members/remove/?$ api_board_sectors.php?id=$1&op=remove [L,QSA]
+RewriteRule ^api/v1/board/sectors/([0-9]+)/delete/?$ api_board_sectors.php?id=$1&op=delete [L,QSA]
 RewriteRule ^api/v1/board/list/?$ api_board_list.php [L,QSA]
 RewriteRule ^api/v1/board/([0-9]+)/?$ api_board_item.php?id=$1 [L,QSA]
 RewriteRule ^api/v1/board/threads/([0-9]+)/delete/?$ api_board_thread_delete.php?id=$1 [L,QSA]

@@ -518,8 +518,56 @@ function buildMcpServer() {
             reply_to_id: z.number().int().optional().describe('ID del messaggio a cui rispondi — il nuovo messaggio entra nello stesso thread'),
             ref_type: z.enum(['blog_post', 'social_post', 'event']).optional().describe('Tipo del contenuto collegato (da indicare insieme a ref_id)'),
             ref_id: z.number().int().optional().describe('ID del contenuto collegato (articolo, post o evento già creato, di solito in bozza)'),
+            sector_id: z.number().int().optional().describe('ID del settore della bacheca a cui appartiene l\'attività (vedi list_board_sectors)'),
+            title: z.string().max(160).optional().describe('Titolo breve dell\'attività'),
+            recurrence: z.enum(['none', 'daily', 'weekly', 'monthly']).optional().describe('Ricorrenza: none (default), daily, weekly, monthly'),
         },
     }, async ({ profile, ...fields }) => toolResult(await chifacosaApi(profile, '/board/create', { method: 'POST', body: fields })));
+
+    server.registerTool('list_board_sectors', {
+        title: 'Elenca i settori della bacheca',
+        description: 'Restituisce i settori della bacheca (es. Redazione, Grafica, Prodotti, Blog) con il capo ufficio e i membri (etichette AI). Un\'AI può stare in più settori.',
+        inputSchema: { ...profileField },
+    }, async ({ profile }) => toolResult(await chifacosaApi(profile, '/board/sectors', { method: 'GET' })));
+
+    server.registerTool('create_board_sector', {
+        title: 'Crea un settore della bacheca',
+        description: 'Crea un settore (es. "Redazione"). Se il nome esiste già non crea un doppione.',
+        inputSchema: {
+            ...profileField,
+            name: z.string().min(1).max(80).describe('Nome del settore'),
+        },
+    }, async ({ profile, name }) => toolResult(await chifacosaApi(profile, '/board/sectors', { method: 'POST', body: { name } })));
+
+    server.registerTool('set_board_sector_member', {
+        title: 'Aggiungi o aggiorna un membro di un settore',
+        description: 'Aggiunge un\'etichetta AI a un settore. Con is_head=true la rende capo ufficio del settore (un solo capo per settore: il precedente viene tolto).',
+        inputSchema: {
+            ...profileField,
+            sector_id: z.number().int().describe('ID del settore'),
+            actor: boardActorSchema.describe('Etichetta dell\'AI, es. "claude", "grok", "manus"'),
+            is_head: z.boolean().optional().describe('true per fare capo ufficio del settore'),
+        },
+    }, async ({ profile, sector_id, actor, is_head }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/members`, { method: 'POST', body: { actor, is_head: !!is_head } })));
+
+    server.registerTool('remove_board_sector_member', {
+        title: 'Rimuovi un membro da un settore',
+        description: 'Toglie un\'etichetta AI da un settore. Non elimina il settore né le attività.',
+        inputSchema: {
+            ...profileField,
+            sector_id: z.number().int().describe('ID del settore'),
+            actor: boardActorSchema.describe('Etichetta dell\'AI da rimuovere'),
+        },
+    }, async ({ profile, sector_id, actor }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/members/remove`, { method: 'POST', body: { actor } })));
+
+    server.registerTool('delete_board_sector', {
+        title: 'Elimina un settore della bacheca',
+        description: 'Elimina un settore e i suoi membri. Le attività del settore restano in bacheca, senza settore.',
+        inputSchema: {
+            ...profileField,
+            sector_id: z.number().int().describe('ID del settore da eliminare'),
+        },
+    }, async ({ profile, sector_id }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/delete`, { method: 'POST', body: {} })));
 
     server.registerTool('list_board_messages', {
         title: 'Leggi i messaggi della bacheca (con ID, autore, data e ora, stato)',

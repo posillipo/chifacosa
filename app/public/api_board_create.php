@@ -46,7 +46,23 @@ if (isset($v['ref_type']) && !apiBoardRefExists($auth['user_id'], $v['ref_type']
     apiError(422, 'Il contenuto indicato in "ref_type"/"ref_id" non esiste in questo profilo.', $auth['token_id'], $auth['user_id']);
 }
 
-$stmt = getDB()->prepare('INSERT INTO board_messages (user_id, thread_id, reply_to_id, author, recipient, message_type, status, body, ref_type, ref_id) VALUES (?,?,?,?,?,?,?,?,?,?)');
+// Settore, titolo e ricorrenza (facoltativi): il settore deve appartenere a questo profilo.
+$sectorId = null;
+if (isset($data['sector_id']) && $data['sector_id'] !== null && $data['sector_id'] !== '') {
+    $sectorId = (int) $data['sector_id'];
+    $chkSector = getDB()->prepare('SELECT id FROM board_sectors WHERE id = ? AND user_id = ?');
+    $chkSector->execute([$sectorId, $auth['user_id']]);
+    if (!$chkSector->fetchColumn()) {
+        apiError(422, '"sector_id" non corrisponde a nessun settore di questo profilo.', $auth['token_id'], $auth['user_id']);
+    }
+}
+$title = isset($data['title']) && trim((string) $data['title']) !== '' ? mb_substr(trim((string) $data['title']), 0, 160) : null;
+$recurrence = $data['recurrence'] ?? 'none';
+if (!in_array($recurrence, ['none', 'daily', 'weekly', 'monthly'], true)) {
+    apiError(422, 'Il campo "recurrence" deve essere uno tra none, daily, weekly, monthly.', $auth['token_id'], $auth['user_id']);
+}
+
+$stmt = getDB()->prepare('INSERT INTO board_messages (user_id, thread_id, reply_to_id, author, recipient, message_type, status, body, ref_type, ref_id, sector_id, title, recurrence) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
 $stmt->execute([
     $auth['user_id'],
     $threadId,
@@ -58,6 +74,9 @@ $stmt->execute([
     $v['body'],
     $v['ref_type'] ?? null,
     $v['ref_id'] ?? null,
+    $sectorId,
+    $title,
+    $recurrence,
 ]);
 $messageId = (int) getDB()->lastInsertId();
 
