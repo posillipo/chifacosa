@@ -38,8 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($name === '' || mb_strlen($name) > 80) {
             $error = 'Il nome del settore è obbligatorio (massimo 80 caratteri).';
         } else {
-            getDB()->prepare('INSERT IGNORE INTO board_sectors (user_id, name) VALUES (?, ?)')->execute([$profile['id'], $name]);
+            $desc = mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 2000) ?: null;
+            getDB()->prepare('INSERT IGNORE INTO board_sectors (user_id, name, description) VALUES (?, ?, ?)')->execute([$profile['id'], $name, $desc]);
         }
+    }
+    if ($action === 'update_sector_description') {
+        $sid = (int) ($_POST['sector_id'] ?? 0);
+        $desc = mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 2000) ?: null;
+        getDB()->prepare('UPDATE board_sectors SET description = ? WHERE id = ? AND user_id = ?')->execute([$desc, $sid, $profile['id']]);
     }
     if ($action === 'add_member') {
         $sid = (int) ($_POST['sector_id'] ?? 0);
@@ -107,7 +113,7 @@ $stmt->execute([$profile['id']]);
 $rows = $stmt->fetchAll();
 
 // Settori con capo ufficio e membri. Il filtro ?settore=ID mostra solo le attività di quel settore.
-$sectorStmt = getDB()->prepare('SELECT id, name FROM board_sectors WHERE user_id = ? ORDER BY name');
+$sectorStmt = getDB()->prepare('SELECT id, name, description FROM board_sectors WHERE user_id = ? ORDER BY name');
 $sectorStmt->execute([$profile['id']]);
 $sectors = $sectorStmt->fetchAll();
 $membersBySector = [];
@@ -173,11 +179,19 @@ include __DIR__ . '/_dash_header.php';
     <?php endforeach; ?>
   </nav>
 
+  <?php if ($sectorFilter > 0 && isset($sectorNames[$sectorFilter])): $regola = null; foreach ($sectors as $sec) { if ((int) $sec['id'] === $sectorFilter) { $regola = $sec['description']; } } ?>
+    <div class="card board-rule">
+      <strong>Regola del settore: <?= e($sectorNames[$sectorFilter]) ?></strong>
+      <p><?= $regola ? nl2br(e($regola)) : '<span class="muted">Nessuna regola impostata.</span>' ?></p>
+    </div>
+  <?php endif; ?>
+
   <div class="card board-sector-admin">
     <form method="post" class="board-inline-form">
       <?= csrfField() ?>
       <input type="hidden" name="action" value="create_sector">
       <input type="text" name="name" maxlength="80" placeholder="Nuovo settore (es. Redazione)" required>
+      <textarea name="description" rows="2" maxlength="2000" placeholder="Regola generale del settore (seguita da tutti i membri)"></textarea>
       <button type="submit">Crea settore</button>
     </form>
     <?php if ($sectors): ?>
@@ -200,6 +214,16 @@ include __DIR__ . '/_dash_header.php';
         </li>
       <?php endforeach; ?>
     </ul>
+    <?php foreach ($sectors as $sec): ?>
+      <form method="post" class="board-inline-form">
+        <?= csrfField() ?>
+        <input type="hidden" name="action" value="update_sector_description">
+        <input type="hidden" name="sector_id" value="<?= (int) $sec['id'] ?>">
+        <label><strong><?= e($sec['name']) ?></strong> — regola</label>
+        <textarea name="description" rows="2" maxlength="2000" placeholder="Regola generale del settore"><?= e($sec['description'] ?? '') ?></textarea>
+        <button type="submit">Salva regola</button>
+      </form>
+    <?php endforeach; ?>
     <?php endif; ?>
   </div>
 

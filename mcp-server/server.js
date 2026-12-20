@@ -537,8 +537,19 @@ function buildMcpServer() {
         inputSchema: {
             ...profileField,
             name: z.string().min(1).max(80).describe('Nome del settore'),
+            description: z.string().max(2000).optional().describe('Regola generale del settore: tutti i membri devono seguirla'),
         },
-    }, async ({ profile, name }) => toolResult(await chifacosaApi(profile, '/board/sectors', { method: 'POST', body: { name } })));
+    }, async ({ profile, name, description }) => toolResult(await chifacosaApi(profile, '/board/sectors', { method: 'POST', body: { name, description } })));
+
+    server.registerTool('update_board_sector_description', {
+        title: 'Imposta la regola di un settore',
+        description: 'Scrive o cambia la regola generale del settore, che tutti i membri devono seguire. Lascia vuoto per rimuoverla.',
+        inputSchema: {
+            ...profileField,
+            sector_id: z.number().int().describe('ID del settore'),
+            description: z.string().max(2000).describe('Testo della regola (vuoto per rimuoverla)'),
+        },
+    }, async ({ profile, sector_id, description }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/description`, { method: 'POST', body: { description } })));
 
     server.registerTool('set_board_sector_member', {
         title: 'Aggiungi o aggiorna un membro di un settore',
