@@ -552,14 +552,15 @@ function buildMcpServer() {
     }, async ({ profile, sector_id, description }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/description`, { method: 'POST', body: { description } })));
 
     server.registerTool('set_board_sector_project', {
-        title: 'Associa un progetto marketing a un settore',
-        description: 'Collega un progetto marketing attivo al settore (l\'ufficio ne cura la gestione). Usa marketing_project_id 0 per rimuovere l\'associazione.',
+        title: 'Associa o rimuovi un progetto marketing di un settore',
+        description: 'Associa un progetto marketing attivo al settore: un settore può averne più d\'uno. Con remove=true toglie l\'associazione.',
         inputSchema: {
             ...profileField,
             sector_id: z.number().int().describe('ID del settore'),
-            marketing_project_id: z.number().int().min(0).describe('ID del progetto marketing (0 = nessuno)'),
+            marketing_project_id: z.number().int().min(1).describe('ID del progetto marketing da associare o rimuovere'),
+            remove: z.boolean().optional().describe('true per togliere il progetto dal settore (default: associa)'),
         },
-    }, async ({ profile, sector_id, marketing_project_id }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/project`, { method: 'POST', body: { marketing_project_id } })));
+    }, async ({ profile, sector_id, marketing_project_id, remove }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/project`, { method: 'POST', body: { marketing_project_id, remove: !!remove } })));
 
     server.registerTool('set_board_sector_member', {
         title: 'Aggiungi o aggiorna un membro di un settore',

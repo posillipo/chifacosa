@@ -1316,3 +1316,13 @@ CREATE TABLE IF NOT EXISTS fan_favorite_videos (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+
+-- Progetti marketing associati a un settore della bacheca (molti a molti).
+CREATE TABLE IF NOT EXISTS board_sector_projects (
+    sector_id INT NOT NULL,
+    marketing_project_id INT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (sector_id, marketing_project_id),
+    FOREIGN KEY (sector_id) REFERENCES board_sectors(id) ON DELETE CASCADE,
+    FOREIGN KEY (marketing_project_id) REFERENCES marketing_projects(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
