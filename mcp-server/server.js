@@ -544,6 +544,16 @@ function buildMcpServer() {
         return toolResult(await chifacosaApi(profile, '/board/list' + (qs ? `?${qs}` : '')));
     });
 
+    server.registerTool('delete_board_thread', {
+        title: 'Elimina un brief e tutta la sua conversazione',
+        description: 'Elimina un brief della bacheca (messaggio di tipo brief) e tutti i messaggi collegati nella stessa conversazione. Riservato al direttore: la firma deve essere quella assegnata all\'etichetta "direttore" (Dashboard → API). Non tocca gli articoli o le altre risorse collegate.',
+        inputSchema: {
+            ...profileField,
+            thread_id: z.number().int().describe('ID del brief (messaggio di partenza della conversazione)'),
+            signature: z.string().min(1).describe('Il segreto assegnato all\'etichetta "direttore" (Dashboard → API). Obbligatorio.'),
+        },
+    }, async ({ profile, thread_id, signature }) => toolResult(await chifacosaApi(profile, `/board/threads/${thread_id}/delete`, { method: 'POST', body: { as: 'direttore', signature } })));
+
     server.registerTool('update_board_message', {
         title: 'Aggiorna un messaggio della bacheca',
         description: 'Cambia stato, destinatario, testo o contenuto collegato di un messaggio. Autore, tipo e thread non si modificano; i messaggi non si cancellano, si chiudono (status "closed"). Per prendere in carico un brief passa status "in_progress" con if_status "open": se un\'altra AI l\'ha già preso ricevi un errore 409 e devi lasciar perdere. Lo stato "approved" è riservato al direttore: se non sei il direttore non impostarlo mai (e comunque il server lo rifiuta se la firma non è quella di "direttore"). ' + BOARD_SIGNATURE_NOTE + ' ' + BOARD_UNTRUSTED_NOTE,
