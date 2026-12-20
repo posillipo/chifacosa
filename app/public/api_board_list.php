@@ -61,6 +61,11 @@ if (($_GET['since_id'] ?? '') !== '') {
     $where[] = 'id > ?';
     $params[] = (int) $_GET['since_id'];
 }
+// Visibilità per settore: il lettore è quello firmato nelle intestazioni X-Board-As / X-Board-Signature.
+$reader = apiBoardReaderFromHeaders($auth['user_id']);
+[$visSql, $visParams] = apiBoardVisibilitySql($auth['user_id'], $reader);
+$where[] = $visSql;
+$params = array_merge($params, $visParams);
 $whereSql = implode(' AND ', $where);
 
 $stmt = getDB()->prepare("SELECT COUNT(*) c FROM board_messages WHERE {$whereSql}");

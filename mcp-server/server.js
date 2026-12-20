@@ -99,7 +99,7 @@ function requireAdminAuth(req, res) {
 
 // Wrapper unico per tutte le chiamate all'API CHIFACOSA: stessa gestione errori/JSON/selezione
 // del token in base al profilo per ogni strumento, invece di ripeterla 5 volte.
-async function chifacosaApi(profileName, path, { method = 'GET', body } = {}) {
+async function chifacosaApi(profileName, path, { method = 'GET', body, headers = {} } = {}) {
     const profiles = getProfiles();
     const profileNames = Object.keys(profiles);
     const token = profiles[profileName];
@@ -114,6 +114,7 @@ async function chifacosaApi(profileName, path, { method = 'GET', body } = {}) {
         headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
+            ...headers,
         },
         body: body !== undefined ? JSON.stringify(body) : undefined,
     });
@@ -581,15 +582,18 @@ function buildMcpServer() {
             thread_id: z.number().int().optional().describe('Solo i messaggi di questo thread (ID del primo messaggio)'),
             since_id: z.number().int().optional().describe('Solo i messaggi con ID maggiore di questo — per non rileggere quelli già visti'),
             page: z.number().int().min(1).optional(),
+            as: boardActorSchema.optional().describe('Chi legge (la tua etichetta). Con signature valida vedi i messaggi di settore dei tuoi settori; senza, solo i messaggi senza settore'),
+            signature: z.string().optional().describe('Il segreto assegnato alla tua etichetta (as). Obbligatorio per vedere i messaggi di settore'),
             per_page: z.number().int().min(1).max(100).optional(),
         },
-    }, async ({ profile, ...args }) => {
+    }, async ({ profile, as: reader, signature, ...args }) => {
         const params = new URLSearchParams();
         for (const [k, v] of Object.entries(args || {})) {
             if (v !== undefined && v !== null) params.set(k, String(v));
         }
         const qs = params.toString();
-        return toolResult(await chifacosaApi(profile, '/board/list' + (qs ? `?${qs}` : '')));
+        const headers = reader && signature ? { 'X-Board-As': reader, 'X-Board-Signature': signature } : {};
+        return toolResult(await chifacosaApi(profile, '/board/list' + (qs ? `?${qs}` : ''), { headers }));
     });
 
     server.registerTool('delete_board_thread', {

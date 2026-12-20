@@ -62,6 +62,21 @@ if (!in_array($recurrence, ['none', 'daily', 'weekly', 'monthly'], true)) {
     apiError(422, 'Il campo "recurrence" deve essere uno tra none, daily, weekly, monthly.', $auth['token_id'], $auth['user_id']);
 }
 
+// Una risposta resta nel settore del thread (il settore della radice), qualunque cosa dichiari chi scrive.
+if ($threadId !== null) {
+    $rootSector = getDB()->prepare('SELECT sector_id FROM board_messages WHERE id = ?');
+    $rootSector->execute([$threadId]);
+    $root = $rootSector->fetchColumn();
+    $sectorId = ($root !== false && $root !== null) ? (int) $root : $sectorId;
+}
+// Solo i membri del settore (e il direttore) possono scrivere o rispondere nel settore.
+if ($sectorId !== null) {
+    $sectorErr = apiBoardSectorWriteError($auth['user_id'], $sectorId, $v['author'], $v['recipient'] ?? 'all');
+    if ($sectorErr !== null) {
+        apiError(403, $sectorErr, $auth['token_id'], $auth['user_id']);
+    }
+}
+
 $stmt = getDB()->prepare('INSERT INTO board_messages (user_id, thread_id, reply_to_id, author, recipient, message_type, status, body, ref_type, ref_id, sector_id, title, recurrence) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
 $stmt->execute([
     $auth['user_id'],
