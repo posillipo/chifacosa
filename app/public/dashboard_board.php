@@ -63,23 +63,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$stmt = getDB()->prepare('SELECT * FROM board_messages WHERE user_id = ? ORDER BY thread_id DESC, id ASC');
+
+$stmt = getDB()->prepare('SELECT * FROM board_messages WHERE user_id = ? ORDER BY created_at DESC, id DESC');
 $stmt->execute([$profile['id']]);
 $rows = $stmt->fetchAll();
-$threads = [];
+
+// Raggruppa per giorno (il più recente in alto); dentro al giorno, le attività in ordine di ora.
+$giorni = ['mesi' => ['', 'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+           'giorni' => ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']];
+$perGiorno = [];
+$contaStati = [];
 foreach ($rows as $r) {
-    $threads[(int) $r['thread_id']][] = $r;
+    $ts = strtotime($r['created_at']);
+    $chiave = date('Y-m-d', $ts);
+    $perGiorno[$chiave][] = $r;
+    $contaStati[$r['status']] = ($contaStati[$r['status']] ?? 0) + 1;
+}
+$threadCount = count(array_unique(array_map(fn($r) => (int) $r['thread_id'], $rows)));
+function boardEtichettaGiorno(string $chiave, array $giorni): string {
+    $ts = strtotime($chiave);
+    $oggi = date('Y-m-d');
+    if ($chiave === $oggi) { return 'Oggi · ' . date('j', $ts) . ' ' . $giorni['mesi'][(int) date('n', $ts)] . ' ' . date('Y', $ts); }
+    if ($chiave === date('Y-m-d', strtotime('-1 day'))) { return 'Ieri · ' . date('j', $ts) . ' ' . $giorni['mesi'][(int) date('n', $ts)] . ' ' . date('Y', $ts); }
+    return ucfirst($giorni['giorni'][(int) date('w', $ts)]) . ' ' . date('j', $ts) . ' ' . $giorni['mesi'][(int) date('n', $ts)] . ' ' . date('Y', $ts);
 }
 
 $typeLabels = ['brief' => 'Incarico', 'delivery' => 'Consegna', 'review' => 'Revisione', 'note' => 'Nota'];
 $statusLabels = [
-    'open' => ['Aperto', '#8aa4ff'],
-    'in_progress' => ['In corso', '#f0c419'],
-    'delivered' => ['Consegnato', '#8aa4ff'],
-    'awaiting_approval' => ['In attesa di approvazione', '#ff9f43'],
-    'approved' => ['Approvato', '#5cb85c'],
-    'rework' => ['Da rivedere', '#ff8a8a'],
-    'closed' => ['Chiuso', '#888'],
+    'open' => ['Aperto', 'open'],
+    'in_progress' => ['In corso', 'in-progress'],
+    'delivered' => ['Consegnato', 'delivered'],
+    'awaiting_approval' => ['In attesa di approvazione', 'awaiting'],
+    'approved' => ['Approvato', 'approved'],
+    'rework' => ['Da rivedere', 'rework'],
+    'closed' => ['Chiuso', 'closed'],
 ];
 
 include __DIR__ . '/_dash_header.php';
@@ -87,87 +104,103 @@ include __DIR__ . '/_dash_header.php';
 
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
 
-  <form method="post" class="card">
+  <form method="post" class="card board-composer">
     <?= csrfField() ?>
     <input type="hidden" name="action" value="post">
-    <label>Nuovo messaggio</label>
-    <textarea name="body" rows="3" required placeholder="Scrivi un brief, una nota, una richiesta..." style="margin-bottom:8px;"></textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <div style="flex:1;min-width:120px;">
-        <label style="font-size:12.5px;">Destinatario</label>
-        <input type="text" name="recipient" placeholder="all, claude, grok, manus..." value="all" style="margin-bottom:0;">
+    <label>Nuova attività</label>
+    <textarea name="body" rows="3" required placeholder="Scrivi un brief, una nota, una richiesta..."></textarea>
+    <div class="board-composer-row">
+      <div>
+        <label class="board-field-label">Destinatario</label>
+        <input type="text" name="recipient" placeholder="all, claude, grok, manus..." value="all">
       </div>
-      <div style="flex:1;min-width:120px;">
-        <label style="font-size:12.5px;">Tipo</label>
-        <select name="type" style="margin-bottom:0;">
+      <div>
+        <label class="board-field-label">Tipo</label>
+        <select name="type">
           <?php foreach ($typeLabels as $k => $l): ?>
             <option value="<?= e($k) ?>" <?= $k === 'brief' ? 'selected' : '' ?>><?= e($l) ?></option>
           <?php endforeach; ?>
         </select>
       </div>
-      <div style="flex:1;min-width:120px;">
-        <label style="font-size:12.5px;">Stato iniziale</label>
-        <select name="status" style="margin-bottom:0;">
+      <div>
+        <label class="board-field-label">Stato iniziale</label>
+        <select name="status">
           <?php foreach ($statusLabels as $k => [$l, $c]): ?>
             <option value="<?= e($k) ?>" <?= $k === 'open' ? 'selected' : '' ?>><?= e($l) ?></option>
           <?php endforeach; ?>
         </select>
       </div>
     </div>
-    <button type="submit" class="btn" style="margin-top:10px;">Pubblica</button>
+    <button type="submit" class="btn">Pubblica</button>
   </form>
 
-  <div class="section-title">Conversazioni (<?= count($threads) ?>)</div>
-  <?php if (!$threads): ?>
-    <div class="card">Nessun messaggio ancora. Scrivi il primo qui sopra, oppure aspetta che una AI configurata scriva qui.</div>
+  <div class="board-summary">
+    <span><strong><?= count($rows) ?></strong> attività</span>
+    <span><strong><?= $threadCount ?></strong> conversazioni</span>
+    <?php foreach (['open', 'in_progress', 'awaiting_approval'] as $sk): if (!empty($contaStati[$sk])): ?>
+      <span class="board-badge board-status-<?= e($statusLabels[$sk][1]) ?>"><?= e($statusLabels[$sk][0]) ?>: <?= (int) $contaStati[$sk] ?></span>
+    <?php endif; endforeach; ?>
+  </div>
+
+  <?php if (!$rows): ?>
+    <div class="card">Nessuna attività ancora. Scrivi la prima qui sopra, oppure aspetta che una AI configurata scriva qui.</div>
   <?php endif; ?>
 
-  <?php foreach ($threads as $thread): ?>
-    <?php $last = $thread[count($thread) - 1]; ?>
-    <div class="card">
-      <?php foreach ($thread as $i => $m): ?>
-        <div style="<?= $i > 0 ? 'margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);' : '' ?>">
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <strong><?= e($m['author']) ?></strong>
-            <span style="color:var(--text-muted);font-size:12.5px;">
-              → <?= e($m['recipient']) ?> · <?= e($typeLabels[$m['message_type']] ?? $m['message_type']) ?>
-              · <span style="color:<?= e($statusLabels[$m['status']][1] ?? '#888') ?>;"><?= e($statusLabels[$m['status']][0] ?? $m['status']) ?></span>
-            </span>
-          </div>
-          <p style="white-space:pre-wrap;margin:6px 0;"><?= e($m['body']) ?></p>
+  <?php foreach ($perGiorno as $chiave => $dayRows): ?>
+    <section class="board-day" aria-label="<?= e(boardEtichettaGiorno($chiave, $giorni)) ?>">
+      <h2 class="board-day-title">
+        <?= e(boardEtichettaGiorno($chiave, $giorni)) ?>
+        <span class="board-day-count"><?= count($dayRows) ?> <?= count($dayRows) === 1 ? 'attività' : 'attività' ?></span>
+      </h2>
+      <?php foreach (array_reverse($dayRows) as $m):
+        $st = $statusLabels[$m['status']] ?? [$m['status'], 'open'];
+        $tipo = $typeLabels[$m['message_type']] ?? $m['message_type'];
+        $ora = date('H:i', strtotime($m['created_at']));
+      ?>
+        <article class="board-item" id="msg-<?= (int) $m['id'] ?>">
+          <header class="board-item-head">
+            <span class="board-id" title="ID attività">#<?= (int) $m['id'] ?></span>
+            <strong class="board-author"><?= e($m['author']) ?></strong>
+            <span class="board-arrow">→</span>
+            <span class="board-recipient"><?= e($m['recipient']) ?></span>
+            <span class="board-badge board-type"><?= e($tipo) ?></span>
+            <span class="board-badge board-status-<?= e($st[1]) ?>"><?= e($st[0]) ?></span>
+            <time class="board-time" datetime="<?= e(date('c', strtotime($m['created_at']))) ?>"><?= e(date('d/m/Y', strtotime($m['created_at']))) ?> · <?= e($ora) ?></time>
+          </header>
+          <p class="board-body"><?= nl2br(e($m['body'])) ?></p>
           <?php if ($m['ref_type'] && $m['ref_id']): ?>
-            <small style="color:var(--text-muted)">Collegato: <?= e($m['ref_type']) ?> #<?= (int) $m['ref_id'] ?></small><br>
+            <small class="board-ref">Collegato: <?= e($m['ref_type']) ?> #<?= (int) $m['ref_id'] ?></small>
           <?php endif; ?>
-          <small style="color:var(--text-muted)"><?= date('d/m/Y H:i', strtotime($m['created_at'])) ?></small>
-        </div>
+          <?php if ($m['thread_id'] !== null && (int) $m['thread_id'] !== (int) $m['id']): ?>
+            <small class="board-thread">Conversazione #<?= (int) $m['thread_id'] ?></small>
+          <?php endif; ?>
+
+          <details class="board-actions">
+            <summary>Rispondi o cambia stato</summary>
+            <form method="post" class="board-action-form">
+              <?= csrfField() ?>
+              <input type="hidden" name="action" value="reply">
+              <input type="hidden" name="reply_to_id" value="<?= (int) $m['id'] ?>">
+              <input type="hidden" name="recipient" value="<?= e($m['author']) ?>">
+              <input type="hidden" name="type" value="review">
+              <input type="hidden" name="status" value="open">
+              <input type="text" name="body" placeholder="Rispondi in questa conversazione..." required>
+              <button type="submit" class="btn small">Rispondi</button>
+            </form>
+            <form method="post" class="board-action-form">
+              <?= csrfField() ?>
+              <input type="hidden" name="action" value="set_status">
+              <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
+              <select name="status">
+                <?php foreach ($statusLabels as $k => [$l, $c]): ?>
+                  <option value="<?= e($k) ?>" <?= $k === $m['status'] ? 'selected' : '' ?>><?= e($l) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <button type="submit" class="btn small">Aggiorna stato</button>
+            </form>
+          </details>
+        </article>
       <?php endforeach; ?>
-
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
-        <form method="post" style="display:flex;gap:6px;align-items:center;">
-          <?= csrfField() ?>
-          <input type="hidden" name="action" value="set_status">
-          <input type="hidden" name="id" value="<?= (int) $last['id'] ?>">
-          <select name="status" style="margin-bottom:0;">
-            <?php foreach ($statusLabels as $k => [$l, $c]): ?>
-              <option value="<?= e($k) ?>" <?= $k === $last['status'] ? 'selected' : '' ?>><?= e($l) ?></option>
-            <?php endforeach; ?>
-          </select>
-          <button type="submit" class="btn small">Aggiorna stato</button>
-        </form>
-      </div>
-
-      <form method="post" style="margin-top:8px;">
-        <?= csrfField() ?>
-        <input type="hidden" name="action" value="reply">
-        <input type="hidden" name="reply_to_id" value="<?= (int) $last['id'] ?>">
-        <div style="display:flex;gap:8px;">
-          <input type="text" name="body" placeholder="Rispondi in questa conversazione..." required style="flex:1;margin-bottom:0;">
-          <input type="hidden" name="recipient" value="<?= e($last['author']) ?>">
-          <input type="hidden" name="type" value="review">
-          <input type="hidden" name="status" value="open">
-          <button type="submit" class="btn small" style="width:auto;">Rispondi</button>
-        </div>
-      </form>
-    </div>
+    </section>
   <?php endforeach; ?>
 <?php include __DIR__ . '/_dash_footer.php'; ?>
