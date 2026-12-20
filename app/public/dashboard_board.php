@@ -186,7 +186,8 @@ include __DIR__ . '/_dash_header.php';
     </div>
   <?php endif; ?>
 
-  <div class="card board-sector-admin">
+  <details class="card board-sector-admin">
+    <summary class="board-fold">Settori, membri e regole</summary>
     <form method="post" class="board-inline-form">
       <?= csrfField() ?>
       <input type="hidden" name="action" value="create_sector">
@@ -225,9 +226,11 @@ include __DIR__ . '/_dash_header.php';
       </form>
     <?php endforeach; ?>
     <?php endif; ?>
-  </div>
+  </details>
 
-  <form method="post" class="card board-composer">
+  <details class="card board-composer-wrap">
+  <summary class="board-fold">+ Nuova attività</summary>
+  <form method="post" class="board-composer">
     <?= csrfField() ?>
     <input type="hidden" name="action" value="post">
     <label>Nuova attività</label>
@@ -270,6 +273,7 @@ include __DIR__ . '/_dash_header.php';
     </div>
     <button type="submit" class="btn">Pubblica</button>
   </form>
+  </details>
 
   <div class="bd2" id="bd2">
     <div class="bd2-counters">
