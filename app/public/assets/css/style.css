@@ -3635,3 +3635,8 @@ body.hardrock-page {
 .bd-btn { display: inline-block; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); font-size: 13px; text-decoration: none; color: inherit; }
 .bd-btn.primary { background: #1f2937; border-color: #1f2937; color: #fff; }
 @media (max-width: 899px) { .bd-cols { flex-direction: column; overflow-x: visible; } .bd-col { max-width: none; flex: none; } .bd-time { margin-left: 0; width: 100%; } }
+.bd-older { margin-top: 18px; }
+.bd-older > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; padding: 8px 0; }
+.bd-older > .bd-cols { margin-top: 8px; }
+.bd-card details.bd-more + details.bd-more { margin-top: 2px; }
+.bd-card { gap: 4px; padding: 12px 14px; }

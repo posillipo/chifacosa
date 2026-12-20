@@ -125,7 +125,6 @@ foreach ($rows as $r) {
     $perGiorno[$chiave][] = $r;
 }
 krsort($perGiorno);
-$perGiorno = array_slice($perGiorno, 0, 7, true);
 
 include __DIR__ . '/_dash_header.php';
 ?>
@@ -181,8 +180,10 @@ include __DIR__ . '/_dash_header.php';
     <div class="card" style="color:var(--text-muted);">Nessuna attività in questa sezione.</div>
   <?php endif; ?>
 
+  <?php $totVecchi = 0; $idx = 0; foreach ($perGiorno as $k2 => $d2) { if ($idx++ >= 2) { $totVecchi += count($d2); } } ?>
   <div class="bd-cols">
-    <?php foreach ($perGiorno as $chiave => $dayRows): ?>
+    <?php $idx = 0; foreach ($perGiorno as $chiave => $dayRows): ?>
+      <?php if ($idx === 2): ?></div><details class="bd-older"><summary>Giorni precedenti · <?= (int) $totVecchi ?> attività</summary><div class="bd-cols"><?php endif; $idx++; ?>
       <section class="bd-col">
         <h2 class="bd-col-head"><?= e(boardEtichettaGiornoRoma($chiave, $giorniIt)) ?> <span><?= count($dayRows) ?></span></h2>
         <?php foreach ($dayRows as $m):
@@ -201,12 +202,7 @@ include __DIR__ . '/_dash_header.php';
             <span class="bd-time"><?= e(formatLocalDateTime($m['created_at'], $profile, 'H:i')) ?> · <?= e($st[0]) ?></span>
           </div>
           <div class="bd-ttl"><?= e(mb_substr($titolo !== '' ? $titolo : '(senza testo)', 0, 160)) ?></div>
-          <?php if ($corto): ?>
-            <div class="bd-body"><?= e(mb_substr($testo, 0, 240)) ?>…</div>
-            <details class="bd-more"><summary>Mostra il testo completo</summary><div class="bd-body bd-full"><?= nl2br(e($testo)) ?></div></details>
-          <?php else: ?>
-            <div class="bd-body bd-full"><?= nl2br(e($testo)) ?></div>
-          <?php endif; ?>
+          <details class="bd-more"><summary>Testo</summary><div class="bd-body bd-full"><?= nl2br(e($testo)) ?></div></details>
 
           <div class="bd-actions">
             <?php if ($tipo === 'brief'): ?>
@@ -246,5 +242,5 @@ include __DIR__ . '/_dash_header.php';
         <?php endforeach; ?>
       </section>
     <?php endforeach; ?>
-  </div>
+    <?php if ($idx > 2): ?></div></details><?php else: ?></div><?php endif; ?>
 <?php include __DIR__ . '/_dash_footer.php'; ?>
