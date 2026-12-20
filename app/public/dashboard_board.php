@@ -183,6 +183,14 @@ include __DIR__ . '/_dash_header.php';
     <div class="card board-rule">
       <strong>Regola del settore: <?= e($sectorNames[$sectorFilter]) ?></strong>
       <p><?= $regola ? nl2br(e($regola)) : '<span class="muted">Nessuna regola impostata.</span>' ?></p>
+      <div class="board-rule-members">
+        <strong>Dipendenti del settore:</strong>
+        <?php $mem = $membersBySector[$sectorFilter] ?? []; ?>
+        <?php if (!$mem): ?><span class="muted">nessun dipendente assegnato</span><?php endif; ?>
+        <?php foreach ($mem as $m): ?>
+          <span class="board-member<?= $m['is_head'] ? ' head' : '' ?>"><?= e($m['actor']) ?><?= $m['is_head'] ? ' (capo ufficio)' : '' ?></span>
+        <?php endforeach; ?>
+      </div>
     </div>
   <?php endif; ?>
 
