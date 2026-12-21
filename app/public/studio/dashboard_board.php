@@ -285,7 +285,7 @@ include __DIR__ . '/../_dash_header.php';
           <?php if ($countAttention): ?><span class="bd3-pill warn"><?= (int) $countAttention ?> da approvare</span><?php endif; ?></p>
       </div>
       <div class="bd3-headactions">
-        <a class="bd3-iconbtn<?= $gestione ? ' on' : '' ?>" href="?gestione=1" title="Impostazioni settori" aria-label="Impostazioni settori">⚙</a>
+        <a class="bd3-iconbtn<?= $gestione ? ' on' : '' ?>" href="?gestione=1<?= $sectorFilter > 0 ? '&amp;settore=' . $sectorFilter . '#sec-' . $sectorFilter : '' ?>" title="<?= $sectorFilter > 0 ? 'Impostazioni di ' . e($sectorNames[$sectorFilter] ?? 'settore') : 'Impostazioni settori' ?>" aria-label="Impostazioni settori">⚙</a>
       </div>
       <details class="bd3-new">
         <summary class="bd3-btn primary">+ Nuova attività</summary>
@@ -356,7 +356,7 @@ include __DIR__ . '/../_dash_header.php';
             </form>
 
             <?php foreach ($sectors as $sec): $sid = (int) $sec['id']; $mem = $membersBySector[$sid] ?? []; $projs = $sectorProjects[$sid] ?? []; $assocIds = array_map(fn($x) => (int) $x['id'], $projs); $dispP = array_filter($marketingProjects, fn($mp) => !in_array((int) $mp['id'], $assocIds, true)); ?>
-            <article class="bd3-card bd3-sec-card">
+            <article class="bd3-card bd3-sec-card<?= $sectorFilter === $sid ? ' hl' : '' ?>" id="sec-<?= $sid ?>">
               <header class="bd3-sec-card-head">
                 <h3><?= e($sec['name']) ?></h3>
                 <span class="bd3-n"><?= (int) ($countBySector[$sid] ?? 0) ?> attività</span>
