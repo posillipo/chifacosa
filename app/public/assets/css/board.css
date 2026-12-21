@@ -105,3 +105,31 @@
   .bd3-layout{grid-template-columns:1fr}
   .bd3-side{position:static}
 }
+
+/* Gestione settori (vista dedicata nella colonna centrale) */
+.bd3-manage{display:block;margin-top:12px;padding:8px 10px;border-radius:9px;color:var(--bd-accent);font-weight:700;text-decoration:none;border-top:1px solid var(--bd-line)}
+.bd3-manage.on,.bd3-manage:hover{background:var(--bd-accent-soft)}
+.bd3-manage-view h2{font-size:1.2rem;margin-bottom:2px}
+.bd3-card{background:var(--bd-card);border:1px solid var(--bd-line);border-radius:12px;padding:14px;margin-bottom:14px}
+.bd3-card h3{margin:0 0 8px}
+.bd3-card label{display:block;margin:6px 0;color:var(--bd-muted);font-size:.85rem}
+.bd3-card textarea,.bd3-card input[type=text],.bd3-card select{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--bd-line);background:var(--bd-page);color:var(--bd-ink);box-sizing:border-box}
+.bd3-newsec textarea{width:100%}
+.bd3-sec-card-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd-line);padding-bottom:8px;margin-bottom:10px}
+.bd3-sec-card-head h3{font-size:1.05rem;margin:0;color:var(--bd-accent)}
+.bd3-sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bd3-sec-card h4{font-size:.85rem;margin:0 0 6px;color:var(--bd-muted);text-transform:uppercase;letter-spacing:.03em}
+.bd3-people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.bd3-person{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:999px;background:var(--bd-open-soft);color:var(--bd-open);font-size:.85rem}
+.bd3-person.head{background:var(--bd-ok-soft);color:var(--bd-ok);font-weight:700}
+.bd3-person.proj{background:var(--bd-accent-soft);color:var(--bd-accent);font-weight:600}
+.bd3-person form{margin:0}
+.bd3-x{border:0;background:transparent;color:inherit;font-size:1.05rem;line-height:1;padding:0 4px;cursor:pointer;opacity:.7}
+.bd3-x:hover{opacity:1;color:var(--bd-danger)}
+.bd3-inline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bd3-inline input[type=text],.bd3-inline select{flex:1 1 150px}
+.bd3-check{display:inline-flex!important;align-items:center;gap:4px;margin:0!important}
+.bd3-rule-edit{margin-top:12px;border-top:1px solid var(--bd-line);padding-top:10px}
+.bd3-rule-edit textarea{width:100%;line-height:1.5}
+.bd3-rule-edit h4{margin:0 0 4px}
+@media (max-width:860px){.bd3-sec-grid{grid-template-columns:1fr}}
