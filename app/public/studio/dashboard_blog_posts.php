@@ -164,6 +164,7 @@ $filtered = ($q !== '' || $categoryId > 0);
       <?php $qc = isset($queueByPost[(int) $p['id']]) ? $queueByPost[(int) $p['id']] : null; $qcl = $qc ? ($queueLabels[$qc['status']] ?? [$qc['status']]) : null; ?>
       <div class="blx-cols">
         <div class="blx-col"><span class="blx-col-l"><?= $isDraftP ? 'Bozza' : ($isScheduled ? 'Programmato' : 'Pubblicato') ?></span><span class="blx-col-v"><?= $isDraftP ? '—' : e(formatLocalDateTime($p['published_at'], $profile)) ?></span></div>
+        <div class="blx-col"><span class="blx-col-l">Creato il</span><span class="blx-col-v"><?= !empty($p['created_at']) ? e(formatLocalDateTime($p['created_at'], $profile)) : '<span class="blx-col-none">—</span>' ?></span></div>
         <div class="blx-col"><span class="blx-col-l">Coda social</span><span class="blx-col-v"><?php if ($qc): ?><?= e($qcl[0]) ?><?= !empty($qc['scheduled_for']) ? ' · ' . e(formatLocalDateTime($qc['scheduled_for'], $profile)) : '' ?><?php else: ?><span class="blx-col-none">non in coda</span><?php endif; ?></span></div>
         <div class="blx-col"><span class="blx-col-l">Feed</span><span class="blx-col-v"><?= (int) ($p['in_feed'] ?? 1) ? 'Nel Feed' : '<span class="blx-col-warn">Fuori dal Feed</span>' ?></span></div>
         <div class="blx-col"><span class="blx-col-l">Autore</span><span class="blx-col-v"><?= !empty($p['created_by']) ? e($p['created_by']) : '<span class="blx-col-none">—</span>' ?></span></div>

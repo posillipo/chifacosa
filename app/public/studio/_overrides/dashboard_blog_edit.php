@@ -176,6 +176,7 @@ studioBlogHead('posts', $blogCounts);
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
   <div class="tlx-listhead"><span></span><a href="<?= e(blogPostUrl($profile['slug'], $post)) ?>" target="_blank">Vedi online <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
   <?php if (!empty($post['created_by'])): ?><p class="au-line">Autore: <?= authorBadgeHtml($post['created_by']) ?></p><?php endif; ?>
+  <?php if (!empty($post['created_at'])): ?><p class="au-line">Creato il: <?= e(formatLocalDateTime($post['created_at'], $profile)) ?></p><?php endif; ?>
   <?php studioBlogForm('edit', ['profile' => $profile, 'post' => $post, 'categories' => $categories, 'albums' => $albums, 'selected' => $selectedCategoryIds, 'tagList' => $tagList]); ?>
 
   <?php $sugg = blogSuggestionLatest((int) $post['id']); ?>
