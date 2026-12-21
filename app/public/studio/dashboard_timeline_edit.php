@@ -115,6 +115,7 @@ $photoCount = ($post['image_path'] ? 1 : 0) + count($extraPhotos);
   <div class="tlx-listhead"><a href="/dashboard_post.php"><i class="fa-solid fa-arrow-left"></i> Torna alla Timeline</a>
     <?php if (!$isPrivate): ?><a href="/<?= e($profile['slug']) ?>/timeline/<?= (int) $post['id'] ?>" target="_blank">Vedi pagina pubblica <i class="fa-solid fa-arrow-up-right-from-square"></i></a><?php endif; ?></div>
 
+  <?php if (!empty($post['created_at'])): ?><p class="au-line">Creato il: <?= e(formatLocalDateTime($post['created_at'], $profile)) ?></p><?php endif; ?>
   <form method="post" class="blx-form" id="blx-form">
     <?= csrfField() ?>
     <input type="hidden" name="id" value="<?= (int) $post['id'] ?>">

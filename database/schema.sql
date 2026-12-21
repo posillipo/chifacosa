@@ -286,6 +286,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
     tags VARCHAR(300) DEFAULT NULL,
     -- NULL = bozza (non pubblicata): nessun permalink pubblico, nessuna notifica né coda social.
     published_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     -- Come per Timeline/Che Amo: un articolo può restare pubblico e visibile sul sito senza
     -- per questo comparire anche nel feed RSS (/slug/feed) letto dalle automazioni social
     -- (es. Metricool) — vedi getTimelineFeedForUsers() e dashboard_blog_new.php/_edit.php.
