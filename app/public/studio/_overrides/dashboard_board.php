@@ -72,6 +72,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $desc = mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 2000) ?: null;
         getDB()->prepare('UPDATE board_sectors SET description = ? WHERE id = ? AND user_id = ?')->execute([$desc, $sid, $profile['id']]);
     }
+    if ($action === 'remove_member') {
+        $sid = (int) ($_POST['sector_id'] ?? 0);
+        $actorRm = apiNormalizeBoardActor((string) ($_POST['actor'] ?? ''));
+        $own = getDB()->prepare('SELECT id FROM board_sectors WHERE id = ? AND user_id = ?');
+        $own->execute([$sid, $profile['id']]);
+        if ($own->fetchColumn() && $actorRm !== null) {
+            getDB()->prepare('DELETE FROM board_sector_members WHERE sector_id = ? AND actor = ?')->execute([$sid, $actorRm]);
+            $flash = 'Dipendente rimosso dal settore.';
+        }
+    }
     if ($action === 'add_member') {
         $sid = (int) ($_POST['sector_id'] ?? 0);
         $actor = apiNormalizeBoardActor((string) ($_POST['actor'] ?? ''));
@@ -156,6 +166,7 @@ $spStmt = getDB()->prepare('SELECT bsp.sector_id, mp.id, mp.title, mp.status FRO
 $spStmt->execute([$profile['id']]);
 foreach ($spStmt->fetchAll() as $row) { $sectorProjects[(int) $row['sector_id']][] = $row; }
 $vista = ($_GET['vista'] ?? '') === 'progetti' ? 'progetti' : 'attivita';
+$gestione = ($_GET['gestione'] ?? '') === '1';
 $sectorStmt->execute([$profile['id']]);
 $sectors = $sectorStmt->fetchAll();
 $membersBySector = [];
@@ -322,38 +333,99 @@ include __DIR__ . '/../_dash_header.php';
           </a>
         <?php endforeach; ?>
 
-        <details class="bd3-admin">
-          <summary>Gestisci settori</summary>
-          <form method="post" class="bd3-form">
-            <?= csrfField() ?><input type="hidden" name="action" value="create_sector">
-            <input type="text" name="name" maxlength="80" placeholder="Nome del settore" required>
-            <textarea name="description" rows="2" maxlength="2000" placeholder="Regola generale del settore"></textarea>
-            <button class="bd3-btn primary" type="submit">Crea settore</button>
-          </form>
-          <?php if ($sectors): ?>
-          <form method="post" class="bd3-form">
-            <?= csrfField() ?><input type="hidden" name="action" value="add_member">
-            <select name="sector_id"><?php foreach ($sectors as $sec): ?><option value="<?= (int) $sec['id'] ?>"><?= e($sec['name']) ?></option><?php endforeach; ?></select>
-            <input type="text" name="actor" maxlength="30" placeholder="Etichetta AI (es. claude)" required>
-            <label><input type="checkbox" name="is_head" value="1"> capo ufficio</label>
-            <button class="bd3-btn" type="submit">Aggiungi al settore</button>
-          </form>
-          <?php foreach ($sectors as $sec): ?>
-            <div class="bd3-sector-edit">
-              <h3><?= e($sec['name']) ?></h3>
-              <form method="post" class="bd3-form">
-                <?= csrfField() ?><input type="hidden" name="action" value="update_sector_description">
-                <input type="hidden" name="sector_id" value="<?= (int) $sec['id'] ?>">
-                <textarea name="description" rows="2" maxlength="2000"><?= e($sec['description'] ?? '') ?></textarea>
-                <button class="bd3-btn" type="submit">Salva regola</button>
-              </form>
-            </div>
-          <?php endforeach; ?>
-          <?php endif; ?>
-        </details>
+        <a class="bd3-manage<?= $gestione ? ' on' : '' ?>" href="?gestione=1">⚙ Gestisci settori</a>
       </aside>
 
       <main class="bd3-main">
+        <?php if ($gestione): ?>
+          <section class="bd3-manage-view">
+            <h2>Gestione settori</h2>
+            <p class="bd3-sub">Ogni settore ha una regola, dei dipendenti (uno può essere capo ufficio) e uno o più progetti marketing.</p>
+
+            <form method="post" class="bd3-card bd3-newsec">
+              <?= csrfField() ?><input type="hidden" name="action" value="create_sector">
+              <h3>Nuovo settore</h3>
+              <div class="bd3-form-row">
+                <label>Nome <input type="text" name="name" maxlength="80" placeholder="es. Ufficio grafica" required></label>
+              </div>
+              <label>Regola generale
+                <textarea name="description" rows="3" maxlength="2000" placeholder="Come lavora il settore: cosa fa, cosa non fa, che regole deve seguire"></textarea></label>
+              <div><button class="bd3-btn primary" type="submit">Crea settore</button></div>
+            </form>
+
+            <?php foreach ($sectors as $sec): $sid = (int) $sec['id']; $mem = $membersBySector[$sid] ?? []; $projs = $sectorProjects[$sid] ?? []; $assocIds = array_map(fn($x) => (int) $x['id'], $projs); $dispP = array_filter($marketingProjects, fn($mp) => !in_array((int) $mp['id'], $assocIds, true)); ?>
+            <article class="bd3-card bd3-sec-card">
+              <header class="bd3-sec-card-head">
+                <h3><?= e($sec['name']) ?></h3>
+                <span class="bd3-n"><?= (int) ($countBySector[$sid] ?? 0) ?> attività</span>
+              </header>
+
+              <div class="bd3-sec-grid">
+                <div>
+                  <h4>Dipendenti</h4>
+                  <div class="bd3-people">
+                    <?php if (!$mem): ?><span class="muted">Nessun dipendente</span><?php endif; ?>
+                    <?php foreach ($mem as $m): ?>
+                      <span class="bd3-person<?= $m['is_head'] ? ' head' : '' ?>">
+                        <?= e($m['actor']) ?><?= $m['is_head'] ? ' · capo' : '' ?>
+                        <form method="post">
+                          <?= csrfField() ?><input type="hidden" name="action" value="remove_member">
+                          <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                          <input type="hidden" name="actor" value="<?= e($m['actor']) ?>">
+                          <button class="bd3-x" type="submit" aria-label="Rimuovi <?= e($m['actor']) ?>" title="Rimuovi">×</button>
+                        </form>
+                      </span>
+                    <?php endforeach; ?>
+                  </div>
+                  <form method="post" class="bd3-inline">
+                    <?= csrfField() ?><input type="hidden" name="action" value="add_member">
+                    <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                    <input type="text" name="actor" maxlength="30" placeholder="etichetta (es. claude)" required>
+                    <label class="bd3-check"><input type="checkbox" name="is_head" value="1"> capo</label>
+                    <button class="bd3-btn" type="submit">Aggiungi</button>
+                  </form>
+                </div>
+
+                <div>
+                  <h4>Progetti marketing</h4>
+                  <div class="bd3-people">
+                    <?php if (!$projs): ?><span class="muted">Nessun progetto</span><?php endif; ?>
+                    <?php foreach ($projs as $pr): ?>
+                      <span class="bd3-person proj">
+                        <?= e($pr['title']) ?>
+                        <form method="post">
+                          <?= csrfField() ?><input type="hidden" name="action" value="remove_sector_project">
+                          <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                          <input type="hidden" name="marketing_project_id" value="<?= (int) $pr['id'] ?>">
+                          <button class="bd3-x" type="submit" aria-label="Rimuovi progetto" title="Rimuovi">×</button>
+                        </form>
+                      </span>
+                    <?php endforeach; ?>
+                  </div>
+                  <?php if ($dispP): ?>
+                  <form method="post" class="bd3-inline">
+                    <?= csrfField() ?><input type="hidden" name="action" value="add_sector_project">
+                    <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                    <select name="marketing_project_id">
+                      <?php foreach ($dispP as $mp): ?><option value="<?= (int) $mp['id'] ?>"><?= e($mp['title']) ?></option><?php endforeach; ?>
+                    </select>
+                    <button class="bd3-btn" type="submit">Associa</button>
+                  </form>
+                  <?php endif; ?>
+                </div>
+              </div>
+
+              <form method="post" class="bd3-rule-edit">
+                <?= csrfField() ?><input type="hidden" name="action" value="update_sector_description">
+                <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                <label><h4>Regola generale</h4>
+                  <textarea name="description" rows="4" maxlength="2000"><?= e($sec['description'] ?? '') ?></textarea></label>
+                <div><button class="bd3-btn primary" type="submit">Salva regola</button></div>
+              </form>
+            </article>
+            <?php endforeach; ?>
+          </section>
+        <?php else: ?>
         <?php if ($sectorFilter > 0 && isset($sectorNames[$sectorFilter])): $projs = $sectorProjects[$sectorFilter] ?? []; $mem = $membersBySector[$sectorFilter] ?? []; ?>
           <section class="bd3-rule">
             <h2><?= e($sectorNames[$sectorFilter]) ?></h2>
@@ -482,6 +554,7 @@ include __DIR__ . '/../_dash_header.php';
           </section>
         <?php endforeach; ?>
         <p class="bd3-empty bd3-nomatch" hidden>Nessuna attività corrisponde al filtro.</p>
+        <?php endif; ?>
         <?php endif; ?>
       </main>
     </div>
