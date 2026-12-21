@@ -363,6 +363,7 @@ function apiSerializeBlogPost(array $post, string $slug): array {
         'cover_video_url' => !empty($post['cover_video_path']) ? siteUrl('/' . $post['cover_video_path']) : null,
         'status' => apiDeriveBlogPostStatus($post),
         'publication_date' => apiFormatDateTimeRome($post['published_at'] ?? null),
+        'creation_date' => apiFormatDateTimeRome($post['created_at'] ?? null),
         'include_in_feed' => (bool) ((int) ($post['in_feed'] ?? 1)),
         'url' => siteUrl(blogPostUrl($slug, $post)),
     ];
