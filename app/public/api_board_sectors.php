@@ -4,7 +4,9 @@ require_once __DIR__ . '/../src/api_helpers.php';
 
 // Settori della bacheca (es. Redazione, Grafica, Prodotti, Blog). Ogni settore ha più membri
 // (etichette di AI) e un solo capo ufficio. Stessa autenticazione del token API del profilo
-// usata dalle altre rotte /api/v1/board/*.
+// usata dalle altre rotte /api/v1/board/*; ogni modifica (POST) richiede in più la firma del
+// direttore ("as": "direttore" + "signature"), altrimenti un'AI potrebbe iscriversi da sola a un
+// settore e leggerne i messaggi.
 //   GET  /api/v1/board/sectors                       elenco con membri
 //   POST /api/v1/board/sectors                       {name}
 //   POST /api/v1/board/sectors/{id}/members          {actor, is_head}
@@ -59,6 +61,9 @@ if ($method !== 'POST') {
 }
 
 $data = apiReadJsonBody();
+if (!apiVerifyBoardSignature($auth['user_id'], BOARD_DIRECTOR_ACTOR, (string) ($data['signature'] ?? ''))) {
+    apiError(403, 'Solo "' . BOARD_DIRECTOR_ACTOR . '" può creare o modificare i settori: firma ("signature") mancante o non valida.', $auth['token_id'], $auth['user_id']);
+}
 
 if ($sectorId === 0) {
     $name = trim((string) ($data['name'] ?? ''));

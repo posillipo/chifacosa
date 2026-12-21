@@ -45,7 +45,7 @@ function videoApiPublishAt($raw, ?int $tid = null, ?int $uid = null): ?string {
         return null;
     }
     try {
-        $dt = new DateTime($raw);
+        $dt = apiParseDate($raw);
         $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
         return $dt->format('Y-m-d H:i:s');
     } catch (Exception $e) {

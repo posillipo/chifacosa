@@ -59,7 +59,8 @@ function generateUniqueBlogCategorySlug(int $userId, string $name, ?int $exclude
 
 // Costruisce il permalink SEO di un articolo: /nomeutente/blog/anno.mese.giorno.slug-articolo
 function blogPostUrl(string $userSlug, array $post): string {
-    $datePart = date('Y.m.d', strtotime($post['published_at']));
+    // Una bozza non ha data di pubblicazione: si usa quella di creazione (l'articolo si trova comunque dallo slug).
+    $datePart = date('Y.m.d', strtotime($post['published_at'] ?? $post['created_at'] ?? 'now'));
     return '/' . $userSlug . '/blog/' . $datePart . '.' . $post['slug'];
 }
 
@@ -137,8 +138,9 @@ function getBlogPostCategories(int $postId): array {
 // da virgola), non una tabella a sé: qui li aggreghiamo per poterli gestire (rinominarli o
 // eliminarli ovunque compaiano) come se lo fossero. Confronto case-sensitive: "Napoli" e "napoli"
 // restano due tag distinti, esattamente come sono stati scritti negli articoli.
-function getBlogTagCounts(int $userId): array {
-    $stmt = getDB()->prepare("SELECT tags FROM blog_posts WHERE user_id=? AND tags IS NOT NULL AND tags <> ''");
+// $onlyPublic: per le pagine pubbliche, esclude i tag di bozze e articoli programmati.
+function getBlogTagCounts(int $userId, bool $onlyPublic = false): array {
+    $stmt = getDB()->prepare("SELECT tags FROM blog_posts WHERE user_id=? AND tags IS NOT NULL AND tags <> ''" . ($onlyPublic ? ' AND published_at <= NOW()' : ''));
     $stmt->execute([$userId]);
     $counts = [];
     foreach ($stmt->fetchAll() as $row) {

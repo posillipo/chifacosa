@@ -61,6 +61,15 @@ CREATE TABLE IF NOT EXISTS profiles (
     privacy_tracking_settings TEXT DEFAULT NULL,
     cinema_films_json_url VARCHAR(500) DEFAULT NULL,
     cinema_films_synced_at DATETIME DEFAULT NULL,
+    contest_enabled TINYINT(1) NOT NULL DEFAULT 0,
+    is_private TINYINT(1) NOT NULL DEFAULT 0,
+    geo_lat DECIMAL(9,6) DEFAULT NULL,
+    geo_lng DECIMAL(9,6) DEFAULT NULL,
+    geo_query VARCHAR(255) DEFAULT NULL,
+    metricool_blog_id INT DEFAULT NULL,
+    metricool_networks VARCHAR(300) DEFAULT NULL,
+    metricool_auto_social TINYINT(1) NOT NULL DEFAULT 0,
+    INDEX idx_profiles_provincia (provincia),
     cinema_ticket_price DECIMAL(6,2) DEFAULT NULL,
     menu_preconto_enabled TINYINT(1) NOT NULL DEFAULT 0,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -653,6 +662,8 @@ CREATE TABLE IF NOT EXISTS direct_messages (
     message TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     read_at DATETIME DEFAULT NULL,
+    deleted_by_sender TINYINT(1) NOT NULL DEFAULT 0,
+    deleted_by_recipient TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_conversation (sender_id, recipient_id, created_at)
@@ -731,6 +742,26 @@ CREATE TABLE IF NOT EXISTS telegram_pending_posts (
     INDEX (created_at)
 ) ENGINE=InnoDB;
 
+-- Settori della bacheca: ogni settore ha un capo ufficio e più membri (molti a molti).
+CREATE TABLE IF NOT EXISTS board_sectors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    description TEXT NULL,
+    marketing_project_id INT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE KEY uniq_board_sector (user_id, name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS board_sector_members (
+    sector_id INT NOT NULL,
+    actor VARCHAR(30) NOT NULL,
+    is_head TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (sector_id, actor),
+    FOREIGN KEY (sector_id) REFERENCES board_sectors(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- Bacheca condivisa tra AI e direttore (Claude, Grok, Manus, ...): messaggi/brief/consegne per
 -- profilo, raggruppati in thread (thread_id = id del primo messaggio). Vedi api_board_*.php.
 CREATE TABLE IF NOT EXISTS board_messages (
@@ -756,26 +787,6 @@ CREATE TABLE IF NOT EXISTS board_messages (
     INDEX idx_board_user_status (user_id, status),
     INDEX idx_board_user_recipient (user_id, recipient),
     INDEX idx_board_thread (thread_id)
-) ENGINE=InnoDB;
-
--- Settori della bacheca: ogni settore ha un capo ufficio e più membri (molti a molti).
-CREATE TABLE IF NOT EXISTS board_sectors (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    name VARCHAR(80) NOT NULL,
-    description TEXT NULL,
-    marketing_project_id INT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE KEY uniq_board_sector (user_id, name)
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS board_sector_members (
-    sector_id INT NOT NULL,
-    actor VARCHAR(30) NOT NULL,
-    is_head TINYINT(1) NOT NULL DEFAULT 0,
-    PRIMARY KEY (sector_id, actor),
-    FOREIGN KEY (sector_id) REFERENCES board_sectors(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Firma per-attore della bacheca: un segreto assegnato a ciascuna etichetta (claude, grok, manus,
@@ -1156,8 +1167,7 @@ CREATE TABLE IF NOT EXISTS contest_sponsors (
 -- Contest come modulo di profilo (vedi database/migrations/2026_10_30_contest_module.sql): su profiles
 -- contest_enabled TINYINT(1) NOT NULL DEFAULT 0 (autorizzazione dell'amministratore).
 
--- Modulo Marketing > Pianificate (vedi database/migrations/2026_11_21_marketing_plans.sql)
-CREATE TABLE IF NOT EXISTS).
+-- Modulo Marketing > Pianificate (vedi database/migrations/2026_11_21_marketing_plans.sql).
 -- Solo additiva: nessun dato esistente viene toccato.
 CREATE TABLE IF NOT EXISTS marketing_projects (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -1326,4 +1336,52 @@ CREATE TABLE IF NOT EXISTS board_sector_projects (
     PRIMARY KEY (sector_id, marketing_project_id),
     FOREIGN KEY (sector_id) REFERENCES board_sectors(id) ON DELETE CASCADE,
     FOREIGN KEY (marketing_project_id) REFERENCES marketing_projects(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Coda social (Metricool): un elemento per contenuto da pubblicare.
+CREATE TABLE IF NOT EXISTS social_queue (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    content_type VARCHAR(50) NOT NULL,
+    content_id INT NOT NULL,
+    title VARCHAR(255) DEFAULT NULL,
+    body TEXT,
+    image_url VARCHAR(500) DEFAULT NULL,
+    image_urls TEXT,
+    public_url VARCHAR(500) NOT NULL,
+    status ENUM('pending','processing','done','failed','scheduled','skipped') NOT NULL DEFAULT 'pending',
+    error_msg TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    processed_at DATETIME DEFAULT NULL,
+    media_url VARCHAR(500) DEFAULT NULL,
+    scope ENUM('announcement','reminder','result','new','promo','release','reprise') DEFAULT NULL,
+    format ENUM('feed','story','reel') DEFAULT NULL,
+    image_story_url VARCHAR(500) DEFAULT NULL,
+    channels JSON DEFAULT NULL,
+    scheduled_for DATETIME DEFAULT NULL,
+    suspended TINYINT(1) NOT NULL DEFAULT 0,
+    scheduler_ref VARCHAR(120) DEFAULT NULL,
+    created_by VARCHAR(160) DEFAULT NULL,
+    UNIQUE KEY uniq_sq_registry (user_id, content_type, content_id, scope),
+    KEY idx_status_created (status, created_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Foto oltre la prima (carosello, massimo 10) di post Timeline e Viaggi.
+CREATE TABLE IF NOT EXISTS timeline_post_photos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    image_path VARCHAR(500) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES timeline_posts(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS fan_favorite_trip_photos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    trip_id INT NOT NULL,
+    image_path VARCHAR(500) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (trip_id) REFERENCES fan_favorite_trips(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

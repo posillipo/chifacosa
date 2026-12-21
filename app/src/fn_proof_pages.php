@@ -296,7 +296,7 @@ function proofCoreTimelinePage(array $artist, string $slug): string {
 // ---------------------------------------------------------------------------
 function proofCoreTimelinePostPage(array $post, array $artist, string $slug, array $photos, array $sameDayPosts, bool $isOwner = false, bool $isScheduledFuture = false, bool $isPreview = false): string {
     $pageUrl = siteUrl('/' . $slug . '/timeline/' . (int) $post['id']);
-    if ($post['visibility'] === 'private' || $isScheduledFuture) {
+    if ($post['visibility'] !== 'public' || $isScheduledFuture) {
         $pageUrl = withPreviewToken($pageUrl, 'pensiero', (int) $post['id']);
     }
     $anteprima = $post['testo'] ? paItaliaExcerpt($post['testo'], 150) : ('Nuovo aggiornamento su ' . siteName());
@@ -306,7 +306,7 @@ function proofCoreTimelinePostPage(array $post, array $artist, string $slug, arr
     ob_start(); ?>
 <section class="proof-section">
     <div class="proof-wrap proof-article">
-        <?php if (($isOwner || $isPreview) && ($post['visibility'] === 'private' || $isScheduledFuture)): ?>
+        <?php if (($isOwner || $isPreview) && ($post['visibility'] !== 'public' || $isScheduledFuture)): ?>
             <p class="proof-notice" role="status">Questo aggiornamento non è visibile al pubblico al momento (Solo io, o programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></p>
         <?php endif; ?>
         <p class="proof-label"><a href="<?= e('/' . $slug . '/timeline') ?>">Timeline</a> · <?= e(formatLocalDateTime($post['created_at'], $artist)) ?></p>

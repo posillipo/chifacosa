@@ -203,7 +203,7 @@ if (!$isOwner && !$isPreview && (!(int) $item['is_public'] || $isScheduledFuture
 }
 
 $name = $item[$cfg['name_col']];
-$image = $item['image_path'] ?: ($item[$cfg['image_col']] ?? null);
+$image = ($item['image_path'] ?? null) ?: ($item[$cfg['image_col']] ?? null);
 $imageUrl = $image ? (str_starts_with($image, 'http') ? $image : siteUrl($image)) : null;
 $note = trim($item['note'] ?? '');
 $externalUrl = $cfg['external_url'] . $item[$cfg['external_id_col']];

@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/_studio_boot.php'; /* Override di Studio: logica identica alla pagina originale, cambia solo la parte visiva */ ?>
+<?php require_once __DIR__ . '/_studio_boot.php'; /* GENERATO da scripts/make-studio.py: non modificare a mano */ ?>
 <?php
 session_start();
 require_once __DIR__ . '/../../src/functions.php';
@@ -19,7 +19,8 @@ $error = null;
 // requireFullOwnerAccess), più forte di qualunque firma — niente firma da inserire, niente scelta
 // di "author", per costruzione non è impersonabile. Scrive direttamente sulla tabella, non passa
 // dall'endpoint pubblico (quello resta per i chiamanti esterni col solo token API).
-$flash = null;
+$flash = $_SESSION['board_flash'] ?? null;
+unset($_SESSION['board_flash']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
     $action = $_POST['action'] ?? '';
@@ -105,8 +106,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $recRaw = $_POST['recurrence'] ?? 'none';
         $recurrence = in_array($recRaw, ['none', 'daily', 'weekly', 'monthly'], true) ? $recRaw : 'none';
         $recipient = apiNormalizeBoardActor((string) ($_POST['recipient'] ?? 'all')) ?? 'all';
-        $type = in_array($_POST['type'] ?? 'note', BOARD_MESSAGE_TYPES, true) ? $_POST['type'] : 'note';
-        $status = in_array($_POST['status'] ?? 'open', BOARD_STATUSES, true) ? $_POST['status'] : 'open';
+        $type = in_array($_POST['type'] ?? 'note', BOARD_MESSAGE_TYPES, true) ? ($_POST['type'] ?? 'note') : 'note';
+        $status = in_array($_POST['status'] ?? 'open', BOARD_STATUSES, true) ? ($_POST['status'] ?? 'open') : 'open';
 
         if ($body === '') {
             $error = 'Scrivi qualcosa prima di pubblicare.';
@@ -127,8 +128,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $rootSecStmt = getDB()->prepare('SELECT sector_id FROM board_messages WHERE id = ?');
                     $rootSecStmt->execute([$threadId]);
                     $rootSec = $rootSecStmt->fetchColumn();
-                    if ($rootSec !== false && $rootSec !== null) { $sectorId = (int) $rootSec; }
+                    $sectorId = ($rootSec !== false && $rootSec !== null) ? (int) $rootSec : null;
                 }
+            }
+            // Risposta a chi non fa (più) parte del settore: non potrebbe leggerla, quindi va a tutto il settore.
+            if ($action === 'reply' && $sectorId !== null && !in_array($recipient, ['all', BOARD_DIRECTOR_ACTOR], true)
+                && !apiBoardIsMember((int) $profile['id'], $sectorId, $recipient)) {
+                $recipient = 'all';
+            }
+            if ($error === null && $sectorId !== null) {
+                $own = getDB()->prepare('SELECT id FROM board_sectors WHERE id = ? AND user_id = ?');
+                $own->execute([$sectorId, $profile['id']]);
+                $error = $own->fetchColumn()
+                    ? apiBoardSectorWriteError((int) $profile['id'], $sectorId, BOARD_DIRECTOR_ACTOR, $recipient)
+                    : 'Il settore scelto non esiste più.';
             }
             if ($error === null) {
                 $stmt = getDB()->prepare('INSERT INTO board_messages (user_id, thread_id, reply_to_id, author, recipient, message_type, status, body, sector_id, title, recurrence) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
@@ -145,6 +158,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (in_array($status, BOARD_STATUSES, true)) {
             getDB()->prepare('UPDATE board_messages SET status = ? WHERE id = ? AND user_id = ?')->execute([$status, $id, $profile['id']]);
         }
+    }
+    // Dopo un salvataggio riuscito si ricarica la pagina in GET: con F5 il messaggio non viene pubblicato due volte.
+    if ($error === null) {
+        $_SESSION['board_flash'] = $flash ?? 'Fatto.';
+        header('Location: ' . $_SERVER['REQUEST_URI']);
+        exit;
     }
 }
 
@@ -186,22 +205,19 @@ foreach ($rows as $i => $r) {
     $tid = (int) ($r['thread_id'] ?? $r['id']);
     if (array_key_exists($tid, $rootSectorOf)) { $rows[$i]['sector_id'] = $rootSectorOf[$tid]; }
 }
+// Conteggi della colonna sinistra, sul settore effettivo e prima del filtro.
+$countBySector = [];
+$countAttention = 0;
+foreach ($rows as $r) {
+    $sid = (int) ($r['sector_id'] ?? 0);
+    $countBySector[$sid] = ($countBySector[$sid] ?? 0) + 1;
+    if ($r['status'] === 'awaiting_approval') { $countAttention++; }
+}
 $sectorFilter = isset($_GET['settore']) ? (int) $_GET['settore'] : 0;
 if ($sectorFilter > 0) {
     $rows = array_values(array_filter($rows, fn($r) => (int) ($r['sector_id'] ?? 0) === $sectorFilter));
 }
 $recurrenceLabels = ['none' => '', 'daily' => 'Giornaliera', 'weekly' => 'Settimanale', 'monthly' => 'Mensile'];
-
-$typeLabels = ['brief' => 'Brief', 'delivery' => 'Consegna', 'review' => 'Revisione', 'note' => 'Nota'];
-$statusLabels = [
-    'open' => ['Aperto', 'aperto'],
-    'in_progress' => ['In corso', 'corso'],
-    'delivered' => ['Consegnato', 'corso'],
-    'awaiting_approval' => ['In attesa di approvazione', 'attesa'],
-    'approved' => ['Approvato', 'approvata'],
-    'rework' => ['Da rivedere', 'rivedere'],
-    'closed' => ['Chiuso', 'chiuso'],
-];
 
 // Consegne collegate a ogni brief (messaggi di tipo consegna nella stessa conversazione).
 $consegne = [];
@@ -212,20 +228,12 @@ foreach ($rows as $r) {
     }
 }
 
-// Tre sezioni, come nel prototipo: da approvare, aperte/in corso, chiuse/approvate.
-$sezioni = ['attention' => [], 'open' => [], 'closed' => []];
-foreach ($rows as $r) {
-    if ($r['status'] === 'awaiting_approval') { $sezioni['attention'][] = $r; }
-    elseif (in_array($r['status'], ['open', 'in_progress', 'rework', 'delivered'], true)) { $sezioni['open'][] = $r; }
-    else { $sezioni['closed'][] = $r; }
-}
-$n = ['attention' => count($sezioni['attention']), 'open' => count($sezioni['open']), 'closed' => count($sezioni['closed'])];
-
 function bdGiorno(string $created, ?array $profile): string {
     $giornoMsg = formatLocalDateTime($created, $profile, 'Y-m-d');
-    if ($giornoMsg === date('Y-m-d')) { return 'Oggi'; }
-    if ($giornoMsg === date('Y-m-d', strtotime('-1 day'))) { return 'Ieri'; }
-    return formatLocalDateTime($created, $profile, 'd/m');
+    // "Oggi" va calcolato nel fuso del profilo, non in quello del server.
+    if ($giornoMsg === formatLocalDateTime(date('Y-m-d H:i:s'), $profile, 'Y-m-d')) { return 'Oggi'; }
+    if ($giornoMsg === formatLocalDateTime(date('Y-m-d H:i:s', time() - 86400), $profile, 'Y-m-d')) { return 'Ieri'; }
+    return formatLocalDateTime($created, $profile, 'd/m/Y');
 }
 
 
@@ -241,16 +249,6 @@ $statoCls = [
     'open' => 'aperto', 'in_progress' => 'corso', 'delivered' => 'corso', 'awaiting_approval' => 'attesa',
     'approved' => 'ok', 'rework' => 'rivedere', 'closed' => 'chiuso',
 ];
-
-$allStmt = getDB()->prepare('SELECT sector_id, status FROM board_messages WHERE user_id = ?');
-$allStmt->execute([$profile['id']]);
-$countBySector = [];
-$countAttention = 0;
-foreach ($allStmt->fetchAll() as $r) {
-    $sid = $r['sector_id'] !== null ? (int) $r['sector_id'] : 0;
-    $countBySector[$sid] = ($countBySector[$sid] ?? 0) + 1;
-    if ($r['status'] === 'awaiting_approval') { $countAttention++; }
-}
 
 $groups = [];
 foreach ($rows as $r) {
@@ -287,13 +285,14 @@ include __DIR__ . '/../_dash_header.php';
       <div class="bd3-headactions">
         <a class="bd3-iconbtn<?= $gestione ? ' on' : '' ?>" href="?gestione=1<?= $sectorFilter > 0 ? '&amp;settore=' . $sectorFilter . '#sec-' . $sectorFilter : '' ?>" title="<?= $sectorFilter > 0 ? 'Impostazioni di ' . e($sectorNames[$sectorFilter] ?? 'settore') : 'Impostazioni settori' ?>" aria-label="Impostazioni settori">⚙</a>
       </div>
-      <details class="bd3-new">
+      <?php $bozza = ($error !== null && ($_POST['action'] ?? '') === 'post') ? $_POST : []; // dopo un errore il testo scritto non si perde ?>
+      <details class="bd3-new"<?= $bozza ? ' open' : '' ?>>
         <summary class="bd3-btn primary">+ Nuova attività</summary>
         <form method="post" class="bd3-form">
           <?= csrfField() ?>
           <input type="hidden" name="action" value="post">
-          <input type="text" name="title" maxlength="160" placeholder="Titolo (facoltativo)">
-          <textarea name="body" rows="3" required placeholder="Scrivi il brief, la nota o la richiesta"></textarea>
+          <input type="text" name="title" maxlength="160" placeholder="Titolo (facoltativo)" value="<?= e($bozza['title'] ?? '') ?>">
+          <textarea name="body" rows="3" required placeholder="Scrivi il brief, la nota o la richiesta"><?= e($bozza['body'] ?? '') ?></textarea>
           <div class="bd3-form-row">
             <label>Settore
               <select name="sector_id">
@@ -302,7 +301,7 @@ include __DIR__ . '/../_dash_header.php';
               </select></label>
             <label>Tipo
               <select name="type"><?php foreach ($tipoLabel as $k => $l): ?><option value="<?= e($k) ?>" <?= $k === 'brief' ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
-            <label>Destinatario <input type="text" name="recipient" value="all" placeholder="all, claude, grok…"></label>
+            <label>Destinatario <input type="text" name="recipient" value="<?= e($bozza['recipient'] ?? 'all') ?>" placeholder="all, claude, grok…"></label>
             <label>Ricorrenza
               <select name="recurrence">
                 <option value="none">Una tantum</option><option value="daily">Giornaliera</option>
@@ -533,7 +532,7 @@ include __DIR__ . '/../_dash_header.php';
                     <button class="bd3-btn" type="submit">Chiudi</button>
                   </form>
                   <?php endif; ?>
-                  <?php if ($tipo === 'brief'): ?>
+                  <?php if ($tipo === 'brief' && (int) ($m['thread_id'] ?? $m['id']) === (int) $m['id']): ?>
                   <form method="post" data-confirm="Eliminare il brief e tutte le sue consegne e risposte?">
                     <?= csrfField() ?><input type="hidden" name="action" value="delete_thread">
                     <input type="hidden" name="thread_id" value="<?= (int) $m['id'] ?>">
@@ -544,7 +543,7 @@ include __DIR__ . '/../_dash_header.php';
                 <form method="post" class="bd3-reply">
                   <?= csrfField() ?><input type="hidden" name="action" value="reply">
                   <input type="hidden" name="reply_to_id" value="<?= (int) $m['id'] ?>">
-                  <input type="hidden" name="recipient" value="<?= e($m['author']) ?>">
+                  <input type="hidden" name="recipient" value="<?= e($m['author'] === BOARD_DIRECTOR_ACTOR ? $m['recipient'] : $m['author']) ?>">
                   <input type="hidden" name="type" value="note"><input type="hidden" name="status" value="open">
                   <textarea name="body" rows="2" required placeholder="Rispondi…"></textarea>
                   <button class="bd3-btn" type="submit">Rispondi</button>

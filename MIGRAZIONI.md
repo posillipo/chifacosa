@@ -1390,3 +1390,13 @@ File: `database/migrations/2026_12_20_bozze_bacheca.sql`.
 - `timeline_posts.visibility` accetta anche `'draft'`: bozza, visibile solo al proprietario. Le letture pubbliche filtrano `visibility = 'public'`.
 - Aggiorna i testi di aiuto (`page_help`) di bacheca, articoli, timeline.
 Applicare su tutti i database con lo stesso schema usato per le altre migrazioni (`chifacosa`, `cfc_new`, `lacaraffa`, `myband`).
+
+## Settori della bacheca e data di creazione degli articoli (migrazioni 2026_12_21 – 2026_12_26)
+- `2026_12_21_board_settori.sql`: tabelle `board_sectors`, `board_sector_members`; su `board_messages` le colonne `sector_id`, `title`, `recurrence`.
+- `2026_12_22_board_settore_regola.sql`: `board_sectors.description` (regola generale).
+- `2026_12_23_settore_progetto.sql`: `board_sectors.marketing_project_id`, sostituita dalla successiva e non più usata.
+- `2026_12_24_settore_progetti.sql`: tabella `board_sector_projects` (più progetti per settore).
+- `2026_12_25_blog_created_at.sql`: `blog_posts.created_at`.
+- `2026_12_26_page_help_bacheca.sql`: solo testo di aiuto della Bacheca.
+
+`database/schema.sql` è stato riallineato: si importa su un database vuoto e contiene tutte le tabelle e colonne usate dal codice.

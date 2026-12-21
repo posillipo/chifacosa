@@ -63,7 +63,7 @@ function renderAdminLteTimelinePage(array $artist, string $slug): string {
 // CSS/JS dedicato — funziona identico dentro la card AdminLTE.
 function renderAdminLteTimelinePostPage(array $post, array $artist, string $slug, array $photos, array $sameDayPosts, bool $isOwner = false, bool $isScheduledFuture = false, bool $isPreview = false): string {
     $pageUrl = siteUrl('/' . $slug . '/timeline/' . (int) $post['id']);
-    if ($post['visibility'] === 'private' || $isScheduledFuture) {
+    if ($post['visibility'] !== 'public' || $isScheduledFuture) {
         $pageUrl = withPreviewToken($pageUrl, 'pensiero', (int) $post['id']);
     }
     $avatarUrl = adminLteAvatarUrl($artist);
@@ -122,7 +122,7 @@ function renderAdminLteTimelinePostPage(array $post, array $artist, string $slug
                 <h3 class="card-title"><?= e('Aggiornamento') ?></h3>
               </div>
               <div class="card-body">
-                <?php if (($isOwner || $isPreview) && ($post['visibility'] === 'private' || $isScheduledFuture)): ?>
+                <?php if (($isOwner || $isPreview) && ($post['visibility'] !== 'public' || $isScheduledFuture)): ?>
                   <div class="alert alert-warning">Questo aggiornamento non è visibile al pubblico al momento (Solo io, o programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></div>
                 <?php endif; ?>
 
@@ -719,7 +719,7 @@ function renderAdminLteFanFavoriteListPage(array $artist, string $slug, array $f
 function renderAdminLteFanFavoriteDetailPage(array $artist, string $slug, string $kind, array $item, array $sameDayItems, ?array $apiDetails, bool $isOwner = false, bool $isScheduledFuture = false, bool $isPreview = false): string {
     $cfg = ADMINLTE_FAN_FAVORITE_KINDS[$kind];
     $name = $item[$cfg['name_col']];
-    $image = $item['image_path'] ?: ($item[$cfg['image_col']] ?? null);
+    $image = ($item['image_path'] ?? null) ?: ($item[$cfg['image_col']] ?? null);
     $imageUrl = $image ? (str_starts_with($image, 'http') ? $image : siteUrl($image)) : null;
     $ytEmbed = !empty($item['youtube_video_id']) ? renderTimelineYoutubeEmbed(['youtube_video_id' => $item['youtube_video_id'], 'youtube_title' => $name]) : '';
     $note = trim($item['note'] ?? '');

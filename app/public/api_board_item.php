@@ -74,6 +74,15 @@ if ($method === 'PUT') {
         apiError(422, 'Il contenuto indicato in "ref_type"/"ref_id" non esiste in questo profilo.', $auth['token_id'], $auth['user_id']);
     }
 
+    // Non si può passare un'attività di settore a chi non ne fa parte.
+    $sectorId = apiBoardMessageSectorId($message);
+    if ($sectorId !== null && isset($v['recipient'])) {
+        $sectorErr = apiBoardSectorWriteError($auth['user_id'], $sectorId, $as, $v['recipient']);
+        if ($sectorErr !== null) {
+            apiError(403, $sectorErr, $auth['token_id'], $auth['user_id']);
+        }
+    }
+
     $columnMap = ['recipient', 'status', 'body', 'ref_type', 'ref_id'];
     $sets = [];
     $params = [];

@@ -69,7 +69,7 @@ foreach ($items as $it) {
         $missingContentNames[] = $it['name'];
     }
 }
-$visibleItems = array_values(array_filter($items, function ($it) use ($contentCheckers, $profile) {
+$previewItems = array_values(array_filter($items, function ($it) use ($contentCheckers, $profile) {
     if (!$it['is_visible']) {
         return false;
     }
@@ -232,9 +232,9 @@ include __DIR__ . '/_dash_header.php';
 
   <div class="section-title">Anteprima menu pubblico</div>
   <div class="card">
-    <?php if ($visibleItems): ?>
+    <?php if ($previewItems): ?>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <?php foreach ($visibleItems as $it): ?>
+        <?php foreach ($previewItems as $it): ?>
           <span class="icon-btn" style="width:auto;padding:0 14px;gap:8px;display:inline-flex;">
             <?php if ($it['icon']): ?><i class="<?= e($it['icon']) ?>"></i><?php endif; ?>
             <?= e($it['name']) ?>
