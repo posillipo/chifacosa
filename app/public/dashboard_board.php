@@ -91,7 +91,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $body = trim($_POST['body'] ?? '');
         $sectorId = (int) ($_POST['sector_id'] ?? 0) ?: null;
         $title = mb_substr(trim((string) ($_POST['title'] ?? '')), 0, 160) ?: null;
-        $recurrence = in_array($_POST['recurrence'] ?? 'none', ['none', 'daily', 'weekly', 'monthly'], true) ? $_POST['recurrence'] : 'none';
+        $recRaw = $_POST['recurrence'] ?? 'none';
+        $recurrence = in_array($recRaw, ['none', 'daily', 'weekly', 'monthly'], true) ? $recRaw : 'none';
         $recipient = apiNormalizeBoardActor((string) ($_POST['recipient'] ?? 'all')) ?? 'all';
         $type = in_array($_POST['type'] ?? 'note', BOARD_MESSAGE_TYPES, true) ? $_POST['type'] : 'note';
         $status = in_array($_POST['status'] ?? 'open', BOARD_STATUSES, true) ? $_POST['status'] : 'open';
