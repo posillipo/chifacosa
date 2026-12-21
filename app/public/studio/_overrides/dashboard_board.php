@@ -113,6 +113,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $replyToId = null;
                 } else {
                     $threadId = $parent['thread_id'] !== null ? (int) $parent['thread_id'] : (int) $parent['id'];
+                    // La risposta resta nel settore dell'attività a cui risponde.
+                    $rootSecStmt = getDB()->prepare('SELECT sector_id FROM board_messages WHERE id = ?');
+                    $rootSecStmt->execute([$threadId]);
+                    $rootSec = $rootSecStmt->fetchColumn();
+                    if ($rootSec !== false && $rootSec !== null) { $sectorId = (int) $rootSec; }
                 }
             }
             if ($error === null) {
@@ -161,6 +166,15 @@ if ($sectors) {
 }
 $sectorNames = [];
 foreach ($sectors as $sec) { $sectorNames[(int) $sec['id']] = $sec['name']; }
+// Settore effettivo: una risposta prende il settore dell'attività principale del suo thread.
+$rootSectorOf = [];
+foreach ($rows as $r) {
+    if ((int) $r['id'] === (int) ($r['thread_id'] ?? $r['id'])) { $rootSectorOf[(int) $r['id']] = $r['sector_id']; }
+}
+foreach ($rows as $i => $r) {
+    $tid = (int) ($r['thread_id'] ?? $r['id']);
+    if (array_key_exists($tid, $rootSectorOf)) { $rows[$i]['sector_id'] = $rootSectorOf[$tid]; }
+}
 $sectorFilter = isset($_GET['settore']) ? (int) $_GET['settore'] : 0;
 if ($sectorFilter > 0) {
     $rows = array_values(array_filter($rows, fn($r) => (int) ($r['sector_id'] ?? 0) === $sectorFilter));
