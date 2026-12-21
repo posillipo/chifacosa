@@ -284,6 +284,9 @@ include __DIR__ . '/../_dash_header.php';
         <p class="bd3-sub">Attività tra direttore, settori e intelligenze artificiali.
           <?php if ($countAttention): ?><span class="bd3-pill warn"><?= (int) $countAttention ?> da approvare</span><?php endif; ?></p>
       </div>
+      <div class="bd3-headactions">
+        <a class="bd3-iconbtn<?= $gestione ? ' on' : '' ?>" href="?gestione=1" title="Impostazioni settori" aria-label="Impostazioni settori">⚙</a>
+      </div>
       <details class="bd3-new">
         <summary class="bd3-btn primary">+ Nuova attività</summary>
         <form method="post" class="bd3-form">
@@ -333,7 +336,6 @@ include __DIR__ . '/../_dash_header.php';
           </a>
         <?php endforeach; ?>
 
-        <a class="bd3-manage<?= $gestione ? ' on' : '' ?>" href="?gestione=1">⚙ Gestisci settori</a>
       </aside>
 
       <main class="bd3-main">

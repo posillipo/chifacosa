@@ -133,3 +133,8 @@
 .bd3-rule-edit textarea{width:100%;line-height:1.5}
 .bd3-rule-edit h4{margin:0 0 4px}
 @media (max-width:860px){.bd3-sec-grid{grid-template-columns:1fr}}
+
+/* Impostazioni settori: icona in alto accanto a "Nuova attività" */
+.bd3-headactions{display:flex;gap:8px;align-items:center}
+.bd3-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--bd-line);background:var(--bd-card);color:var(--bd-ink);font-size:1.15rem;text-decoration:none}
+.bd3-iconbtn:hover,.bd3-iconbtn.on{border-color:var(--bd-accent);color:var(--bd-accent);background:var(--bd-accent-soft)}
