@@ -145,3 +145,4 @@
 .bd3-headactions{display:flex;gap:8px;align-items:center;flex:0 0 auto}
 .bd3-head > .bd3-new{flex:0 0 auto}
 .bd3-sec-card.hl{outline:2px solid var(--bd-accent);outline-offset:2px}
+.bd3-sec-stack{display:flex;flex-direction:column;gap:14px;margin-top:8px}

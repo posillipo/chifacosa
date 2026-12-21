@@ -362,32 +362,14 @@ include __DIR__ . '/../_dash_header.php';
                 <span class="bd3-n"><?= (int) ($countBySector[$sid] ?? 0) ?> attività</span>
               </header>
 
-              <div class="bd3-sec-grid">
-                <div>
-                  <h4>Dipendenti</h4>
-                  <div class="bd3-people">
-                    <?php if (!$mem): ?><span class="muted">Nessun dipendente</span><?php endif; ?>
-                    <?php foreach ($mem as $m): ?>
-                      <span class="bd3-person<?= $m['is_head'] ? ' head' : '' ?>">
-                        <?= e($m['actor']) ?><?= $m['is_head'] ? ' · capo' : '' ?>
-                        <form method="post">
-                          <?= csrfField() ?><input type="hidden" name="action" value="remove_member">
-                          <input type="hidden" name="sector_id" value="<?= $sid ?>">
-                          <input type="hidden" name="actor" value="<?= e($m['actor']) ?>">
-                          <button class="bd3-x" type="submit" aria-label="Rimuovi <?= e($m['actor']) ?>" title="Rimuovi">×</button>
-                        </form>
-                      </span>
-                    <?php endforeach; ?>
-                  </div>
-                  <form method="post" class="bd3-inline">
-                    <?= csrfField() ?><input type="hidden" name="action" value="add_member">
-                    <input type="hidden" name="sector_id" value="<?= $sid ?>">
-                    <input type="text" name="actor" maxlength="30" placeholder="etichetta (es. claude)" required>
-                    <label class="bd3-check"><input type="checkbox" name="is_head" value="1"> capo</label>
-                    <button class="bd3-btn" type="submit">Aggiungi</button>
-                  </form>
-                </div>
-
+              <form method="post" class="bd3-rule-edit">
+                <?= csrfField() ?><input type="hidden" name="action" value="update_sector_description">
+                <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                <label><h4>Regola generale</h4>
+                  <textarea name="description" rows="4" maxlength="2000"><?= e($sec['description'] ?? '') ?></textarea></label>
+                <div><button class="bd3-btn primary" type="submit">Salva regola</button></div>
+              </form>
+              <div class="bd3-sec-stack">
                 <div>
                   <h4>Progetti marketing</h4>
                   <div class="bd3-people">
@@ -415,15 +397,32 @@ include __DIR__ . '/../_dash_header.php';
                   </form>
                   <?php endif; ?>
                 </div>
-              </div>
+                <div>
+                  <h4>Dipendenti</h4>
+                  <div class="bd3-people">
+                    <?php if (!$mem): ?><span class="muted">Nessun dipendente</span><?php endif; ?>
+                    <?php foreach ($mem as $m): ?>
+                      <span class="bd3-person<?= $m['is_head'] ? ' head' : '' ?>">
+                        <?= e($m['actor']) ?><?= $m['is_head'] ? ' · capo' : '' ?>
+                        <form method="post">
+                          <?= csrfField() ?><input type="hidden" name="action" value="remove_member">
+                          <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                          <input type="hidden" name="actor" value="<?= e($m['actor']) ?>">
+                          <button class="bd3-x" type="submit" aria-label="Rimuovi <?= e($m['actor']) ?>" title="Rimuovi">×</button>
+                        </form>
+                      </span>
+                    <?php endforeach; ?>
+                  </div>
+                  <form method="post" class="bd3-inline">
+                    <?= csrfField() ?><input type="hidden" name="action" value="add_member">
+                    <input type="hidden" name="sector_id" value="<?= $sid ?>">
+                    <input type="text" name="actor" maxlength="30" placeholder="etichetta (es. claude)" required>
+                    <label class="bd3-check"><input type="checkbox" name="is_head" value="1"> capo</label>
+                    <button class="bd3-btn" type="submit">Aggiungi</button>
+                  </form>
+                </div>
 
-              <form method="post" class="bd3-rule-edit">
-                <?= csrfField() ?><input type="hidden" name="action" value="update_sector_description">
-                <input type="hidden" name="sector_id" value="<?= $sid ?>">
-                <label><h4>Regola generale</h4>
-                  <textarea name="description" rows="4" maxlength="2000"><?= e($sec['description'] ?? '') ?></textarea></label>
-                <div><button class="bd3-btn primary" type="submit">Salva regola</button></div>
-              </form>
+              </div>
             </article>
             <?php endforeach; ?>
           </section>
