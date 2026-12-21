@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // soglia temporale — vedi dashboard_post.php), questo è fisso e vale solo per QUESTO
         // post, per sempre — vedi emitPostRedirectLink() in functions.php.
         $redirectLink = trim($_POST['redirect_link'] ?? '');
-        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? $_POST['visibility'] : 'public';
+        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? ($_POST['visibility'] ?? 'public') : 'public';
         $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
         // Niente più azzeramento automatico se la data è nel passato: per la visibilità pubblica
         // una publish_at passata equivale già a NULL (vedi "publish_at IS NULL OR publish_at <=
@@ -208,11 +208,11 @@ include __DIR__ . '/_dash_header.php';
   </div>
   <?php endif; ?>
 
-  <?php if (($post['visibility'] ?? 'public') !== 'private'): ?>
+  <?php if (($post['visibility'] ?? 'public') === 'public'): ?>
     <p><a href="/<?= e($profile['slug']) ?>/timeline/<?= (int) $post['id'] ?>" target="_blank">Vedi pagina pubblica ↗</a></p>
   <?php endif; ?>
 
-  <?php if (!empty($profile['telegram_chat_id']) && ($post['visibility'] ?? 'public') !== 'private'): ?>
+  <?php if (!empty($profile['telegram_chat_id']) && ($post['visibility'] ?? 'public') === 'public'): ?>
   <div class="card">
     <div class="section-title" style="margin-top:0;">Telegram</div>
     <p style="color:var(--text-muted);font-size:13px;">Invia questo post manualmente al canale Telegram <strong><?= e($profile['telegram_chat_title'] ?: $profile['telegram_chat_id']) ?></strong>.</p>

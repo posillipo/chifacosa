@@ -29,7 +29,7 @@ if (!$isOwner && $post['visibility'] === 'draft') {
     http_response_code(404);
     exit('Contenuto non trovato.');
 }
-if (!$isOwner && !$isPreview && ($post['visibility'] === 'private' || $isScheduledFuture)) {
+if (!$isOwner && !$isPreview && ($post['visibility'] !== 'public' || $isScheduledFuture)) {
     http_response_code(404);
     exit('Contenuto non trovato.');
 }
@@ -80,7 +80,7 @@ $pageUrl = siteUrl('/' . $slug . '/timeline/' . $postId);
 // altrimenti il crawler di Meta, dopo aver letto la pagina con successo, ri-verifica proprio
 // l'URL dichiarato in og:url — che senza token darebbe di nuovo 404, facendo fallire l'intera
 // anteprima social anche se la pagina originale era stata letta correttamente.
-if ($post['visibility'] === 'private' || $isScheduledFuture) {
+if ($post['visibility'] !== 'public' || $isScheduledFuture) {
     $pageUrl = withPreviewToken($pageUrl, 'pensiero', $postId);
 }
 // Con più di una foto, l'immagine esposta a og:image/Twitter (quella che finisce sui social

@@ -33,10 +33,11 @@ if (($v['status'] ?? 'open') === 'approved' && $v['author'] !== BOARD_DIRECTOR_A
 // essere di questo profilo); un messaggio nuovo apre un thread proprio, dopo l'INSERT.
 $threadId = null;
 if (isset($v['reply_to_id'])) {
-    $stmt = getDB()->prepare('SELECT id, thread_id FROM board_messages WHERE id = ? AND user_id = ?');
+    $stmt = getDB()->prepare('SELECT * FROM board_messages WHERE id = ? AND user_id = ?');
     $stmt->execute([$v['reply_to_id'], $auth['user_id']]);
     $parent = $stmt->fetch();
-    if (!$parent) {
+    // Un messaggio che l'autore non può vedere è come se non esistesse.
+    if (!$parent || !apiBoardMessageVisible($parent, $auth['user_id'], $v['author'])) {
         apiError(422, '"reply_to_id" non corrisponde a nessun messaggio di questo profilo.', $auth['token_id'], $auth['user_id']);
     }
     $threadId = $parent['thread_id'] !== null ? (int) $parent['thread_id'] : (int) $parent['id'];
@@ -67,7 +68,7 @@ if ($threadId !== null) {
     $rootSector = getDB()->prepare('SELECT sector_id FROM board_messages WHERE id = ?');
     $rootSector->execute([$threadId]);
     $root = $rootSector->fetchColumn();
-    $sectorId = ($root !== false && $root !== null) ? (int) $root : $sectorId;
+    $sectorId = ($root !== false && $root !== null) ? (int) $root : null;
 }
 // Solo i membri del settore (e il direttore) possono scrivere o rispondere nel settore.
 if ($sectorId !== null) {

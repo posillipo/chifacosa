@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? $_POST['visibility'] : 'public';
+        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? ($_POST['visibility'] ?? 'public') : 'public';
         $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
         // Interpretato nel fuso orario scelto dal profilo (Dashboard -> Profilo e anagrafica),
         // non in quello del server — vedi parseLocalDateTime() in functions.php.

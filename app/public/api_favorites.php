@@ -58,7 +58,7 @@ function favParsePublishAt($raw, int $tokenId, int $userId): ?string {
         return null;
     }
     try {
-        $dt = new DateTime($raw);
+        $dt = apiParseDate($raw);
         $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
         return $dt->format('Y-m-d H:i:s');
     } catch (Exception $e) {

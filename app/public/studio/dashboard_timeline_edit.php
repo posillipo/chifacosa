@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // soglia temporale — vedi dashboard_post.php), questo è fisso e vale solo per QUESTO
         // post, per sempre — vedi emitPostRedirectLink() in functions.php.
         $redirectLink = trim($_POST['redirect_link'] ?? '');
-        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? $_POST['visibility'] : 'public';
+        $visibility = in_array($_POST['visibility'] ?? 'public', ['public', 'private', 'draft'], true) ? ($_POST['visibility'] ?? 'public') : 'public';
         $inFeed = !empty($_POST['in_feed']) ? 1 : 0;
         // Niente più azzeramento automatico se la data è nel passato: per la visibilità pubblica
         // una publish_at passata equivale già a NULL (vedi "publish_at IS NULL OR publish_at <=
@@ -107,7 +107,7 @@ $extraPhotosStmt->execute([$id]);
 $extraPhotos = $extraPhotosStmt->fetchAll();
 
 include __DIR__ . '/../_dash_header.php';
-$isPrivate = ($post['visibility'] ?? 'public') === 'private';
+$isPrivate = ($post['visibility'] ?? 'public') !== 'public';
 $photoCount = ($post['image_path'] ? 1 : 0) + count($extraPhotos);
 ?>
   <?php if (isset($_GET['tg']) && $_GET['tg'] === 'ok'): ?><div class="alert success">Inviato su Telegram!</div><?php endif; ?>

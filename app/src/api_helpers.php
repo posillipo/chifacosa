@@ -41,7 +41,7 @@ function apiError(int $httpCode, string $message, ?int $tokenId = null, ?int $us
 
 function logApiRequest(?int $tokenId, ?int $userId, string $method, string $endpoint, int $statusCode): void {
     $stmt = getDB()->prepare('INSERT INTO api_request_logs (api_token_id, user_id, method, endpoint, status_code, ip_address) VALUES (?,?,?,?,?,?)');
-    $stmt->execute([$tokenId, $userId, $method, parse_url($endpoint, PHP_URL_PATH) ?: $endpoint, $statusCode, apiClientIp()]);
+    $stmt->execute([$tokenId, $userId, $method, mb_substr(parse_url($endpoint, PHP_URL_PATH) ?: $endpoint, 0, 200), $statusCode, apiClientIp()]);
 }
 
 // Genera un nuovo token API per un profilo: formato sk_{brand}_{32 caratteri casuali}, dove
@@ -198,6 +198,17 @@ function downloadImageFromUrlAsCover(string $url, string $slug): ?array {
 // Converte un DATETIME salvato (nel fuso del server, UTC) in ISO 8601 nel fuso Europe/Rome — le
 // risposte dell'API mostrano sempre le date in questo fuso, come dalla nota "Timezone: Europe/Rome"
 // della specifica, indipendentemente da come il server è configurato internamente.
+// Come new DateTime(), ma rifiuta le date che non esistono (31 febbraio), che PHP sposterebbe in
+// silenzio a un altro giorno. Lancia un'eccezione, come new DateTime() con un testo non valido.
+function apiParseDate(string $raw): DateTime {
+    $dt = new DateTime($raw);
+    $err = DateTime::getLastErrors();
+    if ($err !== false && ($err['warning_count'] > 0 || $err['error_count'] > 0)) {
+        throw new InvalidArgumentException('Data inesistente: ' . $raw);
+    }
+    return $dt;
+}
+
 function apiFormatDateTimeRome(?string $datetime): ?string {
     if (!$datetime) {
         return null;
@@ -212,7 +223,8 @@ function apiFormatDateTimeRome(?string $datetime): ?string {
 // combinazione delle due è già sufficiente e coerente con come il resto del sito già interpreta
 // questi due campi (vedi WHERE in getTimelineFeedForUsers() e timeline_post.php).
 function apiDerivePostStatus(array $post): string {
-    if (($post['visibility'] ?? 'public') === 'private') {
+    // Bozza e "Solo io" non sono pubblici: per chi legge via API sono entrambi "draft".
+    if (($post['visibility'] ?? 'public') !== 'public') {
         return 'draft';
     }
     if (!empty($post['publish_at']) && strtotime($post['publish_at']) > time()) {
@@ -233,6 +245,7 @@ function apiSerializePost(array $post, string $slug): array {
         'call_to_action' => $post['call_to_action'] ?? null,
         'redirect_link' => $post['redirect_link'] ?? null,
         'status' => apiDerivePostStatus($post),
+        'visibility' => $post['visibility'] ?? 'public',
         'publication_date' => apiFormatDateTimeRome($post['publish_at'] ?? null),
         'source' => $post['source'] ?? 'dashboard',
         'created_at' => apiFormatDateTimeRome($post['created_at'] ?? null),
@@ -291,7 +304,7 @@ function apiValidateSocialPostPayload(array $data, bool $partial): array {
     $hasPublicationDate = array_key_exists('publication_date', $data) && trim((string) $data['publication_date']) !== '';
     if ($hasPublicationDate) {
         try {
-            $dt = new DateTime((string) $data['publication_date']);
+            $dt = apiParseDate((string) $data['publication_date']);
             $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
             $publishAt = $dt->format('Y-m-d H:i:s');
         } catch (Exception $e) {
@@ -313,10 +326,11 @@ function apiValidateSocialPostPayload(array $data, bool $partial): array {
     }
 
     if ($status !== null) {
-        $values['visibility'] = $status === 'draft' ? 'private' : 'public';
+        $values['visibility'] = $status === 'draft' ? 'draft' : 'public';
         if ($hasPublicationDate) {
             $values['publish_at'] = $status === 'published' && strtotime($publishAt) <= time() ? null : $publishAt;
-        } elseif (!$partial) {
+        } elseif (!$partial || $status === 'published') {
+            // "published" senza data vuol dire subito visibile: si toglie anche una vecchia data futura.
             $values['publish_at'] = null;
         }
     } elseif ($hasPublicationDate) {
@@ -463,7 +477,7 @@ function apiValidateBlogPostPayload(array $data, bool $partial): array {
 
     if (array_key_exists('publication_date', $data) && trim((string) $data['publication_date']) !== '') {
         try {
-            $dt = new DateTime((string) $data['publication_date']);
+            $dt = apiParseDate((string) $data['publication_date']);
             $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
             $values['published_at'] = $dt->format('Y-m-d H:i:s');
         } catch (Exception $e) {
@@ -592,7 +606,7 @@ function apiValidateEventPayload(array $data, bool $partial): array {
             $values['publish_at'] = null;
         } else {
             try {
-                $dt = new DateTime($raw);
+                $dt = apiParseDate($raw);
                 $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
                 $values['publish_at'] = $dt->format('Y-m-d H:i:s');
             } catch (Exception $e) {
@@ -603,7 +617,7 @@ function apiValidateEventPayload(array $data, bool $partial): array {
 
     if (array_key_exists('event_date', $data) && trim((string) $data['event_date']) !== '') {
         try {
-            $dt = new DateTime((string) $data['event_date']);
+            $dt = apiParseDate((string) $data['event_date']);
             $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
             $values['event_date'] = $dt->format('Y-m-d H:i:s');
         } catch (Exception $e) {
@@ -694,7 +708,10 @@ function apiSerializeBoardMessage(array $m): array {
         'recipient' => $m['recipient'],
         'type' => $m['message_type'],
         'status' => $m['status'],
+        'title' => $m['title'] ?? null,
         'body' => $m['body'],
+        'sector_id' => isset($m['sector_id']) ? (int) $m['sector_id'] : null,
+        'recurrence' => $m['recurrence'] ?? 'none',
         'ref_type' => $m['ref_type'],
         'ref_id' => $m['ref_id'] !== null ? (int) $m['ref_id'] : null,
         'created_at' => apiFormatDateTimeRome($m['created_at'] ?? null),
@@ -896,7 +913,7 @@ function apiValidateAlbumPayload(array $data, bool $partial): array {
             $values['publish_at'] = null;
         } else {
             try {
-                $dt = new DateTime($raw);
+                $dt = apiParseDate($raw);
                 $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
                 $values['publish_at'] = $dt->format('Y-m-d H:i:s');
             } catch (Exception $e) {
@@ -981,29 +998,42 @@ function apiBoardVisibilitySql(int $userId, ?string $reader): array {
     if ($reader === BOARD_DIRECTOR_ACTOR) {
         return ['1=1', []];
     }
-    if ($reader === null) {
-        return ['sector_id IS NULL', []];
-    }
-    $sectorIds = apiBoardSectorIdsOfActor($userId, $reader);
+    // Vale il settore dell'attività principale del thread: alcune risposte sono state salvate senza settore.
+    $sector = 'COALESCE((SELECT r.sector_id FROM board_messages r WHERE r.id = board_messages.thread_id), sector_id)';
+    $sectorIds = $reader === null ? [] : apiBoardSectorIdsOfActor($userId, $reader);
     if (!$sectorIds) {
-        return ['sector_id IS NULL', []];
+        return ["{$sector} IS NULL", []];
     }
     $in = implode(',', array_fill(0, count($sectorIds), '?'));
     return [
-        "(sector_id IS NULL OR (sector_id IN ({$in}) AND (recipient = 'all' OR recipient = ? OR author = ?)))",
+        "({$sector} IS NULL OR ({$sector} IN ({$in}) AND (recipient = 'all' OR recipient = ? OR author = ?)))",
         array_merge($sectorIds, [$reader, $reader]),
     ];
 }
 
+// Settore di un messaggio: quello dell'attività principale del suo thread, altrimenti il proprio.
+function apiBoardMessageSectorId(array $message): ?int {
+    if ($message['thread_id'] !== null && (int) $message['thread_id'] !== (int) $message['id']) {
+        $stmt = getDB()->prepare('SELECT sector_id FROM board_messages WHERE id = ?');
+        $stmt->execute([$message['thread_id']]);
+        $root = $stmt->fetchColumn();
+        if ($root !== false && $root !== null) {
+            return (int) $root;
+        }
+    }
+    return $message['sector_id'] !== null ? (int) $message['sector_id'] : null;
+}
+
 // Stessa regola, per un singolo messaggio già letto.
 function apiBoardMessageVisible(array $message, int $userId, ?string $reader): bool {
-    if ($reader === BOARD_DIRECTOR_ACTOR || $message['sector_id'] === null) {
+    $sectorId = apiBoardMessageSectorId($message);
+    if ($reader === BOARD_DIRECTOR_ACTOR || $sectorId === null) {
         return true;
     }
     if ($reader === null) {
         return false;
     }
-    if (!in_array((int) $message['sector_id'], apiBoardSectorIdsOfActor($userId, $reader), true)) {
+    if (!in_array($sectorId, apiBoardSectorIdsOfActor($userId, $reader), true)) {
         return false;
     }
     return $message['recipient'] === 'all' || $message['recipient'] === $reader || $message['author'] === $reader;
@@ -1011,10 +1041,7 @@ function apiBoardMessageVisible(array $message, int $userId, ?string $reader): b
 
 // Errore se l'autore non può scrivere nel settore (o rivolgersi a un non membro); null se consentito.
 function apiBoardSectorWriteError(int $userId, int $sectorId, string $author, string $recipient): ?string {
-    if ($author === BOARD_DIRECTOR_ACTOR) {
-        return null;
-    }
-    if (!apiBoardIsMember($userId, $sectorId, $author)) {
+    if ($author !== BOARD_DIRECTOR_ACTOR && !apiBoardIsMember($userId, $sectorId, $author)) {
         return 'Non sei membro di questo settore: non puoi scrivere né rispondere nelle attività del settore.';
     }
     if (!in_array($recipient, ['all', BOARD_DIRECTOR_ACTOR], true) && !apiBoardIsMember($userId, $sectorId, $recipient)) {

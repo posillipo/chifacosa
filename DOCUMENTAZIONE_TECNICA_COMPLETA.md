@@ -504,3 +504,15 @@ Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_o
 ### Bozze (Blog e Timeline) e API
 - `blog_posts.published_at` NULL = bozza; `timeline_posts.visibility = 'draft'` = bozza. Le API blog accettano `status: "draft" | "published"` in creazione e modifica; `/youtube/timeline` accetta `visibility: "draft"`. Vedi migrazione `2026_12_20_bozze_bacheca.sql`.
 - Bacheca: attività raggruppate per giorno, con ID, autore, destinatario, tipo, stato, data e ora (`dashboard_board.php`).
+
+## Bacheca per settori: regole di accesso
+- Settore di un messaggio = settore dell'attività principale del suo thread (`apiBoardMessageSectorId()`), anche per risposte salvate senza settore.
+- Lettura via API: il lettore si dichiara con `X-Board-As` + `X-Board-Signature`. Vede i messaggi senza settore e quelli dei propri settori rivolti a tutti, a lui o scritti da lui; il direttore vede tutto. Senza firma valida: solo i messaggi senza settore.
+- Scrittura, risposta e cambio di destinatario: autore e destinatario devono far parte del settore.
+- Ogni POST su `/api/v1/board/sectors*` richiede `signature` del direttore (403 altrimenti); l'elenco in GET no.
+- Le risposte API dei messaggi includono `title`, `sector_id`, `recurrence`.
+- `studio/dashboard_board.php` è generata da `scripts/make-studio.py` dalla pagina originale (non ha più un override).
+
+## Date e stati via API
+- Le date inesistenti (es. 31 febbraio) sono rifiutate con 422 (`apiParseDate()`, `cfcStrictDateTime()`); nella coda social una data non valida non diventa mai "pubblica subito".
+- Post Timeline: `status: draft` salva `visibility = 'draft'`; bozze e "Solo io" risultano entrambi `draft`, il campo `visibility` li distingue. `status: published` senza data rende subito visibile anche un post programmato.

@@ -452,7 +452,7 @@ function paItaliaFooterData(array $artist, string $slug): array {
     $q = getDB()->prepare('SELECT id, name FROM blog_categories WHERE user_id=? ORDER BY name ASC LIMIT 12');
     $q->execute([$uid]);
     $cats = $q->fetchAll();
-    $tags = array_slice(array_keys(getBlogTagCounts($uid)), 0, 12);
+    $tags = array_slice(array_keys(getBlogTagCounts($uid, true)), 0, 12);
     $q = getDB()->prepare('SELECT title, slug, published_at FROM blog_posts WHERE user_id=? AND published_at <= NOW() ORDER BY published_at DESC LIMIT 5');
     $q->execute([$uid]);
     $posts = $q->fetchAll();
@@ -1396,7 +1396,7 @@ function renderPaItaliaCheAmoPage(array $artist, string $slug, array $visibleMod
 // Stessi dati e stesso carosello della versione classica; cambia solo la presentazione.
 function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug, array $photos, array $sameDayPosts, bool $isOwner = false, bool $isScheduledFuture = false, bool $isPreview = false): string {
     $pageUrl = siteUrl('/' . $slug . '/timeline/' . (int) $post['id']);
-    if ($post['visibility'] === 'private' || $isScheduledFuture) {
+    if ($post['visibility'] !== 'public' || $isScheduledFuture) {
         $pageUrl = withPreviewToken($pageUrl, 'pensiero', (int) $post['id']);
     }
     $anteprima = $post['testo'] ? paItaliaExcerpt($post['testo'], 150) : ('Nuovo aggiornamento su ' . siteName());
@@ -1408,7 +1408,7 @@ function renderPaItaliaTimelinePostPage(array $post, array $artist, string $slug
     <?= paItaliaBreadcrumb($slug, ['Timeline' => '/' . $slug . '/timeline'], 'Aggiornamento') ?>
     <div class="row justify-content-center">
       <div class="col-12 col-lg-8">
-        <?php if (($isOwner || $isPreview) && ($post['visibility'] === 'private' || $isScheduledFuture)): ?>
+        <?php if (($isOwner || $isPreview) && ($post['visibility'] !== 'public' || $isScheduledFuture)): ?>
           <div class="alert alert-warning" role="status">Questo aggiornamento non è visibile al pubblico al momento (Solo io, o programmato per il futuro) — <?= e(previewNoticeSuffix($isOwner)) ?></div>
         <?php endif; ?>
         <p class="small text-muted mb-1"><?= e($artist['display_name']) ?> · <?= e(formatLocalDateTime($post['created_at'], $artist)) ?></p>

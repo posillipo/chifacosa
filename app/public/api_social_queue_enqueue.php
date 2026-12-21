@@ -65,14 +65,18 @@ if ($scheduledFor) {
     $dt = cfcStrictDateTime((string) $scheduledFor);
     if (!$dt) {
         // ISO 8601 con fuso orario (es. 2026-10-31T09:00:00+01:00): convertito nel fuso del server.
-        try {
-            $dt = new DateTime((string) $scheduledFor);
+        // La parte data/ora deve esistere davvero (niente 31 febbraio spostato a marzo).
+        if (preg_match('/^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/i', trim((string) $scheduledFor), $isoM)
+            && cfcStrictDateTime($isoM[1])) {
+            $dt = new DateTime(trim((string) $scheduledFor));
             $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
-        } catch (Exception $e) {
-            $dt = null;
         }
     }
-    $scheduledFor = $dt ? $dt->format('Y-m-d H:i:s') : null;
+    if (!$dt) {
+        // Mai trasformare una data sbagliata in "nessuna data": vorrebbe dire pubblicare subito.
+        apiError(422, 'scheduled_for non è una data valida: usa "YYYY-MM-DD HH:MM" oppure ISO 8601 con fuso orario.', $auth['token_id'], $auth['user_id']);
+    }
+    $scheduledFor = $dt->format('Y-m-d H:i:s');
 }
 
 $validated = socialRegistryValidate($body);

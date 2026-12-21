@@ -103,14 +103,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($isPublic) { // con data futura socialQueueBuildSq accoda subito l'uscita
-            $stmtFan = getDB()->prepare('SELECT publication_title, publication_image FROM fan_favorite_publications WHERE id=? AND user_id=?');
+            $stmtFan = getDB()->prepare('SELECT publication_title, image_path FROM fan_favorite_publications WHERE id=? AND user_id=?');
             $stmtFan->execute([$id, $profile['id']]);
             $fanRow = $stmtFan->fetch() ?: [];
             require_once __DIR__ . '/../../src/metricool_queue.php';
             $sq = socialQueueBuildSq((int) $profile['id'], 'fan_publication', [
                 'content_id' => $id,
                 'title'      => $fanRow['publication_title'] ?? '',
-                'image_url'  => $imagePath ? siteUrl($imagePath) : (($fanRow['publication_image'] ?? '') ?: null),
+                'image_url'  => $imagePath ? siteUrl($imagePath) : (!empty($fanRow['image_path']) ? siteUrl($fanRow['image_path']) : null),
                 'public_url' => siteUrl('/' . $profile['slug'] . '/pubblicazioni-che-amo'),
             ], (bool) $isPublic, $publishAt);
         }

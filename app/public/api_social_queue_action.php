@@ -61,7 +61,13 @@ if ($action === 'enqueue') {
     // Validate/parse scheduled_for
     if ($scheduledFor) {
         $dt = cfcStrictDateTime((string) $scheduledFor);
-        $scheduledFor = $dt ? $dt->format('Y-m-d H:i:s') : null;
+        if (!$dt) {
+            // Mai trasformare una data sbagliata in "nessuna data": vorrebbe dire pubblicare subito.
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'Data di uscita non valida.']);
+            exit;
+        }
+        $scheduledFor = $dt->format('Y-m-d H:i:s');
     }
     // Avoid duplicate: if same content is already pending/processing, skip
     $dup = getDB()->prepare(
@@ -122,7 +128,13 @@ if ($action === 'reschedule') {
     $scheduledFor = $body['scheduled_for'] ?? null;
     if ($scheduledFor) {
         $dt = cfcStrictDateTime((string) $scheduledFor);
-        $scheduledFor = $dt ? $dt->format('Y-m-d H:i:s') : null;
+        if (!$dt) {
+            // Mai trasformare una data sbagliata in "nessuna data": vorrebbe dire pubblicare subito.
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'Data di uscita non valida.']);
+            exit;
+        }
+        $scheduledFor = $dt->format('Y-m-d H:i:s');
     }
     $stmt = getDB()->prepare(
         'UPDATE social_queue SET scheduled_for=? WHERE id=? AND user_id=? AND status IN ("pending","processing")'

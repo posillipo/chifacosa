@@ -117,7 +117,7 @@ if ($action === 'publications') {
     $when = date('Y-m-d H:i:s');
     if (!empty($d['published_at'])) {
         try {
-            $dt = new DateTime((string) $d['published_at']);
+            $dt = apiParseDate((string) $d['published_at']);
             $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
             $when = $dt->format('Y-m-d H:i:s');
         } catch (Throwable $e) {
