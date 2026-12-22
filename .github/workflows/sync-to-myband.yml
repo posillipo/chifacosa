@@ -67,7 +67,8 @@ jobs:
         id: diff
         run: |
           cd chifacosa
-          git diff ${{ steps.lastsync.outputs.sha }}..${{ github.sha }} -- app/public app/src app/import app/Dockerfile app/docker-entrypoint-wrapper.sh mcp-server > ../sync.patch
+          # --binary: senza, font e immagini nuovi non arrivano su myband (la patch li elenca ma non li contiene).
+          git diff --binary ${{ steps.lastsync.outputs.sha }}..${{ github.sha }} -- app/public app/src app/import app/Dockerfile app/docker-entrypoint-wrapper.sh mcp-server > ../sync.patch
           echo "size=$(wc -l < ../sync.patch | tr -d ' ')" >> "$GITHUB_OUTPUT"
 
       - name: Applica la patch a myband (salta solo le porzioni in conflitto col branding)
