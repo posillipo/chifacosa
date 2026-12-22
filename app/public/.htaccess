@@ -112,6 +112,9 @@ RewriteRule ^api/v1/pinned-items/([0-9]+)/?$ api_pinned_items_item.php?id=$1 [L,
 
 # API pubblica /api/v1/telegram/send — stesso token Bearer, invia un messaggio manuale al canale
 # Telegram collegato al profilo autenticato.
+RewriteRule ^api/v1/contacts/list/?$ api_contacts.php?action=list [L,QSA]
+RewriteRule ^api/v1/contacts/([0-9]+)/?$ api_contacts.php?action=item&id=$1 [L,QSA]
+RewriteRule ^api/v1/contacts/([0-9]+)/(reply|read)/?$ api_contacts.php?action=$2&id=$1 [L,QSA]
 RewriteRule ^api/v1/telegram/send/?$ api_telegram_send.php [L,QSA]
 
 # API /api/v1/uploads/* — caricamento di immagini generate in un album privato "Immagini social":

@@ -522,3 +522,14 @@ Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_o
 - L'articolo collegato si ricava dall'ID nella nota (es. "Bozza blog id 188").
 - `studio/dashboard_products.php`: filtro `blog=1|0`, vista `vista=righe`.
 - `GET /api/v1/blog-posts/list` accetta anche `status=draft`.
+
+## Contatti via API e MCP
+
+Messaggi del modulo pubblico «Contatti» (`contact_requests`, `contact_replies`), endpoint `api_contacts.php`, sempre limitati al profilo del token:
+
+- `GET /api/v1/contacts/list` (`unread=1`, `page`, `per_page`): elenco dei messaggi ricevuti.
+- `GET /api/v1/contacts/{id}`: messaggio completo con le risposte. La lettura non lo segna come letto.
+- `POST /api/v1/contacts/{id}/reply` (`body` fino a 5000 caratteri, `author` obbligatorio): salva la risposta, la invia subito per email e segna il messaggio come letto. Se l'email non parte, `email_sent` è `false` e la risposta si reinvia dalla pagina Contatti.
+- `POST /api/v1/contacts/{id}/read`: segna come letto.
+
+Strumenti MCP (chifacosa e myband): `list_contact_messages`, `get_contact_message`, `reply_contact_message`, `mark_contact_message_read`. Eliminazione e reinvio restano solo nella pagina.
