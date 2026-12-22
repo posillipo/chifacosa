@@ -1,0 +1,4 @@
+-- Testo di aiuto della pagina Contatti: risposte anche dalle AI via MCP. Nessuna modifica alle tabelle.
+INSERT INTO page_help (page_key, title, body, more, sort_order) VALUES
+('dashboard_contacts', 'Contatti', 'Qui arrivano i messaggi inviati dal modulo «Contatti» del tuo profilo. Puoi leggerli, segnarli come letti e rispondere.', 'Quando rispondi, l''utente riceve la tua risposta per email e la conversazione resta conservata qui. I messaggi non letti sono contati nella campanella in alto. Anche le AI collegate via MCP possono leggere questi messaggi e rispondere: le loro risposte partono subito per email e compaiono qui con la firma «IA». Eliminare un messaggio o reinviare una risposta si può fare solo da questa pagina.', 1050)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body = VALUES(body), more = VALUES(more);
