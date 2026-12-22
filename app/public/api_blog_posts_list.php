@@ -9,8 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $auth = authenticateApiRequest();
 
 $statusFilter = trim((string) ($_GET['status'] ?? ''));
-if ($statusFilter !== '' && !in_array($statusFilter, ['scheduled', 'published'], true)) {
-    apiError(422, 'Il parametro "status" deve essere uno tra scheduled, published.', $auth['token_id'], $auth['user_id']);
+if ($statusFilter !== '' && !in_array($statusFilter, ['draft', 'scheduled', 'published'], true)) {
+    apiError(422, 'Il parametro "status" deve essere uno tra draft, scheduled, published.', $auth['token_id'], $auth['user_id']);
 }
 
 $from = trim((string) ($_GET['from'] ?? ''));
@@ -34,7 +34,7 @@ if ($to !== '') {
 }
 $whereSql = implode(' AND ', $where);
 
-$stmt = getDB()->prepare("SELECT * FROM blog_posts WHERE {$whereSql} ORDER BY published_at DESC");
+$stmt = getDB()->prepare("SELECT * FROM blog_posts WHERE {$whereSql} ORDER BY (published_at IS NULL) DESC, published_at DESC, id DESC");
 $stmt->execute($params);
 $allRows = $stmt->fetchAll();
 

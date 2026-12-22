@@ -1400,3 +1400,4 @@ Applicare su tutti i database con lo stesso schema usato per le altre migrazioni
 - `2026_12_26_page_help_bacheca.sql`: solo testo di aiuto della Bacheca.
 
 `database/schema.sql` è stato riallineato: si importa su un database vuoto e contiene tutte le tabelle e colonne usate dal codice.
+- `2026_12_27_page_help_prodotti.sql`: solo testo di aiuto del Catalogo prodotti.
