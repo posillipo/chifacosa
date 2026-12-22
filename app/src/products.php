@@ -313,7 +313,46 @@ function productSerialize(array $p): array {
     ];
 }
 
-// Elenco filtrato. $f: q, category (prefisso del percorso), has_discount, in_stock, featured,
+// Uso di un prodotto per un articolo del blog: registrato con mark_product_published e post_type
+// "articolo_blog" (accettate anche varianti come "blog" o "articolo"; il tipo è un testo libero).
+// Gli altri tipi (reel, promo_queue, ...) sono usi social.
+function productBlogTypeSql(string $alias): string {
+    return "($alias.post_type LIKE '%blog%' OR $alias.post_type LIKE '%articolo%')";
+}
+
+// Usi nel blog dei prodotti indicati: [id prodotto => ['uses', 'last_at', 'post' => articolo|null]].
+// L'articolo si ricava dall'ID scritto nella nota ("Bozza blog id 188"), se esiste ed è del profilo.
+function productBlogUses(int $userId, array $productIds): array {
+    $productIds = array_values(array_unique(array_map('intval', $productIds)));
+    if (!$productIds) {
+        return [];
+    }
+    $in = implode(',', $productIds);
+    $stmt = getDB()->prepare("SELECT pp.product_id, pp.published_at, pp.note FROM product_publications pp
+        WHERE pp.user_id = ? AND pp.product_id IN ($in) AND " . productBlogTypeSql('pp') . ' ORDER BY pp.published_at DESC, pp.id DESC');
+    $stmt->execute([$userId]);
+    $out = [];
+    $postOf = [];
+    foreach ($stmt->fetchAll() as $r) {
+        $pid = (int) $r['product_id'];
+        $out[$pid] ??= ['uses' => 0, 'last_at' => $r['published_at'], 'post' => null];
+        $out[$pid]['uses']++;
+        if (!isset($postOf[$pid]) && preg_match('/(?:blog|articolo)[^0-9]{0,12}([0-9]+)/iu', (string) $r['note'], $m)) {
+            $postOf[$pid] = (int) $m[1];
+        }
+    }
+    if ($postOf) {
+        $stmt = getDB()->prepare('SELECT id, title, published_at FROM blog_posts WHERE user_id = ? AND id IN (' . implode(',', $postOf) . ')');
+        $stmt->execute([$userId]);
+        $posts = array_column($stmt->fetchAll(), null, 'id');
+        foreach ($postOf as $pid => $postId) {
+            $out[$pid]['post'] = $posts[$postId] ?? null;
+        }
+    }
+    return $out;
+}
+
+// Elenco filtrato. $f: q, category (prefisso del percorso), has_discount, in_stock, featured, blog_used,
 // only_unpublished, not_published_since_days, post_type, include_hidden, page, per_page.
 function productQuery(int $userId, array $f): array {
     $where = ['p.user_id = ?'];
@@ -339,6 +378,9 @@ function productQuery(int $userId, array $f): array {
     }
     if (!empty($f['featured'])) {
         $where[] = 'p.featured = 1';
+    }
+    if (isset($f['blog_used'])) {
+        $where[] = ($f['blog_used'] ? '' : 'NOT ') . 'EXISTS (SELECT 1 FROM product_publications pb WHERE pb.product_id = p.id AND ' . productBlogTypeSql('pb') . ')';
     }
     $typeSql = '';
     if (!empty($f['post_type'])) {

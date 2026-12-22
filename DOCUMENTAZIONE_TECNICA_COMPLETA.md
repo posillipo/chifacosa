@@ -516,3 +516,9 @@ Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_o
 ## Date e stati via API
 - Le date inesistenti (es. 31 febbraio) sono rifiutate con 422 (`apiParseDate()`, `cfcStrictDateTime()`); nella coda social una data non valida non diventa mai "pubblica subito".
 - Post Timeline: `status: draft` salva `visibility = 'draft'`; bozze e "Solo io" risultano entrambi `draft`, il campo `visibility` li distingue. `status: published` senza data rende subito visibile anche un post programmato.
+
+## Catalogo prodotti: uso negli articoli del blog
+- Fonte: `product_publications` (strumento MCP `mark_product_published`). Conta come uso nel blog un `post_type` che contiene "blog" o "articolo" (convenzione: `articolo_blog`); gli altri tipi sono usi social. Vedi `productBlogTypeSql()` e `productBlogUses()` in `app/src/products.php`.
+- L'articolo collegato si ricava dall'ID nella nota (es. "Bozza blog id 188").
+- `studio/dashboard_products.php`: filtro `blog=1|0`, vista `vista=righe`.
+- `GET /api/v1/blog-posts/list` accetta anche `status=draft`.

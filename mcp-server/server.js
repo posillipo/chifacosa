@@ -926,7 +926,7 @@ function buildMcpServer() {
 
     server.registerTool('mark_product_published', {
         title: 'Registra la pubblicazione di un prodotto',
-        description: 'Registra che un prodotto è stato usato per un post social (da chiamare subito dopo aver programmato su Metricool), così non viene riproposto da only_unpublished / not_published_since_days. post_type è libero (es. special_price, novita, reel, story). published_at: data/ora ISO 8601 con fuso, anche futura (default adesso).',
+        description: 'Registra che un prodotto è stato usato per un post social (da chiamare subito dopo aver programmato su Metricool), così non viene riproposto da only_unpublished / not_published_since_days. post_type è libero (es. special_price, novita, reel, story); per un articolo del blog usa "articolo_blog" e scrivi nella nota l\'ID dell\'articolo (es. "Bozza blog id 188"), così il catalogo lo mostra come usato. published_at: data/ora ISO 8601 con fuso, anche futura (default adesso).',
         inputSchema: {
             ...profileField,
             id: z.number().int().describe('ID del prodotto'),
