@@ -509,7 +509,7 @@ Cruscotto → gruppo «Identità» → Brand (`dashboard_brand.php` e `studio/_o
 - Settore di un messaggio = settore dell'attività principale del suo thread (`apiBoardMessageSectorId()`), anche per risposte salvate senza settore.
 - Lettura via API: il lettore si dichiara con `X-Board-As` + `X-Board-Signature`. Vede i messaggi senza settore e quelli dei propri settori rivolti a tutti, a lui o scritti da lui; il direttore vede tutto. Senza firma valida: solo i messaggi senza settore.
 - Scrittura, risposta e cambio di destinatario: autore e destinatario devono far parte del settore.
-- Ogni POST su `/api/v1/board/sectors*` richiede `signature` del direttore (403 altrimenti); l'elenco in GET no.
+- Le rotte `/api/v1/board/sectors*` (lettura e modifica) richiedono solo il token del profilo, senza firma: anche le AI possono creare settori e gestirne i membri.
 - Le risposte API dei messaggi includono `title`, `sector_id`, `recurrence`.
 - `studio/dashboard_board.php` è generata da `scripts/make-studio.py` dalla pagina originale (non ha più un override).
 

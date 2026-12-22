@@ -538,9 +538,8 @@ function buildMcpServer() {
             ...profileField,
             name: z.string().min(1).max(80).describe('Nome del settore'),
             description: z.string().max(2000).optional().describe('Regola generale del settore: tutti i membri devono seguirla'),
-            signature: z.string().min(1).describe('Il segreto assegnato all\'etichetta "direttore" (Dashboard → API). Obbligatorio: solo il direttore modifica i settori.'),
         },
-    }, async ({ profile, signature, name, description }) => toolResult(await chifacosaApi(profile, '/board/sectors', { method: 'POST', body: { name, description, signature } })));
+    }, async ({ profile, name, description }) => toolResult(await chifacosaApi(profile, '/board/sectors', { method: 'POST', body: { name, description } })));
 
     server.registerTool('update_board_sector_description', {
         title: 'Imposta la regola di un settore',
@@ -549,9 +548,8 @@ function buildMcpServer() {
             ...profileField,
             sector_id: z.number().int().describe('ID del settore'),
             description: z.string().max(2000).describe('Testo della regola (vuoto per rimuoverla)'),
-            signature: z.string().min(1).describe('Il segreto assegnato all\'etichetta "direttore" (Dashboard → API). Obbligatorio: solo il direttore modifica i settori.'),
         },
-    }, async ({ profile, signature, sector_id, description }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/description`, { method: 'POST', body: { description, signature } })));
+    }, async ({ profile, sector_id, description }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/description`, { method: 'POST', body: { description } })));
 
     server.registerTool('set_board_sector_project', {
         title: 'Associa o rimuovi un progetto marketing di un settore',
@@ -561,9 +559,8 @@ function buildMcpServer() {
             sector_id: z.number().int().describe('ID del settore'),
             marketing_project_id: z.number().int().min(1).describe('ID del progetto marketing da associare o rimuovere'),
             remove: z.boolean().optional().describe('true per togliere il progetto dal settore (default: associa)'),
-            signature: z.string().min(1).describe('Il segreto assegnato all\'etichetta "direttore" (Dashboard → API). Obbligatorio: solo il direttore modifica i settori.'),
         },
-    }, async ({ profile, signature, sector_id, marketing_project_id, remove }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/project`, { method: 'POST', body: { marketing_project_id, remove: !!remove, signature } })));
+    }, async ({ profile, sector_id, marketing_project_id, remove }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/project`, { method: 'POST', body: { marketing_project_id, remove: !!remove } })));
 
     server.registerTool('set_board_sector_member', {
         title: 'Aggiungi o aggiorna un membro di un settore',
@@ -573,9 +570,8 @@ function buildMcpServer() {
             sector_id: z.number().int().describe('ID del settore'),
             actor: boardActorSchema.describe('Etichetta dell\'AI, es. "claude", "grok", "manus"'),
             is_head: z.boolean().optional().describe('true per fare capo ufficio del settore'),
-            signature: z.string().min(1).describe('Il segreto assegnato all\'etichetta "direttore" (Dashboard → API). Obbligatorio: solo il direttore modifica i settori.'),
         },
-    }, async ({ profile, signature, sector_id, actor, is_head }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/members`, { method: 'POST', body: { actor, is_head: !!is_head, signature } })));
+    }, async ({ profile, sector_id, actor, is_head }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/members`, { method: 'POST', body: { actor, is_head: !!is_head } })));
 
     server.registerTool('remove_board_sector_member', {
         title: 'Rimuovi un membro da un settore',
@@ -584,9 +580,8 @@ function buildMcpServer() {
             ...profileField,
             sector_id: z.number().int().describe('ID del settore'),
             actor: boardActorSchema.describe('Etichetta dell\'AI da rimuovere'),
-            signature: z.string().min(1).describe('Il segreto assegnato all\'etichetta "direttore" (Dashboard → API). Obbligatorio: solo il direttore modifica i settori.'),
         },
-    }, async ({ profile, signature, sector_id, actor }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/members/remove`, { method: 'POST', body: { actor, signature } })));
+    }, async ({ profile, sector_id, actor }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/members/remove`, { method: 'POST', body: { actor } })));
 
     server.registerTool('delete_board_sector', {
         title: 'Elimina un settore della bacheca',
@@ -594,9 +589,8 @@ function buildMcpServer() {
         inputSchema: {
             ...profileField,
             sector_id: z.number().int().describe('ID del settore da eliminare'),
-            signature: z.string().min(1).describe('Il segreto assegnato all\'etichetta "direttore" (Dashboard → API). Obbligatorio: solo il direttore modifica i settori.'),
         },
-    }, async ({ profile, signature, sector_id }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/delete`, { method: 'POST', body: { signature } })));
+    }, async ({ profile, sector_id }) => toolResult(await chifacosaApi(profile, `/board/sectors/${sector_id}/delete`, { method: 'POST', body: {} })));
 
     server.registerTool('list_board_messages', {
         title: 'Leggi i messaggi della bacheca (con ID, autore, data e ora, stato)',
