@@ -16,8 +16,11 @@ function studioFeedType(string $tipo): array {
     };
 }
 
-// Stato: Errore (coda social in errore) / Programmato / Solo io / Pubblicato.
+// Stato: Bozza / Errore (coda social in errore) / Programmato / Solo io / Pubblicato.
 function studioFeedStatus(array $item): array {
+    if (!empty($item['is_draft'])) {
+        return ['Bozza', 'draft', 'fa-pen-ruler'];
+    }
     $q = $item['x_queue'] ?? null;
     if ($q && ($q['status'] ?? '') === 'failed') {
         return ['Errore', 'danger', 'fa-circle-exclamation'];
@@ -51,7 +54,7 @@ function studioRenderFeedCard(array $item, ?string $viewer, bool $metricool, str
         $h .= '<span class="stc-status stc-s-grey">Fuori dal Feed</span>';
     }
     $h .= '</div><h4 class="stc-title"><a href="' . e($href) . '"' . $fp . '>' . e($title) . '</a></h4>';
-    $h .= '<div class="stc-meta2">' . e($item['display_name']) . ($mine ? ' <b>(tu)</b>' : '') . ($when !== '' ? ' · ' . e($when) : '') . ($mine && !empty($item['x_author']) ? ' · ' . authorBadgeHtml((string) $item['x_author']) : '') . '</div>';
+    $h .= '<div class="stc-meta2">' . e($item['display_name']) . ($mine ? ' <b>(tu)</b>' : '') . ($when !== '' ? ' · ' . (!empty($item['is_draft']) ? 'creata ' : '') . e($when) : '') . ($mine && !empty($item['x_author']) ? ' · ' . authorBadgeHtml((string) $item['x_author']) : '') . '</div>';
     $h .= '<div class="stc-actions">';
     if ($mine) {
         $h .= '<a class="stc-act primary" href="' . e((string) ($item['edit_url'] ?? $item['url'])) . '"><i class="fa-solid fa-pen"></i><span>Modifica</span></a>';

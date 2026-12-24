@@ -543,3 +543,7 @@ Strumenti MCP (chifacosa e myband): `list_contact_messages`, `get_contact_messag
 - L'autore è registrato solo per post, articoli, eventi, album, video e servizi.
 - `details` contiene i campi propri del tipo; i testi oltre 300 caratteri sono accorciati se manca `include_text`.
 - La coda social non è considerata.
+
+## Bozze nel Feed della dashboard
+
+`getTimelineFeedForUsers()` in modalità proprietario (`$ownerId > 0`) segna le bozze con `is_draft` (post con `visibility = 'draft'`, articoli senza `published_at`) e usa per loro la data di creazione. Il Feed le mostra con lo stato «Bozza» e il filtro `stato=bozza`. Le pagine pubbliche e i profili che seguono non le ricevono mai.
