@@ -56,8 +56,7 @@ $loadRows = function (array $items, ?array $cols) use ($uid): array {
     $rows = [];
     foreach ($ids as $tipo => $list) {
         $select = $cols === null ? '*' : implode(', ', array_merge($cols,
-            in_array($tipo, ['blog', 'pensiero', 'album_foto', 'servizio', 'evento', 'video'], true) ? ['created_by'] : [],
-            $tipo === 'pensiero' ? ['visibility'] : []));
+            in_array($tipo, ['blog', 'pensiero', 'album_foto', 'servizio', 'evento', 'video'], true) ? ['created_by'] : []));
         foreach (array_chunk($list, 500) as $chunk) {
             $st = getDB()->prepare("SELECT $select FROM `" . PINNABLE_CONTENT_TYPES[$tipo]['table'] . '` WHERE user_id = ? AND id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')');
             $st->execute(array_merge([$uid], $chunk));
@@ -77,7 +76,7 @@ $light = $loadRows($items, ['id', 'created_at']);
 $out = [];
 foreach ($items as $it) {
     $r = $light[$it['tipo']][(int) $it['item_id']] ?? [];
-    $isDraft = $it['tipo'] === 'blog' ? empty($it['data']) : ($r['visibility'] ?? '') === 'draft';
+    $isDraft = !empty($it['is_draft']);
     $it['_created'] = $r['created_at'] ?? null;
     $it['_author'] = $r['created_by'] ?? null;
     $it['_status'] = $isDraft ? 'draft' : (strtotime((string) $it['data']) > time() ? 'scheduled' : 'published');

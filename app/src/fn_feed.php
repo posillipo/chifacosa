@@ -72,14 +72,23 @@ function getTimelineFeedForUsers(array $userIds, int $limit = 50, int $offset = 
         return $ownerId > 0 ? "($c OR $a.user_id = " . (int) $ownerId . ')' : $c;
     };
 
-    $stmt = $db->prepare("SELECT b.id, b.title, b.cover_path, b.slug, b.published_at, b.in_feed, b.published_at AS data, u.slug AS user_slug, p.display_name, p.avatar_path, p.dashboard_theme
+    // Bozze (solo per il proprietario): non hanno data di pubblicazione, si mostrano e si ordinano per data
+    // di creazione. Senza la colonna created_at (migrazione non eseguita) restano in fondo, senza data.
+    $blogCreated = 'NULL';
+    if ($ownerId > 0) {
+        try {
+            $blogCreated = $db->query("SHOW COLUMNS FROM blog_posts LIKE 'created_at'")->fetch() ? 'b.created_at' : 'NULL';
+        } catch (Throwable $e) {
+        }
+    }
+    $stmt = $db->prepare("SELECT b.id, b.title, b.cover_path, b.slug, b.published_at, b.in_feed, COALESCE(b.published_at, {$blogCreated}) AS data, (b.published_at IS NULL) AS is_draft, u.slug AS user_slug, p.display_name, p.avatar_path, p.dashboard_theme
         FROM blog_posts b JOIN users u ON u.id = b.user_id JOIN profiles p ON p.user_id = u.id
-        WHERE b.user_id IN ($placeholders) AND {$vis('b', 'blog')} ORDER BY b.published_at DESC LIMIT {$perTypeLimit}");
+        WHERE b.user_id IN ($placeholders) AND {$vis('b', 'blog')} ORDER BY data DESC LIMIT {$perTypeLimit}");
     $stmt->execute($userIds);
     foreach ($stmt->fetchAll() as $r) {
         $items[] = [
             'item_id' => (int) $r['id'],
-            'x_pub' => isset($r['x_pub']) ? (int) $r['x_pub'] : 1,
+            'x_pub' => (int) $r['is_draft'] === 1 ? 0 : 1, 'is_draft' => (int) $r['is_draft'] === 1,
             'in_feed' => (int) ($r['in_feed'] ?? 1), 'tipo' => 'blog', 'titolo' => $r['title'], 'cover' => $r['cover_path'], 'data' => $r['data'],
             'user_slug' => $r['user_slug'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar_path'], 'owner_tz' => $r['dashboard_theme'],
             'url' => blogPostUrl($r['user_slug'], $r),
@@ -120,7 +129,7 @@ function getTimelineFeedForUsers(array $userIds, int $limit = 50, int $offset = 
         ];
     }
 
-    $stmt = $db->prepare("SELECT tp.id, tp.title, tp.testo, tp.image_path, tp.image_thumb_path, tp.youtube_video_id, tp.youtube_thumb, tp.in_feed, tp.redirect_link, COALESCE(tp.publish_at, tp.created_at) AS data, (tp.visibility = 'public') AS x_pub, u.slug AS user_slug, p.display_name, p.avatar_path, p.dashboard_theme
+    $stmt = $db->prepare("SELECT tp.id, tp.title, tp.testo, tp.image_path, tp.image_thumb_path, tp.youtube_video_id, tp.youtube_thumb, tp.in_feed, tp.redirect_link, IF(tp.visibility = 'draft', tp.created_at, COALESCE(tp.publish_at, tp.created_at)) AS data, (tp.visibility = 'draft') AS is_draft, (tp.visibility = 'public') AS x_pub, u.slug AS user_slug, p.display_name, p.avatar_path, p.dashboard_theme
         FROM timeline_posts tp JOIN users u ON u.id = tp.user_id JOIN profiles p ON p.user_id = u.id
         WHERE tp.user_id IN ($placeholders) AND {$vis('tp', 'tl')}
         ORDER BY tp.created_at DESC LIMIT {$perTypeLimit}");
@@ -145,7 +154,7 @@ function getTimelineFeedForUsers(array $userIds, int $limit = 50, int $offset = 
     }
     foreach ($pensieroRows as $r) {
         $items[] = [
-            'id' => (int) $r['id'], 'item_id' => (int) $r['id'], 'x_pub' => isset($r['x_pub']) ? (int) $r['x_pub'] : 1,
+            'id' => (int) $r['id'], 'item_id' => (int) $r['id'], 'x_pub' => isset($r['x_pub']) ? (int) $r['x_pub'] : 1, 'is_draft' => (int) $r['is_draft'] === 1,
             'in_feed' => (int) ($r['in_feed'] ?? 1), 'tipo' => 'pensiero', 'titolo' => $r['testo'] ? textExcerpt($r['testo'], 100) : (!empty($r['title']) ? $r['title'] : ($r['image_path'] ? '📷 Foto' : '')), 'cover' => $r['youtube_thumb'] ?: $r['image_path'],
             'cover_thumb' => $r['youtube_thumb'] ?: ($r['image_thumb_path'] ?: $r['image_path']), 'youtube_video_id' => $r['youtube_video_id'] ?? null, 'data' => $r['data'],
             'raw_image_path' => $r['image_path'], 'has_multi_photo' => !empty($pensieroPhotoCounts[(int) $r['id']]),
@@ -659,10 +668,12 @@ function fanFavoritePreviewType(string $kind): string {
 function dashboardFeedBadgesHtml(array $item): string {
     $b = '';
     $st = 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap;';
-    if (!empty($item['data']) && strtotime($item['data']) > time()) {
+    if (!empty($item['is_draft'])) {
+        $b .= '<span style="background:#6C5CE7;' . $st . '">📝 Bozza</span> ';
+    } elseif (!empty($item['data']) && strtotime($item['data']) > time()) {
         $b .= '<span style="background:#f0ad4e;' . $st . '">⏰ Programmato per il ' . e(formatLocalDateTime($item['data'], ['dashboard_theme' => $item['owner_tz'] ?? null])) . '</span> ';
     }
-    if (isset($item['x_pub']) && (int) $item['x_pub'] === 0) {
+    if (empty($item['is_draft']) && isset($item['x_pub']) && (int) $item['x_pub'] === 0) {
         $b .= '<span style="background:#6c757d;' . $st . '">🔒 Solo io</span> ';
     }
     if (isset($item['in_feed']) && (int) $item['in_feed'] === 0) {
@@ -746,7 +757,7 @@ function dashboardFeedItemProps(array $item): array {
     $q = $item['x_queue'] ?? null;
     $susp = $q && !empty($q['suspended']) && in_array($q['status'], ['pending', 'processing'], true);
     return [
-        'stato'      => (!empty($item['data']) && strtotime($item['data']) > time()) ? 'programmato' : 'pubblicato',
+        'stato'      => !empty($item['is_draft']) ? 'bozza' : ((!empty($item['data']) && strtotime($item['data']) > time()) ? 'programmato' : 'pubblicato'),
         'visibilita' => (isset($item['x_pub']) && (int) $item['x_pub'] === 0) ? 'solo_io' : 'pubblico',
         'feed'       => (isset($item['in_feed']) && (int) $item['in_feed'] === 0) ? 'fuori' : 'nel',
         'coda'       => !$q ? 'none' : ($susp ? 'suspended' : (string) $q['status']),
@@ -758,7 +769,7 @@ function dashboardFeedItemProps(array $item): array {
 // Filtri del Feed dalla querystring (solo valori ammessi; l'autore è testo libero ma limitato).
 function dashboardFeedFilters(array $src): array {
     $allowed = [
-        'stato'      => ['pubblicato', 'programmato'],
+        'stato'      => ['pubblicato', 'programmato', 'bozza'],
         'visibilita' => ['pubblico', 'solo_io'],
         'feed'       => ['nel', 'fuori'],
         'coda'       => ['none', 'pending', 'processing', 'scheduled', 'done', 'failed', 'skipped', 'suspended'],
@@ -839,7 +850,7 @@ function dashboardFeedFilterBarHtml(array $f, array $authors, bool $metricoolAct
     }
     $h = '<form method="get" style="display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;">'
        . '<input type="hidden" name="view" value="' . e($viewMode) . '"><input type="hidden" name="open" value="1">'
-       . $sel('stato', 'Stato', ['' => 'Tutti', 'pubblicato' => 'Pubblicato', 'programmato' => 'Programmato'])
+       . $sel('stato', 'Stato', ['' => 'Tutti', 'pubblicato' => 'Pubblicato', 'programmato' => 'Programmato', 'bozza' => 'Bozza'])
        . $sel('visibilita', 'Visibilità', ['' => 'Tutti', 'pubblico' => 'Pubblico', 'solo_io' => 'Solo io'])
        . $sel('feed', 'Feed', ['' => 'Tutti', 'nel' => 'Nel Feed', 'fuori' => 'Non nel Feed']);
     if ($metricoolActive) {
@@ -911,7 +922,7 @@ function renderDashboardTimelineItem(array $item, ?string $viewerSlug = null, bo
     $html .= '<small style="color:var(--text-muted);text-transform:uppercase;">' . e($label) . ' · ' . e($item['display_name']) . ($isMine ? ' <span style="color:var(--accent);font-weight:700;">(tu)</span>' : '') . '</small><br>';
     $html .= '<strong>' . e($item['titolo']) . '</strong><br>';
     $isFuture = !empty($item['data']) && strtotime($item['data']) > time();
-    $html .= '<small style="color:var(--text-muted)">' . ($isFuture ? 'Da pubblicare il ' : 'Pubblicato il ') . e(italianLongDateTime($item['data'], ['dashboard_theme' => $item['owner_tz'] ?? null])) . $eventoInfo . '</small>';
+    $html .= '<small style="color:var(--text-muted)">' . (!empty($item['is_draft']) ? '<b>Bozza</b> · creata il ' : ($isFuture ? 'Da pubblicare il ' : 'Pubblicato il ')) . e(italianLongDateTime($item['data'], ['dashboard_theme' => $item['owner_tz'] ?? null])) . $eventoInfo . '</small>';
     $html .= '</div></a>';
     if (!empty($item['redirect_link'])) {
         $html .= '<a href="' . e($item['redirect_link']) . '" target="_blank" rel="noopener" class="dtc-redirect-btn" title="Verifica link personalizzato">🔗</a>';

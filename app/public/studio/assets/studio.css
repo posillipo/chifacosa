@@ -107,7 +107,7 @@ body.studio-mode .stc-violet { background: #EFEAFF; color: #5B3FD6; }
 body.studio-mode .stc-blue { background: #E0F0FF; color: #1D6FB8; }
 body.studio-mode .stc-grey { background: #EEF0F3; color: #4B5563; }
 body.studio-mode .stc-status { font-size: 12px; font-weight: 600; white-space: nowrap; }
-body.studio-mode .stc-s-ok { color: var(--st-ok); } body.studio-mode .stc-s-warn { color: #B7791F; }
+body.studio-mode .stc-s-ok { color: var(--st-ok); } body.studio-mode .stc-s-warn { color: #B7791F; } body.studio-mode .stc-s-draft { color: #6C5CE7; font-weight: 700; }
 body.studio-mode .stc-s-grey { color: var(--text-muted); } body.studio-mode .stc-s-danger { color: var(--st-danger); }
 body.studio-mode .stc-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 body.studio-mode .stc-title a { color: var(--text); }
