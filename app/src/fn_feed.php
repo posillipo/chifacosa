@@ -464,7 +464,7 @@ function getTimelineFeedForUsers(array $userIds, int $limit = 50, int $offset = 
         ];
     }
 
-    usort($items, fn($a, $b) => strtotime($b['data']) <=> strtotime($a['data']));
+    usort($items, fn($a, $b) => strtotime((string) $b['data']) <=> strtotime((string) $a['data']));
     $slice = array_slice($items, $offset, $limit);
     foreach ($slice as &$it) {
         $tpl = SCHEDULABLE_DASHBOARD_URLS[$it['tipo']] ?? null;

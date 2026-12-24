@@ -533,3 +533,13 @@ Messaggi del modulo pubblico «Contatti» (`contact_requests`, `contact_replies`
 - `POST /api/v1/contacts/{id}/read`: segna come letto.
 
 Strumenti MCP (chifacosa e myband): `list_contact_messages`, `get_contact_message`, `reply_contact_message`, `mark_contact_message_read`. Eliminazione e reinvio restano solo nella pagina.
+
+## Elenco della Timeline via API e MCP
+
+`GET /api/v1/timeline/list` (`api_timeline_list.php`), strumento MCP `list_timeline_items` su chifacosa e myband. Sola lettura, solo contenuti del profilo del token, stessa fonte della pagina Feed (`getTimelineFeedForUsers()`).
+
+- Filtri: `type` (uno o più, separati da virgola), `status` (`draft` o `pending`, `scheduled`, `published`), `from`/`to` (giorni in ora italiana), `author` (parte della firma, `none` = senza firma), `include_text=1`, `page`, `per_page` (massimo 100).
+- Le bozze esistono solo per post e articoli e non hanno data di pubblicazione: per filtro e ordine vale quella di creazione.
+- L'autore è registrato solo per post, articoli, eventi, album, video e servizi.
+- `details` contiene i campi propri del tipo; i testi oltre 300 caratteri sono accorciati se manca `include_text`.
+- La coda social non è considerata.
