@@ -1,6 +1,22 @@
 <?php
 require_once __DIR__ . '/../src/functions.php';
 
+// Con ?slug= (rotta /slug/sitemap.xml) l'elenco riguarda un solo profilo; se il profilo ha un dominio
+// proprio (es. dominio.it/sitemap.xml, servito dal proxy) gli indirizzi usano quel dominio.
+$onlySlug = is_string($_GET['slug'] ?? null) ? trim($_GET['slug']) : '';
+$onlyProfile = null;
+if ($onlySlug !== '') {
+    $st = getDB()->prepare('SELECT u.id, u.slug FROM users u JOIN profiles p ON p.user_id = u.id
+        WHERE u.slug = ? AND u.is_active = 1' . privateUserExcludeSql('u'));
+    $st->execute([$onlySlug]);
+    $onlyProfile = $st->fetch();
+    if (!$onlyProfile) {
+        http_response_code(404);
+        exit;
+    }
+    $onlyProfile['domain'] = profileCustomDomain((int) $onlyProfile['id']);
+}
+
 header('Content-Type: application/xml; charset=UTF-8');
 
 // Sitemap XML dinamica per Google Search Console — copre tutte le sezioni pubbliche e indicizzabili
@@ -11,6 +27,13 @@ header('Content-Type: application/xml; charset=UTF-8');
 // Raggiungibile su /sitemap.xml (regola dedicata in .htaccess).
 
 function sitemapUrl(string $loc, ?string $lastmod = null, string $changefreq = 'weekly', string $priority = '0.5'): void {
+    global $onlyProfile;
+    if ($onlyProfile && $onlyProfile['domain'] !== '') {
+        $loc = customDomainUrl($onlyProfile['domain'], $onlyProfile['slug'], substr($loc, strlen(siteUrl('/'))));
+    } else {
+        // L'host ufficiale è senza "www" (redirect in .htaccess): in sitemap vanno gli indirizzi definitivi.
+        $loc = preg_replace('#^(https?://)www\.#i', '$1', $loc);
+    }
     echo "<url>\n<loc>" . e($loc) . "</loc>\n";
     if ($lastmod) {
         echo '<lastmod>' . e(date('Y-m-d', strtotime($lastmod))) . "</lastmod>\n";
@@ -19,7 +42,7 @@ function sitemapUrl(string $loc, ?string $lastmod = null, string $changefreq = '
 }
 
 $db = getDB();
-$privU = privateUserExcludeSql('u');
+$privU = privateUserExcludeSql('u') . ($onlyProfile ? ' AND u.id = ' . (int) $onlyProfile['id'] : '');
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 ?>
@@ -30,11 +53,13 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 // redirect 301) e non va elencata qui: il profilo di destinazione è già incluso, con la sua
 // priorità, nel ciclo sui profili qui sotto.
 $isSingleProfileMode = (getSiteSetting('home_mode') ?: 'landing') === 'single_profile' && trim(getSiteSetting('single_profile_slug') ?: '') !== '';
-if (!$isSingleProfileMode) {
+if (!$onlyProfile && !$isSingleProfileMode) {
     sitemapUrl(siteUrl('/'), null, 'daily', '1.0');
     sitemapUrl(siteUrl('/register.php'), null, 'monthly', '0.3');
 }
-sitemapUrl(siteUrl('/credits.php'), null, 'yearly', '0.1');
+if (!$onlyProfile) {
+    sitemapUrl(siteUrl('/credits.php'), null, 'yearly', '0.1');
+}
 
 // Profili con almeno un piatto attivo nel menù — unico modo per sapere se /slug/menu è
 // davvero raggiungibile (stessa condizione di menuHasItems(), qui in blocco per tutti i profili
@@ -157,7 +182,21 @@ $stmt = $db->query("SELECT f.id, f.created_at, u.slug AS user_slug
     FROM favorite_tracks f JOIN users u ON u.id = f.user_id
     WHERE u.is_active = 1{$privU} AND f.is_public = 1 AND (f.publish_at IS NULL OR f.publish_at <= NOW())");
 foreach ($stmt->fetchAll() as $t) {
-    sitemapUrl(siteUrl('/' . $t['user_slug'] . '/brani/' . $t['id']), $t['created_at'], 'monthly', '0.4');
+    sitemapUrl(siteUrl('/' . $t['user_slug'] . '/brani/' . $t['id'] . '/scheda'), $t['created_at'], 'monthly', '0.4');
+}
+
+// Singoli video e viaggi — solo quelli pubblici e già pubblicati. Le tabelle possono mancare (migrazione non eseguita).
+foreach (['videos' => 'video', 'fan_favorite_trips' => 'viaggi'] as $table => $segment) {
+    try {
+        $rows = $db->query("SELECT x.id, x.created_at, u.slug AS user_slug
+            FROM `{$table}` x JOIN users u ON u.id = x.user_id
+            WHERE u.is_active = 1{$privU} AND x.is_public = 1 AND (x.publish_at IS NULL OR x.publish_at <= NOW())")->fetchAll();
+    } catch (Throwable $e) {
+        continue;
+    }
+    foreach ($rows as $x) {
+        sitemapUrl(siteUrl('/' . $x['user_slug'] . '/' . $segment . '/' . $x['id']), $x['created_at'], 'monthly', '0.4');
+    }
 }
 ?>
 </urlset>
