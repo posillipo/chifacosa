@@ -547,3 +547,7 @@ Strumenti MCP (chifacosa e myband): `list_contact_messages`, `get_contact_messag
 ## Bozze nel Feed della dashboard
 
 `getTimelineFeedForUsers()` in modalità proprietario (`$ownerId > 0`) segna le bozze con `is_draft` (post con `visibility = 'draft'`, articoli senza `published_at`) e usa per loro la data di creazione. Il Feed le mostra con lo stato «Bozza» e il filtro `stato=bozza`. Le pagine pubbliche e i profili che seguono non le ricevono mai.
+
+## Dominio personale del profilo
+
+`profiles.custom_domain` (Dashboard → Profilo → Dominio personale), funzioni in `app/src/fn_custom_domain.php`. Se impostato, `/slug/feed` usa quel dominio in tutti gli indirizzi (canale, elementi, immagini) e toglie `/slug`, perché il proxy del dominio lo aggiunge da solo; il proxy deve servire anche `/uploads/`. Canonical, sitemap e link condivisi restano sul dominio del portale. Senza la colonna (migrazione non eseguita) tutto resta come prima.

@@ -1403,3 +1403,4 @@ Applicare su tutti i database con lo stesso schema usato per le altre migrazioni
 - `2026_12_27_page_help_prodotti.sql`: solo testo di aiuto del Catalogo prodotti.
 - `2026_12_28_page_help_contatti.sql`: solo testo di aiuto della pagina Contatti.
 - `2026_12_29_page_help_feed_bozze.sql`: solo testo di aiuto della pagina Feed (bozze).
+- `2026_12_30_profile_custom_domain.sql`: colonna `profiles.custom_domain` (dominio proprio) e testo di aiuto della pagina Profilo.
