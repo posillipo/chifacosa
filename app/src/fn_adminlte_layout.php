@@ -199,10 +199,10 @@ function renderPaItaliaProfileTheme(array $artist, string $slug): string {
 <meta property="og:type" content="profile">
 <meta property="og:title" content="<?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if (!empty($artist['avatar_path'])): ?><meta property="og:image" content="<?= e(siteUrl('/' . $artist['avatar_path'])) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= paItaliaAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -2011,10 +2011,10 @@ function renderAdminLteProfileTheme(array $artist, string $slug): string {
 <meta property="og:type" content="profile">
 <meta property="og:title" content="<?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if (!empty($artist['avatar_path'])): ?><meta property="og:image" content="<?= e(siteUrl('/' . $artist['avatar_path'])) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>

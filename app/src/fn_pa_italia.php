@@ -151,10 +151,10 @@ function paItaliaBlogHead(array $artist, string $slug, string $title, string $de
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
-<meta property="og:url" content="<?= e($canonical) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($canonical)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($canonical) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($canonical)) ?>">
 <?= paItaliaAssetLinks() ?>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 <?= embedPrivacyScript($artist) ?>

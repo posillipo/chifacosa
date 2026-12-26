@@ -49,9 +49,9 @@ $ogDescription = 'Il menù di ' . $artist['display_name'] . ' su ' . siteName();
 <meta property="og:type" content="website">
 <meta property="og:title" content="Menù di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <link rel="stylesheet" href="<?= assetUrl('/assets/css/style.css') ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 <style>

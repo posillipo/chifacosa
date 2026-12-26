@@ -52,7 +52,7 @@ $ogDescription = $track['display_name'] . ' — ascolta "' . $track['title'] . '
 <meta property="og:type" content="music.song">
 <meta property="og:title" content="<?= e($track['title']) ?> — <?= e($track['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($coverImage): ?>
 <meta property="og:image" content="<?= e($coverImage) ?>">
@@ -66,7 +66,7 @@ $ogDescription = $track['display_name'] . ' — ascolta "' . $track['title'] . '
 <meta name="twitter:description" content="<?= e($ogDescription) ?>">
 <?php if ($coverImage): ?><meta name="twitter:image" content="<?= e($coverImage) ?>"><?php endif; ?>
 
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <link rel="stylesheet" href="<?= assetUrl('/assets/css/style.css') ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 <style>:root { --accent: <?= e($track['theme_color'] ?: '#6C5CE7') ?>; --accent-text: <?= e(getContrastTextColor($track['theme_color'])) ?>; }</style>

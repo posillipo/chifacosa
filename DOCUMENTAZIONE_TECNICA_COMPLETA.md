@@ -550,7 +550,7 @@ Strumenti MCP (chifacosa e myband): `list_contact_messages`, `get_contact_messag
 
 ## Dominio personale del profilo
 
-`profiles.custom_domain` (Dashboard → Profilo → Dominio personale), funzioni in `app/src/fn_custom_domain.php`. Se impostato, `/slug/feed` usa quel dominio in tutti gli indirizzi (canale, elementi, immagini) e toglie `/slug`, perché il proxy del dominio lo aggiunge da solo; il proxy deve servire anche `/uploads/`. Canonical, sitemap generale e link condivisi restano sul dominio del portale. Senza la colonna (migrazione non eseguita) tutto resta come prima.
+`profiles.custom_domain` (Dashboard → Profilo → Dominio personale), funzioni in `app/src/fn_custom_domain.php`. Se impostato, `/slug/feed` usa quel dominio in tutti gli indirizzi (canale, elementi, immagini) e toglie `/slug`, perché il proxy del dominio lo aggiunge da solo; il proxy deve servire anche `/uploads/`. Canonical e og:url delle pagine passano da `canonicalUrl()`, che applica lo stesso dominio (e toglie il «www»); ogni nuova pagina pubblica deve usarla. Email, API, coda social, pulsanti di condivisione e sitemap generale restano sul dominio del portale. Un dominio nuovo si salva solo se `https://dominio/verifica-dominio` risponde con il codice del profilo; chi amministra il sito può salvarlo comunque. Senza la colonna (migrazione non eseguita) tutto resta come prima.
 
 ## Sitemap per profilo
 

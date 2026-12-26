@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === null && $customDomain === null) {
         $error = 'Dominio personale non valido: scrivi solo il tuo dominio, es. iltuonome.it.';
     }
+    $error = $error ?? customDomainSaveError((string) $customDomain, $user, $profile);
     $telefono = trim($_POST['telefono'] ?? '');
     $timezone = trim($_POST['timezone'] ?? '');
     $timezone = isset(TIMEZONE_OPTIONS[$timezone]) ? $timezone : 'rome';
@@ -148,7 +149,7 @@ include __DIR__ . '/_dash_header.php';
     <?php if (profilesHaveCustomDomainColumn()): ?>
     <label for="pf-dom">Dominio personale</label>
     <input type="text" id="pf-dom" name="custom_domain" value="<?= e($customDomainNow) ?>" placeholder="es. iltuonome.it" maxlength="190" autocapitalize="off" spellcheck="false">
-    <p style="color:var(--text-muted);font-size:13px;margin-top:4px;">Solo se hai già un tuo dominio collegato a questo profilo: il feed XML e la sitemap useranno quel dominio in tutti gli indirizzi. Altrimenti lascia vuoto.</p>
+    <p style="color:var(--text-muted);font-size:13px;margin-top:4px;">Solo se hai già un tuo dominio collegato a questo profilo: feed XML, sitemap e pagine useranno quel dominio, e Google mostrerà quello. Altrimenti lascia vuoto.</p>
     <?php endif; ?>
     <label>Colore tema (pagina pubblica)</label>
     <input type="color" name="theme_color" value="<?= e($profile['theme_color'] ?? '#6C5CE7') ?>" style="width:80px;height:44px;padding:4px;">

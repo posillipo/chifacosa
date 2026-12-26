@@ -216,7 +216,7 @@ $bandReviewers = $bandReviewers->fetchAll();
 <meta property="og:type" content="profile">
 <meta property="og:title" content="<?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 
@@ -224,7 +224,7 @@ $bandReviewers = $bandReviewers->fetchAll();
 <meta name="twitter:title" content="<?= e($artist['display_name']) ?>">
 <meta name="twitter:description" content="<?= e($ogDescription) ?>">
 
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <link rel="alternate" type="application/rss+xml" title="<?= e($artist['display_name']) ?> — <?= e(siteName()) ?>" href="<?= e(siteUrl('/' . $slug . '/feed')) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 <link rel="stylesheet" href="<?= assetUrl('/assets/css/style.css') ?>">

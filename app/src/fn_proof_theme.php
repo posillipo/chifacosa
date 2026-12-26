@@ -31,10 +31,10 @@ function renderProofHome(array $artist, string $slug): string {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($name) ?> — <?= e(siteName()) ?></title>
     <meta name="description" content="<?= e(paItaliaExcerpt($bio, 160)) ?>">
-    <link rel="canonical" href="<?= e($pageUrl) ?>">
+    <link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= e($name) ?>">
-    <meta property="og:url" content="<?= e($pageUrl) ?>">
+    <meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
     <?php if ($avatar): ?><meta property="og:image" content="<?= e(siteUrl($avatar)) ?>"><?php endif; ?>
     <link rel="stylesheet" href="<?= assetUrl('/assets/themes/proof/css/proof.css') ?>">
     <?= embedPrivacyScript($artist) ?>

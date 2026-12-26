@@ -52,8 +52,8 @@ $categoryDescription = 'Articoli della categoria "' . $category['name'] . '" nel
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($category['name']) ?> — Blog di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e($categoryDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= blogListJsonLd($pageUrl, $category['name'] . ' — Blog di ' . $artist['display_name'], $categoryDescription, $posts, $userSlug) ?>
 <?= breadcrumbJsonLd([
     ['name' => $artist['display_name'], 'url' => siteUrl('/' . $userSlug)],

@@ -1,6 +1,7 @@
 <?php
 // Dominio proprio di un profilo (es. gianlucadipietro.it, collegato dal proxy alla pagina /slug).
-// Lo usano il feed RSS (feed.php) e la sitemap del profilo (sitemap.php?slug=): canonical e link condivisi restano sul dominio del portale.
+// Lo usano il feed RSS (feed.php), la sitemap del profilo (sitemap.php?slug=) e canonical/og:url delle pagine
+// pubbliche (canonicalUrl()). Email, API, coda social e pulsanti di condivisione restano sul dominio del portale.
 
 function profilesHaveCustomDomainColumn(): bool {
     static $has = null;
@@ -61,4 +62,49 @@ function customDomainUrl(string $domain, string $slug, string $path): string {
 function profileSitemapUrl(int $userId, string $slug): string {
     $url = customDomainUrl(profileCustomDomain($userId), $slug, '/' . $slug . '/sitemap.xml');
     return preg_replace('#^(https?://)www\.#i', '$1', $url);
+}
+
+// Indirizzo da dichiarare a Google (canonical, og:url) per una pagina pubblica: sul dominio proprio del profilo
+// se c'è, altrimenti sul portale. Sempre senza "www", perché la versione con "www" reindirizza a quella senza.
+function canonicalUrl(string $url): string {
+    static $domains = [];
+    $root = siteUrl('/');
+    if (!str_starts_with($url, $root)) {
+        return $url;
+    }
+    $path = substr($url, strlen($root) - 1);
+    $slug = preg_match('#^/([a-zA-Z0-9_-]+)(?=[/?]|$)#', $path, $m) ? $m[1] : '';
+    if ($slug !== '' && !array_key_exists($slug, $domains)) {
+        $domains[$slug] = '';
+        if (profilesHaveCustomDomainColumn()) {
+            $st = getDB()->prepare('SELECT p.custom_domain FROM profiles p JOIN users u ON u.id = p.user_id WHERE u.slug = ?');
+            $st->execute([$slug]);
+            $domains[$slug] = (string) $st->fetchColumn();
+        }
+    }
+    if ($slug !== '' && $domains[$slug] !== '') {
+        return customDomainUrl($domains[$slug], $slug, $path);
+    }
+    return preg_replace('#^(https?://)www\.#i', '$1', $url);
+}
+
+// Codice che /slug/verifica-dominio restituisce (api_domain_check.php): serve a controllare che un dominio apra
+// proprio quel profilo su questo sito, prima di dichiararlo a Google.
+function customDomainCheckCode(string $slug): string {
+    return 'cfc-dominio-' . hash_hmac('sha256', 'domain-check|' . strtolower($slug), previewTokenSecret());
+}
+
+function customDomainServesProfile(string $domain, string $slug): bool {
+    $body = cinemaHttpGet('https://' . $domain . '/verifica-dominio', 8);
+    return $body !== null && hash_equals(customDomainCheckCode($slug), trim(substr($body, 0, 200)));
+}
+
+// Errore da mostrare se il dominio appena scritto non si può usare, altrimenti null. Un dominio già salvato non si
+// ricontrolla; chi amministra il sito può salvarlo comunque (il server potrebbe non raggiungere i propri domini).
+function customDomainSaveError(string $domain, array $user, array $profile): ?string {
+    if ($domain === '' || $domain === profileCustomDomain((int) $profile['id']) || isSiteAdmin((int) $user['id'])) {
+        return null;
+    }
+    return customDomainServesProfile($domain, (string) $profile['slug']) ? null
+        : 'Il dominio ' . $domain . ' non apre ancora questo profilo: va prima collegato al sito da chi lo amministra, poi puoi salvarlo qui.';
 }
