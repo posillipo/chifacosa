@@ -55,12 +55,12 @@ $sameDayItems = getSameDayFavorites('favorite_tracks', $artist['id'], $track['pu
 
 // Tema "Proof": stessa scheda della versione PA Italia, nello stile Proof (vedi fn_proof_item_pages.php).
 if (in_array($artist['page_theme'] ?? '', ['proof', 'ostro'], true)) {
-    echo renderProofItemPage($artist, $slug, ['id' => (int) $track['id'], 'title' => (string) $track['track_name'], 'back_label' => 'Brani', 'back_url' => '/' . $slug . '/brani', 'image' => $track['track_image'] ?: ($track['image_path'] ?: null), 'subtitle' => (string) ($track['artist_name'] ?? ''), 'note' => (string) ($track['note'] ?? ''), 'lyrics' => (string) ($track['lyrics'] ?? ''), 'links' => !empty($track['spotify_url']) ? [['Ascolta su Spotify', $track['spotify_url']]] : [], 'canonical' => '/' . $slug . '/brani/' . (int) $track['id'], 'description' => (string) ($track['note'] ?? $track['track_name'])]);
+    echo renderProofItemPage($artist, $slug, ['id' => (int) $track['id'], 'title' => (string) $track['track_name'], 'back_label' => 'Brani', 'back_url' => '/' . $slug . '/brani', 'image' => $track['track_image'] ?: ($track['image_path'] ?: null), 'subtitle' => (string) ($track['artist_name'] ?? ''), 'note' => (string) ($track['note'] ?? ''), 'lyrics' => (string) ($track['lyrics'] ?? ''), 'links' => !empty($track['spotify_url']) ? [['Ascolta su Spotify', $track['spotify_url']]] : [], 'canonical' => '/' . $slug . '/brani/' . (int) $track['id'] . '/scheda', 'description' => (string) ($track['note'] ?? $track['track_name'])]);
     exit;
 }
 
 if (isPaItalia($artist['page_theme'] ?? 'colorful')) {
-    echo renderPaItaliaItemPage($artist, $slug, ['id' => (int) $track['id'], 'title' => (string) $track['track_name'], 'back_label' => 'Brani', 'back_url' => '/' . $slug . '/brani', 'image' => $track['track_image'] ?: ($track['image_path'] ?: null), 'subtitle' => (string) ($track['artist_name'] ?? ''), 'note' => (string) ($track['note'] ?? ''), 'lyrics' => (string) ($track['lyrics'] ?? ''), 'links' => !empty($track['spotify_url']) ? [['Ascolta su Spotify', $track['spotify_url']]] : [], 'canonical' => '/' . $slug . '/brani/' . (int) $track['id'], 'description' => (string) ($track['note'] ?? $track['track_name'])]);
+    echo renderPaItaliaItemPage($artist, $slug, ['id' => (int) $track['id'], 'title' => (string) $track['track_name'], 'back_label' => 'Brani', 'back_url' => '/' . $slug . '/brani', 'image' => $track['track_image'] ?: ($track['image_path'] ?: null), 'subtitle' => (string) ($track['artist_name'] ?? ''), 'note' => (string) ($track['note'] ?? ''), 'lyrics' => (string) ($track['lyrics'] ?? ''), 'links' => !empty($track['spotify_url']) ? [['Ascolta su Spotify', $track['spotify_url']]] : [], 'canonical' => '/' . $slug . '/brani/' . (int) $track['id'] . '/scheda', 'description' => (string) ($track['note'] ?? $track['track_name'])]);
     exit;
 }
 
@@ -87,7 +87,7 @@ $ogDescription = $note !== '' ? $note : ($artist['display_name'] . ' ama "' . $t
 <meta property="og:type" content="music.song">
 <meta property="og:title" content="<?= e($track['track_name']) ?> — Brani che amo di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($imageUrl): ?>
 <meta property="og:image" content="<?= e($imageUrl) ?>">
@@ -98,7 +98,7 @@ $ogDescription = $note !== '' ? $note : ($artist['display_name'] . ' ama "' . $t
 <meta name="twitter:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
 <?php if ($imageUrl): ?><meta name="twitter:image" content="<?= e($imageUrl) ?>"><?php endif; ?>
 
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <link rel="stylesheet" href="<?= assetUrl('/assets/css/style.css') ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 <style>:root { --accent: <?= e($artist['theme_color'] ?: '#6C5CE7') ?>; --accent-text: <?= e(getContrastTextColor($artist['theme_color'])) ?>; }</style>

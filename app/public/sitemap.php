@@ -31,8 +31,13 @@ function sitemapUrl(string $loc, ?string $lastmod = null, string $changefreq = '
     if ($onlyProfile && $onlyProfile['domain'] !== '') {
         $loc = customDomainUrl($onlyProfile['domain'], $onlyProfile['slug'], substr($loc, strlen(siteUrl('/'))));
     } else {
-        // L'host ufficiale è senza "www" (redirect in .htaccess): in sitemap vanno gli indirizzi definitivi.
-        $loc = preg_replace('#^(https?://)www\.#i', '$1', $loc);
+        // In sitemap vanno gli indirizzi definitivi (senza "www"). Le pagine dei profili con dominio proprio hanno
+        // il canonical su quel dominio: stanno nella loro sitemap, non in quella generale.
+        $own = preg_replace('#^(https?://)www\.#i', '$1', siteUrl('/'));
+        $loc = canonicalUrl($loc);
+        if (!str_starts_with($loc, $own)) {
+            return;
+        }
     }
     echo "<url>\n<loc>" . e($loc) . "</loc>\n";
     if ($lastmod) {

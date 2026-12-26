@@ -78,7 +78,7 @@ function blogCategoryUrl(string $userSlug, array $category): string {
 function breadcrumbJsonLd(array $items): string {
     $list = [];
     foreach ($items as $i => $item) {
-        $list[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $item['name'], 'item' => $item['url']];
+        $list[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $item['name'], 'item' => canonicalUrl($item['url'])];
     }
     $data = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $list];
     return '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE) . "</script>\n";
@@ -89,6 +89,7 @@ function breadcrumbJsonLd(array $items): string {
 // pubblicazione: rende l'articolo idoneo ai rich result "Articolo" di Google, oltre agli
 // Open Graph/Twitter Card già presenti (che servono solo per le anteprime sui social).
 function blogPostingJsonLd(array $post, string $displayName, string $permalink, ?string $ogImage): string {
+    $permalink = canonicalUrl($permalink);
     $data = [
         '@context' => 'https://schema.org',
         '@type' => 'BlogPosting',
@@ -114,9 +115,9 @@ function blogPostingJsonLd(array $post, string $displayName, string $permalink, 
 function blogListJsonLd(string $pageUrl, string $name, string $description, array $posts, string $userSlug): string {
     $items = [];
     foreach (array_slice($posts, 0, 20) as $post) {
-        $items[] = ['@type' => 'BlogPosting', 'headline' => $post['title'], 'url' => siteUrl(blogPostUrl($userSlug, $post))];
+        $items[] = ['@type' => 'BlogPosting', 'headline' => $post['title'], 'url' => canonicalUrl(siteUrl(blogPostUrl($userSlug, $post)))];
     }
-    $data = ['@context' => 'https://schema.org', '@type' => 'Blog', 'name' => $name, 'description' => $description, 'url' => $pageUrl];
+    $data = ['@context' => 'https://schema.org', '@type' => 'Blog', 'name' => $name, 'description' => $description, 'url' => canonicalUrl($pageUrl)];
     if ($items) {
         $data['blogPost'] = $items;
     }

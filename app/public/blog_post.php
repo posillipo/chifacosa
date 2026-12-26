@@ -102,7 +102,7 @@ if (!empty($post['album_id'])) {
 <meta property="og:type" content="article">
 <meta property="og:title" content="<?= e($post['title']) ?>">
 <meta property="og:description" content="<?= e($post['excerpt'] ?: textExcerpt($post['content'])) ?>">
-<meta property="og:url" content="<?= e($permalink) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($permalink)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <?php if (!empty($post['cover_video_path'])): ?><meta property="og:video" content="<?= e(siteUrl('/' . $post['cover_video_path'])) ?>"><meta property="og:video:type" content="video/mp4"><?php endif; ?>
@@ -112,7 +112,7 @@ if (!empty($post['album_id'])) {
 <meta name="twitter:description" content="<?= e($post['excerpt'] ?: textExcerpt($post['content'])) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 
-<link rel="canonical" href="<?= e($permalink) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($permalink)) ?>">
 <?= blogPostingJsonLd($post, $post['display_name'], $permalink, $ogImage) ?>
 <?= breadcrumbJsonLd([
     ['name' => $post['display_name'], 'url' => siteUrl('/' . $userSlug)],

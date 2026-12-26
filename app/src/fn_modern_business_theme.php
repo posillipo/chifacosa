@@ -31,10 +31,10 @@ function renderModernBusinessHome(array $artist, string $slug): string {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($name) ?> — <?= e(siteName()) ?></title>
     <meta name="description" content="<?= e(paItaliaExcerpt($bio, 160)) ?>">
-    <link rel="canonical" href="<?= e($pageUrl) ?>">
+    <link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= e($name) ?>">
-    <meta property="og:url" content="<?= e($pageUrl) ?>">
+    <meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
     <?php if ($avatar): ?><meta property="og:image" content="<?= e(siteUrl($avatar)) ?>"><?php endif; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= assetUrl('/assets/themes/modern-business/css/styles.css') ?>" rel="stylesheet">

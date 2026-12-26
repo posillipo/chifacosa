@@ -14,11 +14,11 @@ function proofPageHead(array $artist, string $slug, string $title, string $descr
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> — <?= e(siteName()) ?></title>
     <meta name="description" content="<?= e($description) ?>">
-    <link rel="canonical" href="<?= e($pageUrl) ?>">
+    <link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= e($title) ?>">
     <meta property="og:description" content="<?= e($description) ?>">
-    <meta property="og:url" content="<?= e($pageUrl) ?>">
+    <meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
     <?php if ($image !== ''): ?><meta property="og:image" content="<?= e($image) ?>"><?php endif; ?>
     <link rel="stylesheet" href="<?= assetUrl('/assets/themes/proof/css/proof.css') ?>">
     <?= embedPrivacyScript($artist) ?>

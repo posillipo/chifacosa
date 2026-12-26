@@ -19,8 +19,8 @@ function renderAdminLteTimelinePage(array $artist, string $slug): string {
 <title>Timeline di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Timeline di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -87,7 +87,7 @@ function renderAdminLteTimelinePostPage(array $post, array $artist, string $slug
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($post['display_name']) ?> su <?= e(siteName()) ?>">
 <meta property="og:description" content="<?= e($anteprima) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 
@@ -96,7 +96,7 @@ function renderAdminLteTimelinePostPage(array $post, array $artist, string $slug
 <meta name="twitter:description" content="<?= e($anteprima) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?php if ($photos || $sameDayPosts): ?>
 <link rel="stylesheet" href="<?= assetUrl('/assets/css/ig-carousel.css') ?>">
@@ -201,8 +201,8 @@ function renderAdminLteBlogIndexPage(array $artist, string $slug, array $posts, 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Blog di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e($blogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= blogListJsonLd($pageUrl, 'Blog di ' . $artist['display_name'], $blogDescription, $posts, $slug) ?>
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
@@ -275,8 +275,8 @@ function renderAdminLteBlogCategoryPage(array $artist, string $slug, array $cate
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($category['name']) ?> — Blog di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e($categoryDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= blogListJsonLd($pageUrl, $category['name'] . ' — Blog di ' . $artist['display_name'], $categoryDescription, $posts, $slug) ?>
 <?= breadcrumbJsonLd([
     ['name' => $artist['display_name'], 'url' => siteUrl('/' . $slug)],
@@ -437,7 +437,7 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
 <meta property="og:type" content="article">
 <meta property="og:title" content="<?= e($post['title']) ?>">
 <meta property="og:description" content="<?= e($post['excerpt'] ?: textExcerpt($post['content'])) ?>">
-<meta property="og:url" content="<?= e($permalink) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($permalink)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <?php if (!empty($post['cover_video_path'])): ?><meta property="og:video" content="<?= e(siteUrl('/' . $post['cover_video_path'])) ?>"><meta property="og:video:type" content="video/mp4"><?php endif; ?>
@@ -447,7 +447,7 @@ function renderAdminLteBlogPostPage(array $post, array $artist, string $slug, bo
 <meta name="twitter:description" content="<?= e($post['excerpt'] ?: textExcerpt($post['content'])) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 
-<link rel="canonical" href="<?= e($permalink) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($permalink)) ?>">
 <?= blogPostingJsonLd($post, $post['display_name'], $permalink, $ogImage) ?>
 <?= breadcrumbJsonLd([
     ['name' => $post['display_name'], 'url' => siteUrl('/' . $slug)],
@@ -584,8 +584,8 @@ function renderAdminLteCheAmoIndexPage(array $artist, string $slug, array $visib
 <title>Che Amo — <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Che Amo — <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -659,8 +659,8 @@ function renderAdminLteFanFavoriteListPage(array $artist, string $slug, array $f
 <title><?= e($cfg['label']) ?> di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($cfg['label']) ?> di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -748,14 +748,14 @@ function renderAdminLteFanFavoriteDetailPage(array $artist, string $slug, string
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($name) ?> — <?= e($cfg['label']) ?> di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($imageUrl): ?><meta property="og:image" content="<?= e($imageUrl) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $imageUrl ? 'summary_large_image' : 'summary' ?>">
 <meta name="twitter:title" content="<?= e($name) ?> — <?= e($cfg['label']) ?> di <?= e($artist['display_name']) ?>">
 <meta name="twitter:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
 <?php if ($imageUrl): ?><meta name="twitter:image" content="<?= e($imageUrl) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -898,8 +898,8 @@ function renderAdminLteViaggiListPage(array $artist, string $slug, array $monthG
 <title>Viaggi di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Viaggi di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -986,14 +986,14 @@ function renderAdminLteViaggioDetailPage(array $artist, string $slug, array $tri
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($trip['place_name']) ?> — Viaggi di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($imageUrl): ?><meta property="og:image" content="<?= e($imageUrl) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $imageUrl ? 'summary_large_image' : 'summary' ?>">
 <meta name="twitter:title" content="<?= e($trip['place_name']) ?> — Viaggi di <?= e($artist['display_name']) ?>">
 <meta name="twitter:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
 <?php if ($imageUrl): ?><meta name="twitter:image" content="<?= e($imageUrl) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?php if ($anyMultiPhoto): ?><link rel="stylesheet" href="<?= assetUrl('/assets/css/ig-carousel.css') ?>"><?php endif; ?>
 <?= embedPrivacyScript($artist) ?>
@@ -1092,8 +1092,8 @@ function renderAdminLteBraniListPage(array $artist, string $slug, array $tracks)
 <title>Brani che amo di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Brani che amo di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1168,14 +1168,14 @@ function renderAdminLteFavoriteTrackDetailPage(array $artist, string $slug, arra
 <meta property="og:type" content="music.song">
 <meta property="og:title" content="<?= e($track['track_name']) ?> — Brani che amo di <?= e($artist['display_name']) ?>">
 <meta property="og:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($imageUrl): ?><meta property="og:image" content="<?= e($imageUrl) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $imageUrl ? 'summary_large_image' : 'summary' ?>">
 <meta name="twitter:title" content="<?= e($track['track_name']) ?> — Brani che amo di <?= e($artist['display_name']) ?>">
 <meta name="twitter:description" content="<?= e(textExcerpt($ogDescription, 200)) ?>">
 <?php if ($imageUrl): ?><meta name="twitter:image" content="<?= e($imageUrl) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1267,9 +1267,9 @@ function renderAdminLteTrackLyricsPage(array $artist, string $slug, array $track
 <title><?= e($track['track_name']) ?> — Testo e ascolto — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($track['track_name']) ?> — Testo e ascolto">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <?php if ($track['track_image']): ?><meta property="og:image" content="<?= e($track['track_image']) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1348,8 +1348,8 @@ function renderAdminLteTrackReviewPage(array $artist, string $slug, array $track
 <title>Vota: <?= e($track['track_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vota: <?= e($track['track_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1434,9 +1434,9 @@ function renderAdminLteSpotifyPage(array $artist, string $slug, array $albums, a
 <title><?= e($artist['display_name']) ?> su Spotify — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($artist['display_name']) ?> su Spotify">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <?php if (!empty($artistDetails['image'])): ?><meta property="og:image" content="<?= e($artistDetails['image']) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1550,9 +1550,9 @@ function renderAdminLtePodcastPage(array $artist, string $slug, array $episodes,
 <title><?= e($artist['spotify_show_name'] ?: 'Podcast') ?> — <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($artist['spotify_show_name'] ?: 'Podcast') ?> — <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <?php if (!empty($showDetails['image'])): ?><meta property="og:image" content="<?= e($showDetails['image']) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1635,8 +1635,8 @@ function renderAdminLteYoutubePage(array $artist, string $slug, array $videos): 
 <title><?= e($artist['display_name']) ?> su YouTube — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($artist['display_name']) ?> su YouTube">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1712,8 +1712,8 @@ function renderAdminLteVideosPage(array $artist, string $slug, array $videos): s
 <title>Video di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Video di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1835,7 +1835,7 @@ function renderAdminLteVideoDetailPage(array $artist, string $slug, array $video
 <meta property="og:type" content="video.other">
 <meta property="og:title" content="<?= e($video['title']) ?> — <?= e($video['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <meta property="og:video" content="<?= e($videoUrl) ?>">
 <meta property="og:video:type" content="<?= e($video['mime_type']) ?>">
@@ -1844,7 +1844,7 @@ function renderAdminLteVideoDetailPage(array $artist, string $slug, array $video
 <meta name="twitter:title" content="<?= e($video['title']) ?> — <?= e($video['display_name']) ?>">
 <meta name="twitter:description" content="<?= e($ogDescription) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -1941,8 +1941,8 @@ function renderAdminLteMenuPage(array $artist, string $slug, array $categories, 
 <title>Menù di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Menù di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -2193,8 +2193,8 @@ function renderAdminLteOfferteListPage(array $artist, string $slug, array $offer
 <title>Offerte speciali di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Offerte speciali di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -2267,14 +2267,14 @@ function renderAdminLteOffertaDetailPage(array $artist, string $slug, array $off
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($offer['title']) ?> — <?= e($offer['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $ogImage ? 'summary_large_image' : 'summary' ?>">
 <meta name="twitter:title" content="<?= e($offer['title']) ?> — <?= e($offer['display_name']) ?>">
 <meta name="twitter:description" content="<?= e($ogDescription) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -2348,8 +2348,8 @@ function renderAdminLteFotoPage(array $artist, string $slug, array $albums, arra
 <title>Foto di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Foto di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?php if ($timelinePhotos): ?><link rel="stylesheet" href="<?= assetUrl('/assets/css/ig-carousel.css') ?>"><?php endif; ?>
 <?= embedPrivacyScript($artist) ?>
@@ -2458,14 +2458,14 @@ function renderAdminLteAlbumDetailPage(array $artist, string $slug, array $album
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($album['title']) ?> — <?= e($album['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $ogImage ? 'summary_large_image' : 'summary' ?>">
 <meta name="twitter:title" content="<?= e($album['title']) ?> — <?= e($album['display_name']) ?>">
 <meta name="twitter:description" content="<?= e($ogDescription) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?php if ($photos): ?><link rel="stylesheet" href="<?= assetUrl('/assets/css/ig-carousel.css') ?>"><?php endif; ?>
 <?= embedPrivacyScript($artist) ?>
@@ -2554,8 +2554,8 @@ function renderAdminLteServiziListPage(array $artist, string $slug, array $servi
 <title>Servizi di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Servizi di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -2628,14 +2628,14 @@ function renderAdminLteServizioDetailPage(array $artist, string $slug, array $se
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($service['title']) ?> — <?= e($service['display_name']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $ogImage ? 'summary_large_image' : 'summary' ?>">
 <meta name="twitter:title" content="<?= e($service['title']) ?> — <?= e($service['display_name']) ?>">
 <meta name="twitter:description" content="<?= e($ogDescription) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?php if ($photos): ?><link rel="stylesheet" href="<?= assetUrl('/assets/css/ig-carousel.css') ?>"><?php endif; ?>
 <?= embedPrivacyScript($artist) ?>
@@ -2730,8 +2730,8 @@ function renderAdminLteEventiListPage(array $artist, string $slug, array $events
 <title>Eventi di <?= e($artist['display_name']) ?> — <?= e(siteName()) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Eventi di <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -2860,14 +2860,14 @@ function renderAdminLteEventoDetailPage(array $artist, string $slug, array $even
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($event['title']) ?>">
 <meta property="og:description" content="<?= e($ogDescription) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
 <meta property="og:site_name" content="<?= e(siteName()) ?>">
 <?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $ogImage ? 'summary_large_image' : 'summary' ?>">
 <meta name="twitter:title" content="<?= e($event['title']) ?>">
 <meta name="twitter:description" content="<?= e($ogDescription) ?>">
 <?php if ($ogImage): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
@@ -2966,8 +2966,8 @@ function renderAdminLteContattiPage(array $artist, string $slug, bool $formSent,
 <title>Contatti — <?= e($artist['display_name']) ?></title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Contatta <?= e($artist['display_name']) ?>">
-<meta property="og:url" content="<?= e($pageUrl) ?>">
-<link rel="canonical" href="<?= e($pageUrl) ?>">
+<meta property="og:url" content="<?= e(canonicalUrl($pageUrl)) ?>">
+<link rel="canonical" href="<?= e(canonicalUrl($pageUrl)) ?>">
 <?= adminLteAssetLinks() ?>
 <?= embedPrivacyScript($artist) ?>
 <?= embedTrackingHead($artist) ?>
