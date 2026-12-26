@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     cinema_films_synced_at DATETIME DEFAULT NULL,
     contest_enabled TINYINT(1) NOT NULL DEFAULT 0,
     is_private TINYINT(1) NOT NULL DEFAULT 0,
+    custom_domain VARCHAR(190) DEFAULT NULL,
     geo_lat DECIMAL(9,6) DEFAULT NULL,
     geo_lng DECIMAL(9,6) DEFAULT NULL,
     geo_query VARCHAR(255) DEFAULT NULL,

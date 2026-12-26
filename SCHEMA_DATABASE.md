@@ -42,6 +42,7 @@ Dati del profilo pubblico, uno per utente.
 | avatar_path | VARCHAR(255) | — | Percorso foto profilo |
 | theme_color | VARCHAR(7) | DEFAULT `#6C5CE7` | Colore accento pagina pubblica |
 | is_private | TINYINT(1) | NOT NULL DEFAULT 0 | Profilo privato: nascosto da ricerche, liste e sitemap; pagina pubblica chiusa ai non autorizzati (migrazione `2026_11_33_profile_is_private.sql`) |
+| custom_domain | VARCHAR(190) | DEFAULT NULL | Dominio proprio del profilo, senza https:// e www (migrazione `2026_12_30_profile_custom_domain.sql`) |
 | updated_at | DATETIME | AUTO UPDATE | Ultimo aggiornamento profilo |
 
 ## `links`

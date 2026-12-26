@@ -20,6 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Città e provincia sono obbligatorie (anche dopo la registrazione): la provincia è una sigla valida (NA, MI, RM...).
     $provinciaSigla = provinceNormalize($provincia);
     $error = locationComplete($citta, $provincia) ? null : 'Città e provincia sono obbligatorie: indica il comune e scegli la provincia.';
+    $customDomain = customDomainNormalize((string) ($_POST['custom_domain'] ?? ''));
+    if ($error === null && $customDomain === null) {
+        $error = 'Dominio personale non valido: scrivi solo il tuo dominio, es. iltuonome.it.';
+    }
     $telefono = trim($_POST['telefono'] ?? '');
     $timezone = trim($_POST['timezone'] ?? '');
     $timezone = isset(TIMEZONE_OPTIONS[$timezone]) ? $timezone : 'rome';
@@ -77,6 +81,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (profilesHavePrivateColumn()) {
             getDB()->prepare('UPDATE profiles SET is_private=? WHERE user_id=?')->execute([!empty($_POST['is_private']) ? 1 : 0, $profile['id']]);
         }
+        if (isset($_POST['custom_domain'])) {
+            profileSaveCustomDomain((int) $profile['id'], $customDomain);
+        }
         // Coordinate del comune (solo città+provincia) per la Directory; non blocca mai il salvataggio.
         profileGeocodeAndSave((int) $profile['id']);
         $success = 'Profilo aggiornato.';
@@ -90,6 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $needLocation = isset($_GET['need_location']) && !locationComplete($profile['citta'] ?? '', $profile['provincia'] ?? '');
 
+$customDomainNow = isset($_POST['custom_domain']) && $error ? trim((string) $_POST['custom_domain']) : profileCustomDomain((int) $profile['id']);
 $isPrivateNow = false;
 if (profilesHavePrivateColumn()) {
     $pq = getDB()->prepare('SELECT is_private FROM profiles WHERE user_id=?');
@@ -137,6 +145,11 @@ include __DIR__ . '/../_dash_header.php';
         <?php endforeach; ?>
       </select>
       <p class="tlx-hint">Serve a mostrare date e orari dei tuoi contenuti nel fuso giusto, ovunque sia il server.</p>
+      <?php if (profilesHaveCustomDomainColumn()): ?>
+      <label for="pf-dom">Dominio personale</label>
+      <input type="text" id="pf-dom" name="custom_domain" value="<?= e($customDomainNow) ?>" placeholder="es. iltuonome.it" maxlength="190" autocapitalize="off" spellcheck="false">
+      <p class="tlx-hint">Solo se hai già un tuo dominio collegato a questo profilo: il feed XML userà quel dominio in tutti gli indirizzi. Altrimenti lascia vuoto.</p>
+      <?php endif; ?>
       <label for="pf-col">Colore tema (pagina pubblica)</label>
       <input type="color" id="pf-col" name="theme_color" value="<?= e($profile['theme_color'] ?? '#6C5CE7') ?>" class="pfx-color">
 
