@@ -81,8 +81,12 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     $coverUrl = str_starts_with($feedCover, 'http') ? $feedCover : customDomainUrl($domain, $slug, $feedCover);
     $coverExt = strtolower(pathinfo(parse_url($coverUrl, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION));
     $coverMime = ['png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'][$coverExt] ?? 'image/jpeg';
+    // "length" (byte del file) è obbligatorio in RSS: Search Console segnala errore se manca. Per le
+    // immagini esterne (es. copertine Spotify) il peso non è noto: in quel caso si scrive 0.
+    $coverFile = str_starts_with($feedCover, 'http') ? '' : __DIR__ . '/' . ltrim((string) parse_url($feedCover, PHP_URL_PATH), '/');
+    $coverLength = $coverFile !== '' && is_file($coverFile) ? (int) filesize($coverFile) : 0;
 ?>
-<enclosure url="<?= e($coverUrl) ?>" type="<?= e($coverMime) ?>" />
+<enclosure url="<?= e($coverUrl) ?>" length="<?= $coverLength ?>" type="<?= e($coverMime) ?>" />
 <media:content url="<?= e($coverUrl) ?>" type="<?= e($coverMime) ?>" medium="image" />
 <media:thumbnail url="<?= e($coverUrl) ?>" />
 <?php endif; ?>
