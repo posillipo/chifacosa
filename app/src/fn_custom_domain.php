@@ -1,6 +1,6 @@
 <?php
 // Dominio proprio di un profilo (es. gianlucadipietro.it, collegato dal proxy alla pagina /slug).
-// Oggi lo usa solo il feed RSS (feed.php): canonical, sitemap e link condivisi restano sul dominio del portale.
+// Lo usano il feed RSS (feed.php) e la sitemap del profilo (sitemap.php?slug=): canonical e link condivisi restano sul dominio del portale.
 
 function profilesHaveCustomDomainColumn(): bool {
     static $has = null;
@@ -45,7 +45,7 @@ function profileSaveCustomDomain(int $userId, string $domain): void {
     }
 }
 
-// Indirizzo assoluto per il feed: sul dominio proprio la parte /slug sparisce (la aggiunge il proxy).
+// Indirizzo assoluto per feed e sitemap: sul dominio proprio la parte /slug sparisce (la aggiunge il proxy).
 function customDomainUrl(string $domain, string $slug, string $path): string {
     if ($domain === '') {
         return siteUrl($path);
@@ -55,4 +55,10 @@ function customDomainUrl(string $domain, string $slug, string $path): string {
         $path = substr($path, strlen($slug) + 1);
     }
     return 'https://' . $domain . ($path === '' ? '/' : $path);
+}
+
+// Indirizzo pubblico della sitemap del profilo, da inviare a Search Console.
+function profileSitemapUrl(int $userId, string $slug): string {
+    $url = customDomainUrl(profileCustomDomain($userId), $slug, '/' . $slug . '/sitemap.xml');
+    return preg_replace('#^(https?://)www\.#i', '$1', $url);
 }

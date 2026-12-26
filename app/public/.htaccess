@@ -48,6 +48,8 @@ RewriteRule ^([a-zA-Z0-9_-]+)/contest/?$ contest.php?slug=$1 [L,QSA]
 
 # /sitemap.xml -> sitemap dinamica per Google Search Console
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
+# /nomeartista/sitemap.xml -> sitemap di un solo profilo (anche dominio.it/sitemap.xml, se il profilo ha un dominio proprio)
+RewriteRule ^([a-zA-Z0-9_-]+)/sitemap\.xml$ sitemap.php?slug=$1 [L]
 
 # /robots.txt -> generato dinamicamente (usa siteUrl() per la riga Sitemap, invece di un dominio fisso)
 RewriteRule ^robots\.txt$ robots.php [L]

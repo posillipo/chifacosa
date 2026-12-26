@@ -148,7 +148,7 @@ include __DIR__ . '/_dash_header.php';
     <?php if (profilesHaveCustomDomainColumn()): ?>
     <label for="pf-dom">Dominio personale</label>
     <input type="text" id="pf-dom" name="custom_domain" value="<?= e($customDomainNow) ?>" placeholder="es. iltuonome.it" maxlength="190" autocapitalize="off" spellcheck="false">
-    <p style="color:var(--text-muted);font-size:13px;margin-top:4px;">Solo se hai già un tuo dominio collegato a questo profilo: il feed XML userà quel dominio in tutti gli indirizzi. Altrimenti lascia vuoto.</p>
+    <p style="color:var(--text-muted);font-size:13px;margin-top:4px;">Solo se hai già un tuo dominio collegato a questo profilo: il feed XML e la sitemap useranno quel dominio in tutti gli indirizzi. Altrimenti lascia vuoto.</p>
     <?php endif; ?>
     <label>Colore tema (pagina pubblica)</label>
     <input type="color" name="theme_color" value="<?= e($profile['theme_color'] ?? '#6C5CE7') ?>" style="width:80px;height:44px;padding:4px;">
@@ -206,6 +206,9 @@ include __DIR__ . '/_dash_header.php';
   <div class="card">
     <strong>Il tuo link pubblico:</strong><br>
     <a href="/<?= e($profile['slug']) ?>" target="_blank"><?= e(siteName()) ?>/<?= e($profile['slug']) ?></a>
+    <?php if (!$isPrivateNow): $smUrl = profileSitemapUrl((int) $profile['id'], (string) $profile['slug']); ?>
+    <br><small>Sitemap per Google Search Console: <a href="<?= e($smUrl) ?>" target="_blank" rel="noopener"><?= e($smUrl) ?></a></small>
+    <?php endif; ?>
   </div>
   <div class="card" style="margin-top:14px;border:1px solid #e74c3c33;">
     <div class="section-title" style="margin-top:0;color:#e74c3c;">Elimina il mio account</div>
