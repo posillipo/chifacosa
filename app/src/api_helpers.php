@@ -241,6 +241,8 @@ function apiSerializePost(array $post, string $slug): array {
         'title' => $post['title'] ?? null,
         'description' => $post['testo'] ?? null,
         'image_url' => $post['image_path'] ? siteUrl('/' . $post['image_path']) : null,
+        // Tutte le foto del post, copertina compresa, nell'ordine del carosello.
+        'image_urls' => array_map(fn($p) => siteUrl('/' . $p), array_merge($post['image_path'] ? [$post['image_path']] : [], getTimelinePostPhotos((int) $post['id']))),
         'hashtags' => $post['hashtags'] ?? null,
         'call_to_action' => $post['call_to_action'] ?? null,
         'redirect_link' => $post['redirect_link'] ?? null,
@@ -257,6 +259,52 @@ function apiSerializePost(array $post, string $slug): array {
 // (tutti i campi opzionali, solo quelli presenti vengono validati/aggiornati). Ritorna
 // ['error' => string|null, 'values' => [...]] — 'values' contiene solo le chiavi effettivamente
 // fornite (utile per un UPDATE parziale che non deve toccare i campi non inclusi nel payload).
+const TIMELINE_MAX_PHOTOS = 10; // come nel composer della dashboard
+
+// Elenco di URL di foto per un post Timeline: ['error' => string|null, 'urls' => string[]].
+function apiValidateTimelineImageUrls($raw): array {
+    if (!is_array($raw)) {
+        return ['error' => 'Il campo "image_urls" deve essere un elenco di URL.', 'urls' => []];
+    }
+    $urls = [];
+    foreach ($raw as $u) {
+        $u = is_string($u) ? trim($u) : '';
+        if ($u === '' || !filter_var($u, FILTER_VALIDATE_URL) || !isSafePublicUrl($u)) {
+            return ['error' => 'Il campo "image_urls" contiene un URL pubblico non valido: ' . mb_substr($u, 0, 200), 'urls' => []];
+        }
+        $urls[] = $u;
+    }
+    $urls = array_values(array_unique($urls));
+    return count($urls) > TIMELINE_MAX_PHOTOS
+        ? ['error' => 'Un post può avere al massimo ' . TIMELINE_MAX_PHOTOS . ' foto.', 'urls' => []]
+        : ['error' => null, 'urls' => $urls];
+}
+
+// Scarica le foto nell'ordine dato: 'photos' (image_path, thumb_path) e 'failed' (URL non scaricati).
+function apiDownloadTimelinePhotos(array $urls, string $slug): array {
+    $out = ['photos' => [], 'failed' => []];
+    foreach ($urls as $u) {
+        $d = downloadImageFromUrlAsCover($u, $slug);
+        if ($d === null) {
+            $out['failed'][] = $u;
+        } else {
+            $out['photos'][] = $d;
+        }
+    }
+    return $out;
+}
+
+// Accoda foto al carosello del post (la copertina resta su timeline_posts.image_path).
+function apiAppendTimelinePhotos(int $postId, array $paths): void {
+    $st = getDB()->prepare('SELECT COALESCE(MAX(sort_order), -1) + 1 FROM timeline_post_photos WHERE post_id = ?');
+    $st->execute([$postId]);
+    $order = (int) $st->fetchColumn();
+    $ins = getDB()->prepare('INSERT INTO timeline_post_photos (post_id, image_path, sort_order) VALUES (?,?,?)');
+    foreach ($paths as $p) {
+        $ins->execute([$postId, $p, $order++]);
+    }
+}
+
 function apiValidateSocialPostPayload(array $data, bool $partial): array {
     $values = [];
 
@@ -299,6 +347,21 @@ function apiValidateSocialPostPayload(array $data, bool $partial): array {
         }
         $values['image_url'] = $imageUrl;
     }
+    if (array_key_exists('image_urls', $data)) {
+        $check = apiValidateTimelineImageUrls($data['image_urls']);
+        if ($check['error'] !== null) {
+            return ['error' => $check['error'], 'values' => []];
+        }
+        // image_url, se c'è, è la prima foto; niente doppioni.
+        $urls = array_values(array_unique(array_merge(isset($values['image_url']) ? [$values['image_url']] : [], $check['urls'])));
+        if (count($urls) > TIMELINE_MAX_PHOTOS) {
+            return ['error' => 'Un post può avere al massimo ' . TIMELINE_MAX_PHOTOS . ' foto.', 'values' => []];
+        }
+        if ($urls) {
+            $values['image_urls'] = $urls;
+            unset($values['image_url']);
+        }
+    }
 
     $publishAt = null;
     $hasPublicationDate = array_key_exists('publication_date', $data) && trim((string) $data['publication_date']) !== '';
@@ -338,9 +401,9 @@ function apiValidateSocialPostPayload(array $data, bool $partial): array {
     }
 
     if (!$partial) {
-        $hasAnyContent = !empty($values['title']) || !empty($values['testo']) || !empty($values['image_url']);
+        $hasAnyContent = !empty($values['title']) || !empty($values['testo']) || !empty($values['image_url']) || !empty($values['image_urls']);
         if (!$hasAnyContent) {
-            return ['error' => 'Fornisci almeno uno tra "title", "description" o "image_url".', 'values' => []];
+            return ['error' => 'Fornisci almeno uno tra "title", "description", "image_url" o "image_urls".', 'values' => []];
         }
     }
 

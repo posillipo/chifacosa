@@ -145,7 +145,8 @@ const postFieldsSchema = {
     author: z.string().max(100).optional().describe('Chi sta creando il contenuto (es. nome dell\'IA o della routine): viene salvato come firma visibile solo al proprietario nella dashboard. Compilalo sempre in creazione.'),
     title: z.string().max(100).optional().describe('Titolo del post (max 100 caratteri)'),
     description: z.string().optional().describe('Testo/corpo del post'),
-    image_url: z.string().url().optional().describe('URL pubblico di un\'immagine da scaricare e allegare al post'),
+    image_url: z.string().url().optional().describe('URL pubblico di un\'immagine da scaricare e allegare al post. Per più foto usa image_urls.'),
+    image_urls: z.array(z.string().url()).min(1).max(10).optional().describe('Da 1 a 10 foto per lo stesso post (carosello), nell\'ordine: URL pubblici, la prima è la copertina. In modifica sostituisce tutte le foto del post.'),
     publication_date: z.string().optional().describe('Data/ora di pubblicazione in ISO 8601 con fuso orario esplicito, es. 2026-09-24T08:00:00+02:00'),
     hashtags: z.string().max(300).optional().describe('Hashtag da includere nel post'),
     call_to_action: z.string().max(200).optional().describe('Call to action, es. "Contattaci: link in bio"'),
@@ -196,7 +197,7 @@ const BOARD_SIGNATURE_NOTE = 'Ogni scrittura va firmata: il segreto assegnato al
 const boardActorSchema = z.string().regex(/^[a-z0-9_-]{2,30}$/);
 
 function buildMcpServer() {
-    const server = new McpServer({ name: 'chifacosa-social-posts', version: '1.12.0' });
+    const server = new McpServer({ name: 'chifacosa-social-posts', version: '1.13.0' });
 
     // Ricalcolati ad ogni richiesta (siamo in modalità stateless, un buildMcpServer() per
     // richiesta — vedi più sotto): un profilo appena registrato via /admin/profiles deve
@@ -257,9 +258,19 @@ function buildMcpServer() {
         inputSchema: { ...profileField, id: z.number().int().describe('ID del post da modificare'), ...postFieldsSchema },
     }, async ({ profile, id, ...fields }) => toolResult(await chifacosaApi(profile, `/social-posts/${id}`, { method: 'PUT', body: fields })));
 
+    server.registerTool('add_timeline_photos', {
+        title: 'Aggiungi foto a un post della Timeline',
+        description: 'Aggiunge una o più foto (carosello) a un post della Timeline già esistente, anche già pubblicato, in coda a quelle che ha. Massimo 10 foto per post in totale. Per un post nuovo con più foto si può anche: creare il post con la prima foto in bozza (create_social_post, status draft), aggiungere qui le altre e poi pubblicarlo con update_social_post.',
+        inputSchema: {
+            ...profileField,
+            id: z.number().int().describe('ID del post'),
+            image_urls: z.array(z.string().url()).min(1).max(10).describe('URL pubblici delle foto da aggiungere, nell\'ordine'),
+        },
+    }, async ({ profile, id, image_urls }) => toolResult(await chifacosaApi(profile, `/social-posts/${id}/photos`, { method: 'POST', body: { image_urls } })));
+
     server.registerTool('delete_social_post', {
         title: 'Elimina un post',
-        description: 'Elimina definitivamente un post di un profilo, dato il suo ID.',
+        description: 'Elimina definitivamente un post della Timeline di un profilo, con tutte le sue foto, dato il suo ID. Funziona con post in bozza, programmati e già pubblicati (anche con video YouTube). Non si può annullare.',
         inputSchema: { ...profileField, id: z.number().int().describe('ID del post da eliminare') },
     }, async ({ profile, id }) => toolResult(await chifacosaApi(profile, `/social-posts/${id}`, { method: 'DELETE' })));
 
