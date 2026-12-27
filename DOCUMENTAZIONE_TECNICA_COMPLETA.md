@@ -555,3 +555,10 @@ Strumenti MCP (chifacosa e myband): `list_contact_messages`, `get_contact_messag
 ## Sitemap per profilo
 
 `/slug/sitemap.xml` (`sitemap.php?slug=`) elenca tutte le pagine pubbliche di un solo profilo, per tutti i profili attivi e non privati (altrimenti 404). Con un dominio personale gli indirizzi usano quel dominio e la sitemap si apre anche da `dominio.it/sitemap.xml`. `/sitemap.xml` resta quella generale del portale. Gli indirizzi del portale sono senza «www». Il link è in Dashboard → Profilo.
+
+## Post della Timeline con più foto via API e MCP
+
+- `image_urls` (da 1 a 10 URL, il primo è la copertina) in `POST /api/v1/social-posts/create` e `PUT /api/v1/social-posts/{id}`; in modifica sostituisce tutte le foto. `image_url` resta valido per una foto sola.
+- `POST /api/v1/social-posts/{id}/photos` (`image_urls`), strumento MCP `add_timeline_photos`: aggiunge foto in coda, anche a un post pubblicato. Massimo 10 foto per post.
+- Le foto non scaricate sono elencate in `warning`. La lettura dei post restituisce `image_urls`.
+- `delete_social_post` elimina post in qualsiasi stato, con tutte le foto.

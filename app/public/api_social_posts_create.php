@@ -19,7 +19,19 @@ $v = $validated['values'];
 $imagePath = null;
 $imageThumbPath = null;
 $imageWarning = null;
-if (!empty($v['image_url'])) {
+$extraPhotos = [];
+if (!empty($v['image_urls'])) {
+    $dl = apiDownloadTimelinePhotos($v['image_urls'], $auth['slug']);
+    $imagePath = $dl['photos'][0]['image_path'] ?? null;
+    $imageThumbPath = $dl['photos'][0]['thumb_path'] ?? null;
+    foreach (array_slice($dl['photos'], 1) as $photo) {
+        $extraPhotos[] = $photo['image_path'];
+        deleteCoverFile($photo['thumb_path'] ?? null); // la miniatura serve solo alla copertina
+    }
+    if ($dl['failed']) {
+        $imageWarning = 'Foto non scaricate (' . count($dl['failed']) . ' su ' . count($v['image_urls']) . '): ' . implode(', ', $dl['failed']);
+    }
+} elseif (!empty($v['image_url'])) {
     $downloaded = downloadImageFromUrlAsCover($v['image_url'], $auth['slug']);
     if ($downloaded === null) {
         $imageWarning = 'Non è stato possibile scaricare "image_url": il post è stato creato senza immagine.';
@@ -49,6 +61,7 @@ $stmt->execute([
     $publishAt,
 ]);
 $postId = (int) getDB()->lastInsertId();
+apiAppendTimelinePhotos($postId, $extraPhotos);
 setContentAuthor('timeline_posts', $postId, apiAuthorSignature($auth, $data));
 
 // Stessa regola della dashboard (dashboard_post.php): niente notifica ai follower se il post è
@@ -76,6 +89,7 @@ $response = [
     'success' => true,
     'post_id' => $postId,
     'message' => 'Post creato' . ($publishAt ? ' e schedulato.' : '.'),
+    'photos' => ($imagePath ? 1 : 0) + count($extraPhotos),
     'scheduled_for' => $publishAt ? apiFormatDateTimeRome($publishAt) : null,
 ];
 if ($imageWarning) {

@@ -62,6 +62,7 @@ RewriteRule ^robots\.txt$ robots.php [L]
 RewriteRule ^api/v1/social-posts/create/?$ api_social_posts_create.php [L,QSA]
 RewriteRule ^api/v1/social-posts/list/?$ api_social_posts_list.php [L,QSA]
 RewriteRule ^api/v1/social-posts/([0-9]+)/?$ api_social_posts_item.php?id=$1 [L,QSA]
+RewriteRule ^api/v1/social-posts/([0-9]+)/photos/?$ api_social_posts_item.php?id=$1&op=photos [L,QSA]
 
 # API pubblica /api/v1/blog-posts/* — stesso token Bearer e stessa autenticazione di
 # social-posts (vedi app/src/api_helpers.php), endpoint separati per gestire gli articoli del Blog.
