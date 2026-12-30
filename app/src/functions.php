@@ -35,6 +35,7 @@ require_once __DIR__ . '/fn_blog.php';
 require_once __DIR__ . '/fn_help.php';
 require_once __DIR__ . '/fn_privacy.php';
 require_once __DIR__ . '/fn_custom_domain.php';
+require_once __DIR__ . '/fn_invites.php';
 require_once __DIR__ . '/fn_classic_gate.php';
 require_once __DIR__ . '/fn_geo_profile.php';
 require_once __DIR__ . '/fn_blog_suggestions.php';

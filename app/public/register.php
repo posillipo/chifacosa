@@ -9,7 +9,16 @@ header('Pragma: no-cache');
 // La registrazione avviene solo con l'account Google: i dati (email, nome, foto) arrivano da lì e
 // vengono completati nel form di benvenuto. Il modulo con email e password resta solo come ripiego
 // sulle installazioni dove l'accesso con Google non è configurato.
-if (getGoogleOAuthClientId() && getGoogleOAuthClientSecret()) {
+// Iscrizioni solo su invito: senza un invito valido si può solo chiederlo; con un invito la pagina
+// offre Google (con la stessa email) oppure email e password.
+$token = trim((string) ($_GET['invite'] ?? $_POST['invite'] ?? ''));
+$invite = inviteForToken($token);
+if (registrationInviteOnly() && !$invite) {
+    $qs = array_filter(['ref' => trim((string) ($_GET['ref'] ?? '')), 'invito' => $token !== '' ? 'scaduto' : '']);
+    header('Location: /request_access.php' . ($qs ? '?' . http_build_query($qs) : ''));
+    exit;
+}
+if (!(registrationInviteOnly() && $invite) && getGoogleOAuthClientId() && getGoogleOAuthClientSecret()) {
     $qs = [];
     $refParam = trim((string) ($_GET['ref'] ?? ''));
     if ($refParam !== '') {
@@ -23,18 +32,11 @@ $error = null;
 $registered = false;
 $registeredEmailSent = false;
 
-// Registrazione aperta a chiunque, nessun invito richiesto. Restano supportati due casi
-// opzionali: un vecchio link di invito già approvato e non ancora usato (?invite=token, per
+// Con le iscrizioni aperte non serve un invito. Restano supportati due casi
+// opzionali: un link di invito già approvato e non ancora usato (?invite=token, per
 // compatibilità con email già inviate prima di questo cambiamento) — in quel caso l'email resta
 // quella della richiesta, non modificabile — e un link di invito "porta un amico" (?ref=slug),
 // che serve solo a far seguire automaticamente chi invita e chi si iscrive.
-$token = trim($_GET['invite'] ?? $_POST['invite'] ?? '');
-$invite = null;
-if ($token !== '') {
-    $stmt = getDB()->prepare("SELECT * FROM access_requests WHERE invite_token = ? AND status = 'approved' AND invite_used = 0");
-    $stmt->execute([$token]);
-    $invite = $stmt->fetch() ?: null;
-}
 
 $refSlug = trim($_GET['ref'] ?? $_POST['ref'] ?? '');
 $referrerUserId = null;
@@ -73,6 +75,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Email già registrata.';
         } else {
             $db->beginTransaction();
+            if ($invite && !inviteClaim((int) $invite['id'])) {
+                $db->rollBack();
+                header('Location: /request_access.php?invito=scaduto');
+                exit;
+            }
             $hash = password_hash($password, PASSWORD_BCRYPT);
             [$verifyToken, $expires] = generateVerificationToken();
             $stmt = $db->prepare('INSERT INTO users (slug, email, password_hash, email_verified, verification_token, verification_expires) VALUES (?, ?, ?, 0, ?, ?)');
@@ -86,8 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $referrerId = null;
             if ($invite) {
-                $stmt = $db->prepare('UPDATE access_requests SET invite_used = 1 WHERE id = ?');
-                $stmt->execute([$invite['id']]);
                 $referrerId = $invite['referrer_user_id'] ? (int) $invite['referrer_user_id'] : null;
             } elseif ($referrerUserId) {
                 $referrerId = $referrerUserId;
@@ -165,6 +170,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Invito confermato per <strong><?= e($invite['email']) ?></strong> — completa i dati
             per creare la tua pagina.
           </p>
+          <?php if (getGoogleOAuthClientId() && getGoogleOAuthClientSecret()): ?>
+            <a href="/auth_google_start.php" class="btn-dark auth-google-invite">Continua con Google</a>
+            <p class="auth-or">Usa l'account Google di <?= e($invite['email']) ?>, oppure scegli una password qui sotto.</p>
+          <?php endif; ?>
         <?php else: ?>
           <p style="color:#444;font-size:14px;margin-bottom:20px;">
             <?= e(siteName()) ?> è per tutti: crea la tua pagina in un minuto, nessun invito

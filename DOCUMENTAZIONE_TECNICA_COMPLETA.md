@@ -562,3 +562,11 @@ Strumenti MCP (chifacosa e myband): `list_contact_messages`, `get_contact_messag
 - `POST /api/v1/social-posts/{id}/photos` (`image_urls`), strumento MCP `add_timeline_photos`: aggiunge foto in coda, anche a un post pubblicato. Massimo 10 foto per post.
 - Le foto non scaricate sono elencate in `warning`. La lettura dei post restituisce `image_urls`.
 - `delete_social_post` elimina post in qualsiasi stato, con tutte le foto.
+
+## Iscrizioni solo su invito
+
+Impostazione `registration_mode` (`open` predefinito, `invite`) in Admin → Impostazioni generali. Funzioni in `app/src/fn_invites.php`, tabella `access_requests`.
+
+- Un invito è una riga approvata: vale per una sola email, una volta, per 30 giorni da `decided_at`. Solo gli amministratori invitano, approvano, reinviano e annullano (Admin → Inviti e richieste).
+- Controllo in `auth_google_callback.php` (l'email verificata da Google deve avere un invito valido) e in `register.php` (serve il codice dell'invito; l'email non si può cambiare). Senza invito si finisce su `request_access.php`, che raccoglie la richiesta e avvisa gli amministratori.
+- L'accesso degli iscritti e la creazione di altri profili dalla dashboard (`createOwnedProfile()`) non cambiano. Ogni nuova strada che crea persone deve controllare `registrationInviteOnly()`.

@@ -3640,3 +3640,8 @@ body.hardrock-page {
 .bd-older > .bd-cols { margin-top: 8px; }
 .bd-card details.bd-more + details.bd-more { margin-top: 2px; }
 .bd-card { gap: 4px; padding: 12px 14px; }
+
+/* Registrazione con invito: pulsante Google sopra al modulo */
+.auth-google-invite { display: block; text-align: center; }
+.auth-or { margin: 12px 0 18px; font-size: 13.5px; color: #666; }
+.auth-split-form textarea { background: #fff; color: #16162a; border: 1px solid #ccc; }

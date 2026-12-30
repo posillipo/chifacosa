@@ -17,6 +17,7 @@ include __DIR__ . '/_dash_header.php';
 
   <div class="card">
     <strong>Il tuo link di invito</strong>
+    <?php if (registrationInviteOnly()): ?><p>Chi lo apre può chiedere un invito: entra solo dopo l'approvazione di chi amministra <?= e(siteName()) ?>.</p><?php endif; ?>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
       <input type="text" readonly value="<?= e($inviteLink) ?>" id="invite-link-input" style="flex:1;min-width:200px;">
       <button type="button" class="btn small" onclick="navigator.clipboard.writeText(document.getElementById('invite-link-input').value); this.textContent='Copiato!'; setTimeout(() => this.textContent='Copia', 1500);">Copia</button>
