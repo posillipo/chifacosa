@@ -23,7 +23,7 @@ $shareJson = json_encode(['t' => 'Unisciti a ' . siteName(), 'u' => $inviteLink]
     </div>
     <div class="box">
       <h3><i class="fa-solid fa-user-plus"></i> Il tuo link di invito</h3>
-      <p>Mandalo a chi vuoi: chi si iscrive da qui risulta invitato da te.</p>
+      <p><?= registrationInviteOnly() ? 'Mandalo a chi vuoi: da qui può chiedere un invito. Entra solo dopo l\'approvazione di chi amministra ' . e(siteName()) . ', e risulterà invitato da te.' : 'Mandalo a chi vuoi: chi si iscrive da qui risulta invitato da te.' ?></p>
       <div class="box-pre"><?= e($inviteLink) ?><button type="button" class="stc-act" data-copy="<?= e($inviteLink) ?>" aria-label="Copia"><i class="fa-regular fa-copy"></i></button></div>
       <div class="box-row">
         <button type="button" class="stc-act primary" data-share='<?= e($shareJson) ?>'><i class="fa-solid fa-share-nodes"></i> <span>Condividi</span></button>

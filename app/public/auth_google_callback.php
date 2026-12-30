@@ -48,7 +48,14 @@ if ($u) {
     $userId = (int) $u['id'];
     $needsAccountType = !$u['account_type_chosen'];
 } else {
-    // Nessun account con questa email: la registrazione è aperta a chiunque, se ne crea uno al
+    // Iscrizioni solo su invito: senza un invito valido per questa email non si crea nessun account.
+    $invite = inviteForEmail($email);
+    if (registrationInviteOnly() && !$invite) {
+        $_SESSION['invite_google'] = ['email' => $email, 'name' => $userInfo['name'] ?? ''];
+        header('Location: /request_access.php' . ($refSlug !== '' ? '?ref=' . urlencode($refSlug) : ''));
+        exit;
+    }
+    // Nessun account con questa email e iscrizioni aperte (o invito valido): se ne crea uno al
     // volo — stesso principio di register.php, ma senza password (l'accesso resterà sempre via
     // Google, la password è un valore casuale mai comunicato e mai usabile).
     $baseSlug = slugify($name) ?: ('utente-' . substr(md5($email), 0, 6));
@@ -61,6 +68,14 @@ if ($u) {
     $hash = password_hash(bin2hex(random_bytes(24)), PASSWORD_BCRYPT);
 
     $db->beginTransaction();
+    if ($invite && !inviteClaim((int) $invite['id'])) {
+        $invite = null;
+        if (registrationInviteOnly()) {
+            $db->rollBack();
+            header('Location: /request_access.php?invito=scaduto');
+            exit;
+        }
+    }
     $stmt = $db->prepare('INSERT INTO users (slug, email, password_hash, email_verified) VALUES (?, ?, ?, 1)');
     $stmt->execute([$slug, $email, $hash]);
     $userId = (int) $db->lastInsertId();
@@ -69,8 +84,8 @@ if ($u) {
 
     // Link "porta un amico" (?ref=slug): stessa logica di register.php — nessuna "richiesta" da
     // approvare, la riga serve solo allo storico/alle statistiche di dashboard_invite.php.
-    $referrerId = null;
-    if ($refSlug !== '') {
+    $referrerId = !empty($invite['referrer_user_id']) ? (int) $invite['referrer_user_id'] : null;
+    if (!$invite && $refSlug !== '') {
         $stmt = $db->prepare('SELECT id FROM users WHERE slug = ? AND is_active = 1');
         $stmt->execute([$refSlug]);
         $refUser = $stmt->fetch();

@@ -16,6 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $success = $cleared > 0
             ? 'Cancellate ' . $cleared . ' immagini per la condivisione social — verranno rigenerate automaticamente alla prossima visita/condivisione di ciascun post.'
             : 'Nessuna immagine da cancellare al momento.';
+    } elseif ($action === 'save_registration') {
+        $inviteOnly = ($_POST['registration_mode'] ?? 'open') === 'invite';
+        setSiteSetting('registration_mode', $inviteOnly ? 'invite' : 'open');
+        $success = $inviteOnly ? 'Salvato: ora ci si iscrive solo su invito.' : 'Salvato: le iscrizioni sono aperte a tutti.';
     } else {
         $mode = ($_POST['home_mode'] ?? 'landing') === 'single_profile' ? 'single_profile' : 'landing';
         $slug = trim($_POST['single_profile_slug'] ?? '');
@@ -60,6 +64,21 @@ include __DIR__ . '/_admin_header.php';
 ?>
   <?php if ($success): ?><div class="alert success"><?= e($success) ?></div><?php endif; ?>
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
+
+  <form method="post" class="card">
+    <?= csrfField() ?>
+    <input type="hidden" name="action" value="save_registration">
+    <strong>Chi può iscriversi</strong>
+    <div class="custom-control custom-radio mt-3">
+      <input type="radio" class="custom-control-input" id="reg-open" name="registration_mode" value="open" <?= registrationInviteOnly() ? '' : 'checked' ?>>
+      <label class="custom-control-label font-weight-normal" for="reg-open"><strong>Iscrizioni aperte</strong><br>Chiunque può creare una pagina.</label>
+    </div>
+    <div class="custom-control custom-radio mt-2 mb-3">
+      <input type="radio" class="custom-control-input" id="reg-invite" name="registration_mode" value="invite" <?= registrationInviteOnly() ? 'checked' : '' ?>>
+      <label class="custom-control-label font-weight-normal" for="reg-invite"><strong>Solo su invito</strong><br>Entra solo chi inviti o approvi tu, da <a href="/admin_access_requests.php">Inviti e richieste</a>. Chi è già iscritto continua ad accedere.</label>
+    </div>
+    <button type="submit" class="btn">Salva</button>
+  </form>
 
   <div class="card">
     <strong>Come funziona — Home page del portale</strong>

@@ -1405,3 +1405,4 @@ Applicare su tutti i database con lo stesso schema usato per le altre migrazioni
 - `2026_12_29_page_help_feed_bozze.sql`: solo testo di aiuto della pagina Feed (bozze).
 - `2026_12_30_profile_custom_domain.sql`: colonna `profiles.custom_domain` (dominio proprio) e testo di aiuto della pagina Profilo.
 - `2026_12_31_page_help_profile_sitemap.sql`: solo testo di aiuto della pagina Profilo (sitemap).
+- `2027_01_01_page_help_inviti.sql`: solo testo di aiuto della pagina Invita.
